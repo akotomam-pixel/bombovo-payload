@@ -27,6 +27,28 @@ export default function Header() {
     }
   }, [isMobileMenuOpen])
 
+  // Number of camp reviews shown next to "Recenzie". Remembered for the visit,
+  // so it is there straight away on every page after the first.
+  const [reviewCount, setReviewCount] = useState<number | null>(null)
+  useEffect(() => {
+    try {
+      const saved = Number(sessionStorage.getItem('bombovoReviewCount'))
+      if (saved > 0) setReviewCount(saved)
+    } catch {}
+    fetch('/api/letne-tabory-review?count=1')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.total > 0) {
+          setReviewCount(data.total)
+          try {
+            sessionStorage.setItem('bombovoReviewCount', String(data.total))
+          } catch {}
+        }
+      })
+      .catch(() => {})
+  }, [])
+  const reviewsLabel = reviewCount ? `Recenzie (${reviewCount})` : 'Recenzie'
+
   const openMenu = () => setIsMobileMenuOpen(true)
   const closeMenu = () => {
     setIsMobileMenuOpen(false)
@@ -262,7 +284,7 @@ export default function Header() {
                   href="/recenzie"
                   className="relative inline-flex flex-col items-center text-bombovo-dark font-normal text-base group"
                 >
-                  <span>Recenzie</span>
+                  <span>{reviewsLabel}</span>
                   <svg
                     className="absolute -bottom-1 left-0 w-full"
                     height="8"
@@ -533,7 +555,7 @@ export default function Header() {
                     onClick={closeMenu}
                     className="block px-6 py-4 text-lg font-semibold text-bombovo-dark hover:bg-bombovo-gray transition-colors"
                   >
-                    Recenzie
+                    {reviewsLabel}
                   </Link>
                   <Link
                     href="/faq"

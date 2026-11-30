@@ -11,6 +11,14 @@ export const dynamic = 'force-dynamic'
 export async function GET(req: NextRequest) {
   try {
     const q = req.nextUrl.searchParams
+    // Just the number of reviews, for the "Recenzie (480)" link in the header.
+    if (q.get('count')) {
+      const { stats } = await getReviewsPage({ limit: 1 })
+      return NextResponse.json(
+        { total: stats.total },
+        { headers: { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=3600' } }
+      )
+    }
     const page = await getReviewsPage({
       camp: q.get('camp') ?? undefined,
       sort: q.get('sort') === 'newest' ? 'newest' : 'recommended',
