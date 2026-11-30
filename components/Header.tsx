@@ -47,7 +47,9 @@ export default function Header() {
       })
       .catch(() => {})
   }, [])
-  const reviewsLabel = reviewCount ? `Recenzie (${reviewCount})` : 'Recenzie'
+  // Shown as "479+" for 480 reviews: one below the real count, so "more than" stays true.
+  const reviewCountLabel = reviewCount && reviewCount > 1 ? `${reviewCount - 1}+` : null
+  const reviewsLabel = reviewCountLabel ? `Recenzie (${reviewCountLabel})` : 'Recenzie'
 
   const openMenu = () => setIsMobileMenuOpen(true)
   const closeMenu = () => {
@@ -287,7 +289,7 @@ export default function Header() {
                   {/* The count is hidden on narrow laptops, where it would push the menu onto two rows. */}
                   <span>
                     Recenzie
-                    {reviewCount ? <span className="hidden min-[1150px]:inline"> ({reviewCount})</span> : null}
+                    {reviewCountLabel ? <span className="hidden min-[1150px]:inline"> ({reviewCountLabel})</span> : null}
                   </span>
                   <svg
                     className="absolute -bottom-1 left-0 w-full"
