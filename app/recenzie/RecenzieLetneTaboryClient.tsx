@@ -192,7 +192,7 @@ function ReviewCard({ review, selectedCamp }: { review: CampReview; selectedCamp
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 mb-2">
+      <div className={`flex flex-wrap items-center gap-2 ${review.review_text?.trim() ? 'mb-2' : ''}`}>
         <StarDisplay stars={review.stars} size="md" />
         <span className="text-gray-400 text-xs">·</span>
         <span
@@ -218,7 +218,10 @@ function ReviewCard({ review, selectedCamp }: { review: CampReview; selectedCamp
         )}
       </div>
 
-      <p className="whitespace-pre-line text-gray-700 text-sm leading-relaxed">&ldquo;{review.review_text}&rdquo;</p>
+      {/* A rating without text is a card too: name, stars and date only. */}
+      {review.review_text?.trim() && (
+        <p className="whitespace-pre-line text-gray-700 text-sm leading-relaxed">&ldquo;{review.review_text}&rdquo;</p>
+      )}
     </div>
   )
 }

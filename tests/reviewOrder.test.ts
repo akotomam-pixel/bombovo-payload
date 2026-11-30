@@ -17,10 +17,12 @@ function review(over: Partial<OrderableReview> = {}): OrderableReview {
 
 const long = (n: number) => 'Veľmi dobrý tábor. '.repeat(Math.ceil(n / 19)).slice(0, n)
 
-test('reviews without text get no card', () => {
-  const list = [review(), review({ review_text: null }), review({ review_text: '  ' })]
-  assert.equal(orderRecommended(list).length, 1)
-  assert.equal(orderNewest(list).length, 1)
+test('ratings without text come last, best stars first', () => {
+  const written = review()
+  const low = review({ review_text: null, stars: 1 })
+  const five = review({ review_text: '  ' })
+  assert.deepEqual(orderRecommended([low, five, written]), [written, five, low])
+  assert.deepEqual(orderNewest([low, five, written]), [written, five, low])
 })
 
 test('parents and kids take turns, a parent first', () => {

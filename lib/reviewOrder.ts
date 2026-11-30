@@ -42,10 +42,22 @@ function newestTime(reviews: OrderableReview[]) {
   return max
 }
 
+/** Ratings without text: shown after every written review, best stars first, then newest. */
+function starsOnlyLast<T extends OrderableReview>(reviews: T[]): T[] {
+  return reviews
+    .filter((r) => !hasText(r))
+    .sort((a, b) => {
+      const ta = a.date ? Date.parse(a.date) : -Infinity
+      const tb = b.date ? Date.parse(b.date) : -Infinity
+      return b.stars - a.stars || tb - ta || b.id - a.id
+    })
+}
+
 /**
  * "Odporúčané": detailed reviews first, parents and kids taking turns, camps
  * taking turns, long and short texts alternating. Low-star and flagged reviews
- * are spread through the middle of the list. The result is the same on every
+ * are spread through the middle of the list, and ratings without text come
+ * last. The result is the same on every
  * call, so "load more" always continues from the same place.
  */
 export function orderRecommended<T extends OrderableReview>(
@@ -94,7 +106,8 @@ export function orderRecommended<T extends OrderableReview>(
   const mids = cards
     .filter((r) => isMidList(r, camp))
     .sort((a, b) => quality(b) - quality(a) || a.id - b.id)
-  if (mids.length === 0) return top
+  const tail = starsOnlyLast(reviews)
+  if (mids.length === 0) return [...top, ...tail]
 
   // Spread the mid-list reviews evenly between 40 % and 60 % of the way down.
   const n = top.length
@@ -106,16 +119,17 @@ export function orderRecommended<T extends OrderableReview>(
     const at = start + Math.round(((k + 0.5) * span) / mids.length) + k
     result.splice(Math.min(at, result.length), 0, m)
   })
-  return result
+  return [...result, ...tail]
 }
 
-/** "Najnovšie": newest first; reviews without a known date go last. */
+/** "Najnovšie": newest written review first, undated ones after, ratings without text last. */
 export function orderNewest<T extends OrderableReview>(reviews: T[]): T[] {
-  return reviews.filter(hasText).sort((a, b) => {
+  const written = reviews.filter(hasText).sort((a, b) => {
     const ta = a.date ? Date.parse(a.date) : -Infinity
     const tb = b.date ? Date.parse(b.date) : -Infinity
     return tb - ta || b.id - a.id
   })
+  return [...written, ...starsOnlyLast(reviews)]
 }
 
 export function orderReviews<T extends OrderableReview>(

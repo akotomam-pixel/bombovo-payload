@@ -18,7 +18,7 @@ export type ReviewStats = {
 
 export type ReviewsPage = {
   reviews: CampReview[]
-  /** Number of review cards (reviews with text) in this view. */
+  /** Number of review cards in this view (every review, with or without text). */
   totalCards: number
   stats: ReviewStats
 }
