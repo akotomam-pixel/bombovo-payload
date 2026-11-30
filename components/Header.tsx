@@ -284,7 +284,11 @@ export default function Header() {
                   href="/recenzie"
                   className="relative inline-flex flex-col items-center text-bombovo-dark font-normal text-base group"
                 >
-                  <span>{reviewsLabel}</span>
+                  {/* The count is hidden on narrow laptops, where it would push the menu onto two rows. */}
+                  <span>
+                    Recenzie
+                    {reviewCount ? <span className="hidden min-[1150px]:inline"> ({reviewCount})</span> : null}
+                  </span>
                   <svg
                     className="absolute -bottom-1 left-0 w-full"
                     height="8"
