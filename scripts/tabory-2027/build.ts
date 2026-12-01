@@ -175,14 +175,17 @@ async function main() {
       // fonts
       const fontLink = s.match(/<link rel="stylesheet" href="(https:\/\/fonts\.googleapis\.com\/css2[^"]+)">/)
       if (fontLink) {
-        fontCss[fontLink[1]] ??= await selfHostFonts(fontLink[1])
-        s = s.replace(fontLink[0], `<style>${fontCss[fontLink[1]]}</style>`).replace('<link rel="preconnect" href="https://fonts.googleapis.com">', '')
+        // Poppins: one file per weight (latin + Slovak letters merged, made with
+        // pyftsubset from Google's TTFs, see public/tabory-2027/fonts/README.md).
+        // Only the handwriting font still comes from Google's own files.
+        fontCss.hand ??= await selfHostFonts('https://fonts.googleapis.com/css2?family=The+Girl+Next+Door&display=swap')
+        const poppins = [400, 500, 600, 700, 800].map((w) => `@font-face{font-family:'Poppins';font-style:normal;font-weight:${w};font-display:swap;src:url(${BASE}/fonts/poppins-${w}.woff2) format('woff2')}`).join('')
+        s = s.replace(fontLink[0], `<style>${poppins}${fontCss.hand}</style>`).replace('<link rel="preconnect" href="https://fonts.googleapis.com">', '')
       }
       // Comic Neue: Google's woff2 (latin + latin-ext) instead of the 31 KB ttf
       const comic = s.match(/@font-face\{font-family:'Comic Neue';src:url\('[^']+\.ttf'\) format\('truetype'\);font-weight:700;font-display:swap\}/)
       if (comic) {
-        fontCss.comic ??= await selfHostFonts('https://fonts.googleapis.com/css2?family=Comic+Neue:wght@700&display=swap')
-        s = s.replace(comic[0], fontCss.comic.replace(/\s+/g, ' '))
+        s = s.replace(comic[0], `@font-face{font-family:'Comic Neue';font-weight:700;font-display:swap;src:url(${BASE}/fonts/comicneue-700.woff2) format('woff2')}`)
       }
       // sample data for the snapshot (every date open, no sign-ups yet)
       const sample = camp.terms.map((t, i) => ({ id: i + 1, label: [t.od, t.do].map((d) => d.split('.').slice(0, 2).map((n) => parseInt(n, 10) + '.').join(' ')).join(' – '), days: t.days, price: t.price ?? '–', old: t.price && t.price >= 450 ? 500 : 450, sold: false, soon: !t.ready, seats: t.limit, href: null }))
