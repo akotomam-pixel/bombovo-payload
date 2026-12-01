@@ -125,6 +125,8 @@ function transform(src: string, file: string): string {
   s = s.replace(/(text-decoration-thickness: 3px;">)400 €(<\/s>)/, '$1{{fromOld}} €$2')
   s = must(s, 'reserveHref: current.href || ', "fromPrice: (() => { const n = raw.map((x) => x.price).filter((x) => typeof x === 'number'); return n.length ? Math.min(...n) : '–'; })(),\n      fromOld: 450,\n      reserveHref: current.href || ", 'fromPrice', file)
 
+  // the canvas menu goes; the real website menu is added around the page
+  s = must(s, /\s*<!-- NAV -->\s*<header[\s\S]*?<\/header>/, '', 'canvas menu', file)
   // top menu → real website links
   for (const [label, href] of Object.entries(NAV)) {
     s = s.replace(new RegExp(`<a href="#top"([^>]*)>${label}</a>`), `<a href="${href}"$1>${label}</a>`)
@@ -153,6 +155,8 @@ function startServer(dir: string): Promise<{ url: string; close: () => void }> {
   })
   return new Promise((r) => srv.listen(0, () => r({ url: `http://127.0.0.1:${(srv.address() as any).port}`, close: () => srv.close() })))
 }
+
+const chrome = JSON.parse(fs.readFileSync(path.join(OUT, 'site-chrome.json'), 'utf8')) as { css: string; classes: string; top: string; header: string; mobileHeader: string; mobileMenu: string; footer: string }
 
 async function main() {
   fs.copyFileSync(path.join(CANVAS, 'support.js'), path.join(PUB, 'support.js'))
@@ -259,15 +263,19 @@ async function main() {
 <meta name="robots" content="noindex, nofollow">
 <title>${title}</title>
 ${(snap as any).preload}
+<link rel="stylesheet" href="${chrome.css}">
 <style>x-dc{display:none!important}</style>
 ${snap.styles}
 </head>
 <body>
+<div class="bbh ${chrome.classes}" id="bbh-top">${chrome.top}${chrome.header}${chrome.mobileHeader}${chrome.mobileMenu}</div>
 <div id="t27-pre">${snap.body}</div>
 <script>(function(){var pre=document.getElementById('t27-pre');new MutationObserver(function(m,o){var r=document.getElementById('dc-root');if(r&&r.childNodes.length){if(pre)pre.remove();o.disconnect();}}).observe(document.body,{childList:true,subtree:true});})();</script>
+<div class="bbh ${chrome.classes}" id="bbh-foot">${chrome.footer}</div>
+<script>(function(){var w=document.getElementById('bbh-top');var o=w.querySelector('[aria-label="Open menu"]');function shut(){w.classList.remove('bbh-open');document.body.style.overflow='';}if(o)o.addEventListener('click',function(){w.classList.add('bbh-open');document.body.style.overflow='hidden';});var m=w.querySelector('[data-bbh-menu]');if(m)m.addEventListener('click',function(e){if(e.target.closest('[data-bbh-close]')||e.target.closest('a'))shut();});var p=w.querySelector('[data-bbh-pre] > button');if(p)p.addEventListener('click',function(){location.href='/skoly-v-prirode';});})();</script>
 <!--T27-DATA-->
 <script>window.__resources=window.__resources||{};
-fetch('${BASE}/tpl/${tplName}').then(function(r){return r.text()}).then(function(t){document.body.insertAdjacentHTML('beforeend',t);var s=document.createElement('script');s.src='${BASE}/support.js';document.body.appendChild(s);});</script>
+fetch('${BASE}/tpl/${tplName}').then(function(r){return r.text()}).then(function(t){document.getElementById('bbh-foot').insertAdjacentHTML('beforebegin',t);var s=document.createElement('script');s.src='${BASE}/support.js';document.body.appendChild(s);});</script>
 </body>
 </html>
 `

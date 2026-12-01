@@ -111,7 +111,7 @@ export default function CampCard({ id, name, age, types, displayTypes, price, or
             src={image}
             alt={`${name} – letný tábor pre deti | Bombovo`}
             fill
-            className={`object-cover transition-transform duration-500 ease-out ${poSezone ? '' : pripravujeme ? 'grayscale' : 'group-hover:scale-[1.05]'}`}
+            className={`object-cover transition-transform duration-500 ease-out ${poSezone ? '' : pripravujeme ? 'grayscale blur-md scale-110' : 'group-hover:scale-[1.05]'}`}
             sizes="(max-width: 768px) 100vw, 33vw"
             priority={index < 3}
           />
