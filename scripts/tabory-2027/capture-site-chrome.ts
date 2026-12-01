@@ -76,6 +76,7 @@ async function main() {
         top: top.outerHTML,
         header: hdr.outerHTML.replace(' rotate-180', ''),
         footer: (document.querySelector('footer') as HTMLElement).outerHTML,
+        icons: [...document.querySelectorAll('link[rel~="icon"], link[rel="apple-touch-icon"]')].map((l) => l.outerHTML).join(''),
         htmlClass: document.documentElement.className,
         bodyClass: document.body.className,
         sheets,
@@ -119,8 +120,8 @@ async function main() {
 .bbh.bbh-open [data-bbh-menu]{display:block}
 @keyframes bbhMqD{from{transform:translateX(0)}to{transform:translateX(-100vw)}}
 @keyframes bbhMqM{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-.bbh [data-bbh-mq="d"]{transform:none!important;animation:bbhMqD 15s linear infinite}
-.bbh [data-bbh-mq="m"]{transform:none!important;animation:bbhMqM 12s linear infinite}
+.bbh [data-bbh-mq="d"]{animation:bbhMqD 15s linear infinite}
+.bbh [data-bbh-mq="m"]{animation:bbhMqM 12s linear infinite}
 @media (prefers-reduced-motion:reduce){.bbh [data-bbh-mq]{animation:none}}
 `
     const name = `site-${crypto.createHash('sha1').update(scoped).digest('hex').slice(0, 10)}.css`
@@ -131,6 +132,7 @@ async function main() {
     const rel = (h: string) => h.replace(/https:\/\/www\.bombovo\.sk\//g, '/')
     fs.writeFileSync(path.join(OUT, 'site-chrome.json'), JSON.stringify({
       css: `/tabory-2027/${name}`,
+      icons: desk.icons,
       classes: `${desk.htmlClass} ${desk.bodyClass}`.trim(),
       top: rel(desk.top),
       header: rel(desk.header),

@@ -156,7 +156,7 @@ function startServer(dir: string): Promise<{ url: string; close: () => void }> {
   return new Promise((r) => srv.listen(0, () => r({ url: `http://127.0.0.1:${(srv.address() as any).port}`, close: () => srv.close() })))
 }
 
-const chrome = JSON.parse(fs.readFileSync(path.join(OUT, 'site-chrome.json'), 'utf8')) as { css: string; classes: string; top: string; header: string; mobileHeader: string; mobileMenu: string; footer: string }
+const chrome = JSON.parse(fs.readFileSync(path.join(OUT, 'site-chrome.json'), 'utf8')) as { icons?: string; css: string; classes: string; top: string; header: string; mobileHeader: string; mobileMenu: string; footer: string }
 
 async function main() {
   fs.copyFileSync(path.join(CANVAS, 'support.js'), path.join(PUB, 'support.js'))
@@ -263,6 +263,7 @@ async function main() {
 <meta name="robots" content="noindex, nofollow">
 <title>${title}</title>
 ${(snap as any).preload}
+${chrome.icons || ''}
 <link rel="stylesheet" href="${chrome.css}">
 <style>x-dc{display:none!important}</style>
 ${snap.styles}
