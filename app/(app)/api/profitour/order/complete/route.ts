@@ -83,7 +83,8 @@ export async function POST(req: NextRequest) {
       // ObjednavkaDokoncit uses ObjednavkaContext (extends Context) which carries
       // the order ID and key. Field order: base Context fields first, then own fields
       // alphabetically: Klic (K=75) before id_Objednavka (i=105).
-      // Data element (ObjednavkaDokoncitInput) contains MinimalniDelkaRezervace.
+      // Data element (ObjednavkaDokoncitInput) is sent empty: v2 rejects a filled
+      // MinimalniDelkaRezervace (v1 ignored it), so we no longer send it.
       await soapCall('Objednavka', 'ObjednavkaDokoncit', `
         <ns:Context>
           <ns:UzivatelHeslo>${process.env.PROFIS_HESLO}</ns:UzivatelHeslo>
@@ -93,9 +94,7 @@ export async function POST(req: NextRequest) {
           <ns:Klic>${klic}</ns:Klic>
           <ns:id_Objednavka>${id_Objednavka}</ns:id_Objednavka>
         </ns:Context>
-        <ns:Data>
-          <ns:MinimalniDelkaRezervace>0</ns:MinimalniDelkaRezervace>
-        </ns:Data>`)
+        <ns:Data/>`)
 
       // ── FakturyVystavit: issue invoices so payment conditions are filled on the contract ──
       // Must run before SmlouvaPridat. id_FakturaRada left empty = system default.

@@ -6,8 +6,8 @@
  *
  * Namespace: http://xml.profis.profitour.cz
  * Services:
- *   Katalog    → https://xml.bombovo.sk/API/v1/Katalog.svc/basics
- *   Objednavka → https://xml.bombovo.sk/API/v1/Objednavka.svc/basics
+ *   Katalog    → https://xml.bombovo.sk/API/v2/Katalog.svc/basics
+ *   Objednavka → https://xml.bombovo.sk/API/v2/Objednavka.svc/basics
  *
  * IMPORTANT: ALL elements in the SOAP body must carry the ns: prefix because
  * the schema uses elementFormDefault="qualified". Without the prefix, WCF
@@ -15,7 +15,10 @@
  */
 
 const NS = 'http://xml.profis.profitour.cz'
-const API_BASE = process.env.PROFIS_API_BASE ?? 'https://xml.bombovo.sk/API/v1'
+// ProfisXML v2 since 1. 12. 2026 (Profis asked partners to move off v1; v1
+// keeps working on the same data). PROFIS_API_VERSION=v1 switches back.
+const API_VERSION = process.env.PROFIS_API_VERSION || 'v2'
+const API_BASE = (process.env.PROFIS_API_BASE ?? 'https://xml.bombovo.sk/API/v1').replace(/\/v\d+\/?$/, '/' + API_VERSION)
 const PROXY_URL = process.env.PROFIS_PROXY_URL ?? ''
 const PROXY_SECRET = process.env.PROFIS_PROXY_SECRET ?? ''
 
