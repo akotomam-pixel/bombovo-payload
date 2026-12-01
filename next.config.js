@@ -15,6 +15,11 @@ const nextConfig = {
           { key: 'X-Robots-Tag', value: 'noindex' },
         ],
       },
+      {
+        // page templates have a content hash in their name
+        source: '/tabory-2027/tpl/:path*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+      },
     ]
   },
   async rewrites() {

@@ -16,6 +16,7 @@
  *     so text and layout show before any JavaScript runs.
  */
 import fs from 'node:fs'
+import crypto from 'node:crypto'
 import path from 'node:path'
 import http from 'node:http'
 import os from 'node:os'
@@ -177,6 +178,12 @@ async function main() {
         fontCss[fontLink[1]] ??= await selfHostFonts(fontLink[1])
         s = s.replace(fontLink[0], `<style>${fontCss[fontLink[1]]}</style>`).replace('<link rel="preconnect" href="https://fonts.googleapis.com">', '')
       }
+      // Comic Neue: Google's woff2 (latin + latin-ext) instead of the 31 KB ttf
+      const comic = s.match(/@font-face\{font-family:'Comic Neue';src:url\('[^']+\.ttf'\) format\('truetype'\);font-weight:700;font-display:swap\}/)
+      if (comic) {
+        fontCss.comic ??= await selfHostFonts('https://fonts.googleapis.com/css2?family=Comic+Neue:wght@700&display=swap')
+        s = s.replace(comic[0], fontCss.comic.replace(/\s+/g, ' '))
+      }
       // sample data for the snapshot (every date open, no sign-ups yet)
       const sample = camp.terms.map((t, i) => ({ id: i + 1, label: [t.od, t.do].map((d) => d.split('.').slice(0, 2).map((n) => parseInt(n, 10) + '.').join(' ')).join(' – '), days: t.days, price: t.price ?? '–', old: t.price && t.price >= 450 ? 500 : 450, sold: false, soon: !t.ready, seats: t.limit, href: null }))
       const runtime = `<script>window.__resources=window.__resources||{};window.__T27=window.__T27||${JSON.stringify({ terms: sample })};</script>\n<script src="${BASE}/support.js"></script>`
@@ -232,6 +239,11 @@ async function main() {
       const title = `${camp.name} – letný tábor 2027 | Bombovo`
       const xdc = s.slice(s.indexOf('<x-dc>'), s.indexOf('</x-dc>') + '</x-dc>'.length)
       const logic = s.slice(s.indexOf('<script type="text/x-dc"'), s.indexOf('</script>', s.indexOf('<script type="text/x-dc"')) + '</script>'.length)
+      fs.mkdirSync(path.join(PUB, 'tpl'), { recursive: true })
+      const tplBody = xdc + '\n' + logic
+      const tplName = `${camp.slug}-${crypto.createHash('sha1').update(tplBody).digest('hex').slice(0, 10)}.html`
+      for (const old of fs.readdirSync(path.join(PUB, 'tpl'))) if (old.startsWith(camp.slug + '-') && old !== tplName) fs.rmSync(path.join(PUB, 'tpl', old))
+      fs.writeFileSync(path.join(PUB, 'tpl', tplName), tplBody)
       const html = `<!doctype html>
 <html lang="sk">
 <head>
@@ -245,12 +257,10 @@ ${snap.styles}
 </head>
 <body>
 <div id="t27-pre">${snap.body}</div>
-${xdc}
-${logic}
 <script>(function(){var pre=document.getElementById('t27-pre');new MutationObserver(function(m,o){var r=document.getElementById('dc-root');if(r&&r.childNodes.length){if(pre)pre.remove();o.disconnect();}}).observe(document.body,{childList:true,subtree:true});})();</script>
 <!--T27-DATA-->
-<script>window.__resources=window.__resources||{};</script>
-<script src="${BASE}/support.js" defer></script>
+<script>window.__resources=window.__resources||{};
+fetch('${BASE}/tpl/${tplName}').then(function(r){return r.text()}).then(function(t){document.body.insertAdjacentHTML('beforeend',t);var s=document.createElement('script');s.src='${BASE}/support.js';document.body.appendChild(s);});</script>
 </body>
 </html>
 `
