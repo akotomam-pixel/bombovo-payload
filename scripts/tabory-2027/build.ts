@@ -40,6 +40,7 @@ function must(s: string, find: string | RegExp, repl: string, what: string, file
 
 // ── 1. images ──────────────────────────────────────────────────────────────
 const imgMap = new Map<string, string>() // "img/x.jpg" -> "/tabory-2027/img/x.webp"
+const responsive = new Set<string>() // photos that also have a -700.webp phone size
 async function convertImages(names: Set<string>) {
   for (const name of names) {
     const src = path.join(CANVAS, 'img', name)
@@ -48,11 +49,16 @@ async function convertImages(names: Set<string>) {
     if (['.jpg', '.jpeg', '.png'].includes(ext)) {
       const outName = name.replace(/\.(jpe?g|png)$/i, '.webp')
       const dest = path.join(PUB, 'img', outName)
-      if (!fs.existsSync(dest) || fs.statSync(dest).mtimeMs < fs.statSync(src).mtimeMs) {
-        await sharp(src).rotate().resize({ width: 1600, height: 1600, fit: 'inside', withoutEnlargement: true })
-          .webp({ quality: 72, effort: 5 }).toFile(dest)
+      const small = dest.replace(/\.webp$/, '-700.webp')
+      if (!fs.existsSync(small) || fs.statSync(small).mtimeMs < fs.statSync(src).mtimeMs) {
+        // desktop size (max 1400 px) and phone size (700 px wide)
+        await sharp(src).rotate().resize({ width: 1400, height: 1400, fit: 'inside', withoutEnlargement: true })
+          .webp({ quality: 66, effort: 5 }).toFile(dest)
+        await sharp(src).rotate().resize({ width: 700, height: 1400, fit: 'inside', withoutEnlargement: true })
+          .webp({ quality: 62, effort: 5 }).toFile(small)
       }
       imgMap.set(name, outName)
+      responsive.add(outName)
     } else {
       fs.copyFileSync(src, path.join(PUB, 'img', name))
       imgMap.set(name, name)
@@ -124,6 +130,11 @@ function transform(src: string, file: string): string {
   s = s.replace(/\bimg\/([A-Za-z0-9._-]+\.(?:jpe?g|png|svg|webp|gif|ttf|woff2?))/g, (m, n) => (imgMap.has(n) ? `${BASE}/img/${imgMap.get(n)}` : m))
   for (const [n, w] of imgMap) if (n !== w) s = s.split(`'${n}'`).join(`'${w}'`).split(`"${n}"`).join(`"${w}"`)
   s = s.replace(/<img(?![^>]*\bloading=)/g, '<img loading="lazy" decoding="async"')
+  // phones get the 700 px photo
+  s = s.replace(/(<img\b[^>]*?\bsrc=")(\/tabory-2027\/img\/([A-Za-z0-9._-]+)\.webp)"/g, (m, pre, url, base) =>
+    responsive.has(base + '.webp') && !m.includes('srcset=')
+      ? `${pre}${url}" srcset="${BASE}/img/${base}-700.webp 700w, ${url} 1400w" sizes="(max-width: 700px) 100vw, 50vw"`
+      : m)
   return s
 }
 
@@ -180,7 +191,40 @@ async function main() {
         const firstImg = (root.querySelector('img') as HTMLImageElement | null)?.getAttribute('src') || ''
         return { body: root.innerHTML, styles, firstImg }
       })
+      const visible = async () => page.evaluate(() => {
+        window.scrollTo(0, 0)
+        const vw = innerWidth, vh = innerHeight
+        const out: { src: string; area: number }[] = []
+        document.querySelectorAll('#dc-root img').forEach((el) => {
+          const r = el.getBoundingClientRect()
+          const w = Math.min(r.right, vw) - Math.max(r.left, 0), h = Math.min(r.bottom, vh) - Math.max(r.top, 0)
+          if (w > 40 && h > 40) out.push({ src: el.getAttribute('src') || '', area: w * h })
+        })
+        return out.sort((a, b) => b.area - a.area)
+      })
+      const desk = await visible()
+      await page.setViewport({ width: 390, height: 844, isMobile: true, deviceScaleFactor: 2 })
+      await new Promise((r) => setTimeout(r, 600))
+      const phone = await visible()
       await page.close()
+      const eager = new Set([...desk, ...phone].map((v) => v.src))
+      const lcp = phone[0]?.src || desk[0]?.src || ''
+      const eagerize = (h: string) => h.replace(/<img\b[^>]*>/g, (tag) => {
+        const src = (tag.match(/\bsrc="([^"]+)"/) || [])[1]
+        if (!src || !eager.has(src)) return tag
+        let t = tag.replace(' loading="lazy"', ' loading="eager"')
+        if (src === lcp && !t.includes('fetchpriority')) t = t.replace('<img', '<img fetchpriority="high"')
+        return t
+      })
+      snap.body = eagerize(snap.body)
+      s = eagerize(s)
+      const lcpBase = (lcp.match(/\/img\/([A-Za-z0-9._-]+)\.webp$/) || [])[1]
+      snap.firstImg = lcp
+      ;(snap as any).preload = lcp
+        ? (lcpBase && responsive.has(lcpBase + '.webp')
+          ? `<link rel="preload" as="image" href="${lcp}" imagesrcset="${BASE}/img/${lcpBase}-700.webp 700w, ${lcp} 1400w" imagesizes="(max-width: 700px) 100vw, 50vw" fetchpriority="high">`
+          : `<link rel="preload" as="image" href="${lcp}" fetchpriority="high">`)
+        : ''
 
       const title = `${camp.name} – letný tábor 2027 | Bombovo`
       const xdc = s.slice(s.indexOf('<x-dc>'), s.indexOf('</x-dc>') + '</x-dc>'.length)
@@ -192,7 +236,7 @@ async function main() {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>${title}</title>
-${snap.firstImg ? `<link rel="preload" as="image" href="${snap.firstImg}" fetchpriority="high">` : ''}
+${(snap as any).preload}
 <style>x-dc{display:none!important}</style>
 ${snap.styles}
 </head>
