@@ -50,7 +50,10 @@ async function convertImages(names: Set<string>) {
       const outName = name.replace(/\.(jpe?g|png)$/i, '.webp')
       const dest = path.join(PUB, 'img', outName)
       const small = dest.replace(/\.webp$/, '-700.webp')
-      if (!fs.existsSync(small) || fs.statSync(small).mtimeMs < fs.statSync(src).mtimeMs) {
+      const mid = dest.replace(/\.webp$/, '-1000.webp')
+      if (!fs.existsSync(mid) || fs.statSync(mid).mtimeMs < fs.statSync(src).mtimeMs) {
+        await sharp(src).rotate().resize({ width: 1000, height: 1400, fit: 'inside', withoutEnlargement: true })
+          .webp({ quality: 60, effort: 5 }).toFile(mid)
         // desktop size (max 1400 px) and phone size (700 px wide)
         await sharp(src).rotate().resize({ width: 1400, height: 1400, fit: 'inside', withoutEnlargement: true })
           .webp({ quality: 66, effort: 5 }).toFile(dest)
@@ -133,7 +136,7 @@ function transform(src: string, file: string): string {
   // phones get the 700 px photo
   s = s.replace(/(<img\b[^>]*?\bsrc=")(\/tabory-2027\/img\/([A-Za-z0-9._-]+)\.webp)"/g, (m, pre, url, base) =>
     responsive.has(base + '.webp') && !m.includes('srcset=')
-      ? `${pre}${url}" srcset="${BASE}/img/${base}-700.webp 700w, ${url} 1400w" sizes="(max-width: 700px) 100vw, 50vw"`
+      ? `${pre}${url}" srcset="${BASE}/img/${base}-700.webp 700w, ${BASE}/img/${base}-1000.webp 1000w, ${url} 1400w" sizes="(max-width: 700px) 100vw, 50vw"`
       : m)
   return s
 }
@@ -207,7 +210,7 @@ async function main() {
       await new Promise((r) => setTimeout(r, 600))
       const phone = await visible()
       await page.close()
-      const eager = new Set([...desk, ...phone].map((v) => v.src))
+      const eager = new Set([phone[0]?.src, desk[0]?.src].filter(Boolean) as string[])
       const lcp = phone[0]?.src || desk[0]?.src || ''
       const eagerize = (h: string) => h.replace(/<img\b[^>]*>/g, (tag) => {
         const src = (tag.match(/\bsrc="([^"]+)"/) || [])[1]
@@ -222,7 +225,7 @@ async function main() {
       snap.firstImg = lcp
       ;(snap as any).preload = lcp
         ? (lcpBase && responsive.has(lcpBase + '.webp')
-          ? `<link rel="preload" as="image" href="${lcp}" imagesrcset="${BASE}/img/${lcpBase}-700.webp 700w, ${lcp} 1400w" imagesizes="(max-width: 700px) 100vw, 50vw" fetchpriority="high">`
+          ? `<link rel="preload" as="image" href="${lcp}" imagesrcset="${BASE}/img/${lcpBase}-700.webp 700w, ${BASE}/img/${lcpBase}-1000.webp 1000w, ${lcp} 1400w" imagesizes="(max-width: 700px) 100vw, 50vw" fetchpriority="high">`
           : `<link rel="preload" as="image" href="${lcp}" fetchpriority="high">`)
         : ''
 
