@@ -7,6 +7,9 @@
 // Works in the Edge runtime (middleware) and in Node (route handlers, actions).
 
 export const T27_COOKIE = 'tabory2027'
+// Readable by the page: only tells the camp list to show the card photos
+// unblurred. Opening a camp page still needs the real cookie above.
+export const T27_SEEN_COOKIE = 'tabory2027_seen'
 
 export function t27Password(): string {
   return (process.env.CAMPS_2027_PASSWORD || 'Bombovo123!').trim()

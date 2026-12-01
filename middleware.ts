@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 import { ALL_2027_PATHS } from '@/lib/tabory2027/data'
-import { T27_COOKIE, isT27Unlocked } from '@/lib/tabory2027/gate'
+import { T27_COOKIE, T27_SEEN_COOKIE, isT27Unlocked } from '@/lib/tabory2027/gate'
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
@@ -13,7 +13,10 @@ export async function middleware(request: NextRequest) {
     const slug = pathname.slice('/letne-tabory/'.length).replace(/\/$/, '')
     if (!ALL_2027_PATHS.includes(slug)) return NextResponse.next()
     if (await isT27Unlocked(request.cookies.get(T27_COOKIE)?.value)) {
-      return NextResponse.rewrite(new URL(`/t27/${slug}`, request.url))
+      const res = NextResponse.rewrite(new URL(`/t27/${slug}`, request.url))
+      // people who unlocked before the flag existed get it here
+      if (!request.cookies.get(T27_SEEN_COOKIE)) res.cookies.set(T27_SEEN_COOKIE, '1', { sameSite: 'lax', secure: true, path: '/', maxAge: 60 * 60 * 24 * 60 })
+      return res
     }
     const url = new URL('/letne-tabory-2027', request.url)
     url.searchParams.set('tabor', slug)

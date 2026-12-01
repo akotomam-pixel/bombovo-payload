@@ -1,6 +1,7 @@
 'use client'
 
 import posthog from 'posthog-js'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { FiUsers, FiZap, FiStar, FiSun, FiBook, FiTrendingUp } from 'react-icons/fi'
@@ -78,13 +79,20 @@ export default function CampCard({ id, name, age, types, displayTypes, price, or
   }
 
 
+  // With the 2027 password the photos show normally; without it they're blurred.
+  const [unlocked, setUnlocked] = useState(false)
+  useEffect(() => {
+    if (pripravujeme) setUnlocked(/(?:^|;\s*)tabory2027_seen=1/.test(document.cookie))
+  }, [pripravujeme])
+  const hidden = pripravujeme && !unlocked
+
   const href = `/letne-tabory/${id}`
   const track = () => posthog.capture('camp_viewed', { camp_name: name })
   const discount = originalPrice ? Math.round(euros(originalPrice) - euros(price)) : 0
 
   return (
     <div className="group relative flex h-full flex-col overflow-hidden rounded-[28px] bg-white ring-1 ring-black/5 shadow-[0_2px_6px_-2px_rgba(8,7,8,0.10),0_20px_44px_-20px_rgba(55,114,255,0.35)]">
-      {(poSezone || pripravujeme) && (
+      {(poSezone || hidden) && (
         // Same red stamp band as a sold-out stredisko card. Sibling of the
         // greyscale wrapper so its red stays vivid.
         <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex h-64 items-center justify-center overflow-hidden">
@@ -111,7 +119,7 @@ export default function CampCard({ id, name, age, types, displayTypes, price, or
             src={image}
             alt={`${name} – letný tábor pre deti | Bombovo`}
             fill
-            className={`object-cover transition-transform duration-500 ease-out ${poSezone ? '' : pripravujeme ? 'grayscale blur-md scale-110' : 'group-hover:scale-[1.05]'}`}
+            className={`object-cover transition-transform duration-500 ease-out ${poSezone ? '' : hidden ? 'grayscale blur-md scale-110' : 'group-hover:scale-[1.05]'}`}
             sizes="(max-width: 768px) 100vw, 33vw"
             priority={index < 3}
           />
