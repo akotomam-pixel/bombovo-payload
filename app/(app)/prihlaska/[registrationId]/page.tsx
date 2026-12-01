@@ -9,6 +9,8 @@ import { getCampDetails } from "@/data/camps";
 import { camps as allCamps } from "@/lib/campsData";
 import RegistrationClient from "./RegistrationClient";
 import { TRACK_COOKIE, parseTrackCookie, logTrackEvent } from "@/lib/trackEvents";
+import { find2027Term, oldPriceFor } from "@/lib/tabory2027/data";
+import { T27_COOKIE, isT27Unlocked } from "@/lib/tabory2027/gate";
 
 interface MatchedData {
   campName: string;
@@ -55,6 +57,27 @@ async function findInPayload(registrationId: string): Promise<MatchedData | null
   return null;
 }
 
+// Summer 2027 dates (hidden pages, lib/tabory2027/data.ts). Only for visitors
+// with the 2027 password until launch, and only dates Profis can book.
+async function findIn2027(registrationId: string): Promise<MatchedData | null> {
+  const hit = find2027Term(parseInt(registrationId, 10));
+  if (!hit || !hit.term.ready || hit.term.price == null) return null;
+  const cookieStore = await cookies();
+  if (!(await isT27Unlocked(cookieStore.get(T27_COOKIE)?.value))) return null;
+  const { camp, term } = hit;
+  return {
+    campName: camp.name,
+    campLocation: camp.location,
+    dateStart: term.od,
+    dateEnd: term.do,
+    originalPrice: oldPriceFor(camp, term).toFixed(2) + " €",
+    discountedPrice: (term.price ?? 0).toFixed(2) + " €",
+    profisTerminId: term.id,
+    id_ZajezdHotel: term.zh,
+    campAge: "Pre deti vo veku " + camp.age.replace(" až ", "-"),
+  };
+}
+
 // Search hardcoded data files for a matching registrationId
 function findInHardcoded(registrationIdNum: number): MatchedData | null {
   for (const camp of allCamps) {
@@ -87,8 +110,11 @@ export default async function RegistrationPage({
 }) {
   const { registrationId } = await params;
 
-  // 1. Try Payload first
-  let data = await findInPayload(registrationId);
+  // 0. Summer 2027 (hidden pages)
+  let data = await findIn2027(registrationId);
+
+  // 1. Try Payload
+  if (!data) data = await findInPayload(registrationId);
 
   // 2. Fall back to hardcoded files
   if (!data) {

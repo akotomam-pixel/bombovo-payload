@@ -1,4 +1,6 @@
 import { Pool } from 'pg'
+import { find2027Term } from '@/lib/tabory2027/data'
+import { claim2027, release2027 } from '@/lib/tabory2027/counts'
 
 let pool: Pool | null = null
 function getPool(): Pool {
@@ -16,6 +18,10 @@ export type ClaimResult = 'no-limit' | 'claimed' | 'claimed-fills-term' | 'full'
 // Returns 'no-limit' when the term has no capacityLimit configured — the common case,
 // where this feature is a no-op and normal Profis-only booking applies.
 export async function claimCampSlot(profisTerminId: number): Promise<ClaimResult> {
+  // Summer 2027 dates count in their own table (lib/tabory2027/counts.ts).
+  const t27 = find2027Term(profisTerminId)
+  if (t27) return (await claim2027(t27.term)) === 'full' ? 'full' : 'claimed'
+
   const db = getPool()
   const { rows } = await db.query(
     `SELECT id, capacity_limit FROM camps_dates WHERE profis_termin_id = $1 LIMIT 1`,
@@ -40,6 +46,7 @@ export async function claimCampSlot(profisTerminId: number): Promise<ClaimResult
 // Gives back a seat that was claimed but whose booking didn't actually go through
 // (e.g. Objednat failed, or an earlier validation step rejected the request).
 export async function releaseCampSlot(profisTerminId: number): Promise<void> {
+  if (find2027Term(profisTerminId)) return release2027(profisTerminId)
   await getPool().query(
     `UPDATE camps_dates SET reservations_count = GREATEST(reservations_count - 1, 0) WHERE profis_termin_id = $1`,
     [profisTerminId],

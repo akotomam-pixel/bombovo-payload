@@ -2,6 +2,21 @@ const { withPayload } = require("@payloadcms/next/withPayload");
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   transpilePackages: ['bysquare'],
+  // Hidden summer 2027 camp pages are plain HTML files read at request time.
+  outputFileTracingIncludes: {
+    '/t27/[slug]': ['./content/tabory-2027/**/*'],
+  },
+  async headers() {
+    return [
+      {
+        source: '/tabory-2027/:path*',
+        headers: [
+          { key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' },
+          { key: 'X-Robots-Tag', value: 'noindex' },
+        ],
+      },
+    ]
+  },
   async rewrites() {
     return [
       {

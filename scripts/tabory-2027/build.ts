@@ -1,0 +1,220 @@
+/**
+ * Exports the summer 2027 camp pages from the local canvas into the website.
+ *
+ *   npx tsx scripts/tabory-2027/build.ts [canvasProjectDir]
+ *
+ * Default canvas folder: ~/Desktop/bombovo/Canvas/project. Run it again after
+ * any canvas change, then commit content/tabory-2027 and public/tabory-2027.
+ *
+ * For each camp in lib/tabory2027/data.ts it:
+ *  1. rewires the page's dates to the live Profis dates/prices/places
+ *     (window.__T27, filled in per request by app/t27/[slug]/route.ts),
+ *     points "Rezervovať" at /prihlaska/<id_Termin>, sets the 450 € old price;
+ *  2. converts every photo to WebP (max 1600 px) under public/tabory-2027/img;
+ *  3. self-hosts the fonts and the page runtime (support.js);
+ *  4. renders the page once in headless Chrome and stores the finished HTML,
+ *     so text and layout show before any JavaScript runs.
+ */
+import fs from 'node:fs'
+import path from 'node:path'
+import http from 'node:http'
+import os from 'node:os'
+import sharp from 'sharp'
+import puppeteer from 'puppeteer'
+import { CAMPS_2027 } from '../../lib/tabory2027/data'
+
+const ROOT = process.cwd()
+const CANVAS = process.argv[2] || path.join(os.homedir(), 'Desktop/bombovo/Canvas/project')
+const PUB = path.join(ROOT, 'public/tabory-2027')
+const OUT = path.join(ROOT, 'content/tabory-2027')
+const BASE = '/tabory-2027'
+fs.mkdirSync(path.join(PUB, 'img'), { recursive: true })
+fs.mkdirSync(path.join(PUB, 'fonts'), { recursive: true })
+fs.mkdirSync(OUT, { recursive: true })
+
+function must(s: string, find: string | RegExp, repl: string, what: string, file: string): string {
+  const n = typeof find === 'string' ? s.split(find).length - 1 : (s.match(new RegExp(find.source, find.flags.includes('g') ? find.flags : find.flags + 'g')) || []).length
+  if (n < 1) throw new Error(`${file}: could not find ${what}`)
+  return typeof find === 'string' ? s.split(find).join(repl) : s.replace(find, repl)
+}
+
+// ── 1. images ──────────────────────────────────────────────────────────────
+const imgMap = new Map<string, string>() // "img/x.jpg" -> "/tabory-2027/img/x.webp"
+async function convertImages(names: Set<string>) {
+  for (const name of names) {
+    const src = path.join(CANVAS, 'img', name)
+    if (!fs.existsSync(src)) continue
+    const ext = path.extname(name).toLowerCase()
+    if (['.jpg', '.jpeg', '.png'].includes(ext)) {
+      const outName = name.replace(/\.(jpe?g|png)$/i, '.webp')
+      const dest = path.join(PUB, 'img', outName)
+      if (!fs.existsSync(dest) || fs.statSync(dest).mtimeMs < fs.statSync(src).mtimeMs) {
+        await sharp(src).rotate().resize({ width: 1600, height: 1600, fit: 'inside', withoutEnlargement: true })
+          .webp({ quality: 72, effort: 5 }).toFile(dest)
+      }
+      imgMap.set(name, outName)
+    } else {
+      fs.copyFileSync(src, path.join(PUB, 'img', name))
+      imgMap.set(name, name)
+    }
+  }
+}
+
+// ── 2. fonts (Google Fonts → self-hosted) ────────────────────────────────────
+async function selfHostFonts(cssUrl: string): Promise<string> {
+  const res = await fetch(cssUrl.replace(/&amp;/g, '&'), {
+    headers: { 'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36' },
+  })
+  let css = await res.text()
+  // keep only latin + latin-ext subsets (Slovak)
+  css = css.replace(/\/\* (?!latin(-ext)? \*\/)[a-z-]+ \*\/\s*@font-face\s*\{[^}]*\}/g, '')
+  const urls = [...new Set(css.match(/https:\/\/fonts\.gstatic\.com\/[^)]+/g) || [])]
+  for (const u of urls) {
+    const fname = u.split('/').slice(-2).join('-')
+    const dest = path.join(PUB, 'fonts', fname)
+    if (!fs.existsSync(dest)) fs.writeFileSync(dest, Buffer.from(await (await fetch(u)).arrayBuffer()))
+    css = css.split(u).join(`${BASE}/fonts/${fname}`)
+  }
+  return css
+}
+
+// ── 3. page source transforms ────────────────────────────────────────────────
+const NAV: Record<string, string> = {
+  'Tábory': '/letne-tabory', 'Pre školy': '/skoly-v-prirode', 'Naša misia': '/nasa-misia',
+  'Recenzie': '/recenzie', 'Kontaktujte nás': '/kontakt',
+}
+
+function transform(src: string, file: string): string {
+  let s = src
+  // live dates instead of the canvas sample dates
+  s = must(s, /const raw = \[[\s\S]*?\n\s*\];/, 'const raw = (window.__T27 && window.__T27.terms) || [];', 'const raw', file)
+  // crossed-out price: per date (450 €, 500 € when the price is above that)
+  if (s.includes('const OLD = 400;')) s = s.replace('const OLD = 400;', 'const OLD = 450;')
+  s = s.replace(/oldPrice: (t|current)\.days === 9 \? 490 : 400/g, (_m, v) => `oldPrice: ${v}.old`)
+  s = s.replace(/oldPrice: OLD, hasOld: OLD > 0/g, 'oldPrice: (t.old || OLD), hasOld: true')
+  s = s.replace(/oldPrice: OLD,\n(\s*)hasOld: OLD > 0,/g, 'oldPrice: (current.old || OLD),\n$1hasOld: true,')
+  // status wording: not bookable yet, and the last 3 places
+  s = must(s, "if (sold) return { text: 'Vypredané', color: '#DF2935', dot: '' };",
+    "if (sold) return { text: 'Vypredané', color: '#DF2935', dot: '' };\n      if (t.soon) return { text: 'Čoskoro', color: '#6B7280', dot: '' };\n      if (t.seats != null && t.seats <= 3) return { text: t.seats === 1 ? 'Posledné miesto' : 'Posledné ' + t.seats + ' miesta', color: '#DF2935', dot: '#DF2935' };",
+    'seatInfo', file)
+  // "Rezervovať" in the dates popup opens the sign-up form
+  s = must(s, 'pick: () => this.setState({ picked: t.id, termsOpen: false })',
+    'pick: () => { if (t.href) { window.location.href = t.href; } else { this.setState({ picked: t.id, termsOpen: false }); } }', 'popup pick', file)
+  s = s.replace("btnText: sold ? 'Čakacia listina' : 'Rezervovať'", "btnText: sold ? 'Čakacia listina' : (t.soon ? 'Čoskoro' : 'Rezervovať')")
+  // the big "Rezervovať miesto" button opens the sign-up form for the chosen date
+  s = must(s, 'selectedOpen: !currentSold,', "selectedOpen: !currentSold,\n      reserveHref: current.href || '#terminy',", 'selectedOpen', file)
+  const open = s.indexOf('<sc-if value="{{selectedOpen}}"')
+  if (open < 0) throw new Error(`${file}: no selectedOpen block`)
+  const k = s.indexOf('href="#terminy"', open)
+  if (k < 0) throw new Error(`${file}: no reserve link`)
+  s = s.slice(0, k) + 'href="{{reserveHref}}"' + s.slice(k + 'href="#terminy"'.length)
+  // hero + phone price bar: lowest Profis price instead of the canvas sample price
+  s = must(s, /(<span style="font-size: 46px; font-weight: 800; line-height: 1; letter-spacing: -1px;">)\d+ €(<\/span>)/, '$1{{fromPrice}} €$2', 'hero price', file)
+  s = must(s, /(<span class="mbar-top">[\s\S]*?<b>)\d+ €(<\/b>)/, '$1{{fromPrice}} €$2', 'phone bar price', file)
+  s = s.replace(/(<span class="mbar-top"><s>)400 €(<\/s>)/, '$1{{fromOld}} €$2')
+  s = s.replace(/(text-decoration-thickness: 3px;">)400 €(<\/s>)/, '$1{{fromOld}} €$2')
+  s = must(s, 'reserveHref: current.href || ', "fromPrice: (() => { const n = raw.map((x) => x.price).filter((x) => typeof x === 'number'); return n.length ? Math.min(...n) : '–'; })(),\n      fromOld: 450,\n      reserveHref: current.href || ", 'fromPrice', file)
+
+  // top menu → real website links
+  for (const [label, href] of Object.entries(NAV)) {
+    s = s.replace(new RegExp(`<a href="#top"([^>]*)>${label}</a>`), `<a href="${href}"$1>${label}</a>`)
+  }
+  s = s.replace(/<a href="#top"([^>]*)>bombovo</, '<a href="/"$1>bombovo<')
+  // images → WebP under /tabory-2027/img, lazy-loaded
+  s = s.replace(/\bimg\/([A-Za-z0-9._-]+\.(?:jpe?g|png|svg|webp|gif|ttf|woff2?))/g, (m, n) => (imgMap.has(n) ? `${BASE}/img/${imgMap.get(n)}` : m))
+  for (const [n, w] of imgMap) if (n !== w) s = s.split(`'${n}'`).join(`'${w}'`).split(`"${n}"`).join(`"${w}"`)
+  s = s.replace(/<img(?![^>]*\bloading=)/g, '<img loading="lazy" decoding="async"')
+  return s
+}
+
+// ── 4. headless render ───────────────────────────────────────────────────────
+function startServer(dir: string): Promise<{ url: string; close: () => void }> {
+  const types: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.ttf': 'font/ttf', '.jpg': 'image/jpeg' }
+  const srv = http.createServer((req, res) => {
+    const p = path.join(dir, decodeURIComponent((req.url || '/').split('?')[0]))
+    if (!p.startsWith(dir) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { res.writeHead(404); res.end(); return }
+    res.writeHead(200, { 'Content-Type': types[path.extname(p)] || 'application/octet-stream' })
+    fs.createReadStream(p).pipe(res)
+  })
+  return new Promise((r) => srv.listen(0, () => r({ url: `http://127.0.0.1:${(srv.address() as any).port}`, close: () => srv.close() })))
+}
+
+async function main() {
+  fs.copyFileSync(path.join(CANVAS, 'support.js'), path.join(PUB, 'support.js'))
+  const pages = CAMPS_2027.map((c) => ({ camp: c, src: fs.readFileSync(path.join(CANVAS, c.file + '.dc.html'), 'utf8') }))
+  const names = new Set<string>()
+  for (const p of pages) for (const m of p.src.matchAll(/\bimg\/([A-Za-z0-9._-]+\.[a-z0-9]+)/gi)) names.add(m[1])
+  // file names that appear in JS arrays without the img/ prefix
+  for (const p of pages) for (const f of fs.readdirSync(path.join(CANVAS, 'img'))) if (p.src.includes(`'${f}'`) || p.src.includes(`"${f}"`)) names.add(f)
+  await convertImages(names)
+  console.log(`images: ${imgMap.size}`)
+
+  const fontCss: Record<string, string> = {}
+  const tmp = path.join(PUB, '_build')
+  fs.mkdirSync(tmp, { recursive: true })
+  const server = await startServer(path.join(ROOT, 'public'))
+  const browser = await puppeteer.launch({ headless: true, executablePath: process.env.CHROME_PATH || (fs.existsSync('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome') ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' : undefined) })
+  try {
+    for (const { camp, src } of pages) {
+      let s = transform(src, camp.file)
+      // fonts
+      const fontLink = s.match(/<link rel="stylesheet" href="(https:\/\/fonts\.googleapis\.com\/css2[^"]+)">/)
+      if (fontLink) {
+        fontCss[fontLink[1]] ??= await selfHostFonts(fontLink[1])
+        s = s.replace(fontLink[0], `<style>${fontCss[fontLink[1]]}</style>`).replace('<link rel="preconnect" href="https://fonts.googleapis.com">', '')
+      }
+      // sample data for the snapshot (every date open, no sign-ups yet)
+      const sample = camp.terms.map((t, i) => ({ id: i + 1, label: [t.od, t.do].map((d) => d.split('.').slice(0, 2).map((n) => parseInt(n, 10) + '.').join(' ')).join(' – '), days: t.days, price: t.price ?? '–', old: t.price && t.price >= 450 ? 500 : 450, sold: false, soon: !t.ready, seats: t.limit, href: null }))
+      const runtime = `<script>window.__resources=window.__resources||{};window.__T27=window.__T27||${JSON.stringify({ terms: sample })};</script>\n<script src="${BASE}/support.js"></script>`
+      s = s.replace('<script src="./support.js"></script>', '<!--T27-HEAD-->')
+      fs.writeFileSync(path.join(tmp, camp.slug + '.html'), s.replace('<!--T27-HEAD-->', runtime))
+
+      const page = await browser.newPage()
+      await page.setViewport({ width: 1440, height: 900 })
+      await page.goto(`${server.url}${BASE}/_build/${camp.slug}.html`, { waitUntil: 'networkidle0', timeout: 60000 })
+      await page.waitForSelector('#dc-root', { timeout: 20000 })
+      await new Promise((r) => setTimeout(r, 800))
+      const snap = await page.evaluate(() => {
+        const root = document.getElementById('dc-root')!
+        const styles = [...document.head.querySelectorAll('style')].map((st) => st.outerHTML).join('\n')
+        const firstImg = (root.querySelector('img') as HTMLImageElement | null)?.getAttribute('src') || ''
+        return { body: root.innerHTML, styles, firstImg }
+      })
+      await page.close()
+
+      const title = `${camp.name} – letný tábor 2027 | Bombovo`
+      const xdc = s.slice(s.indexOf('<x-dc>'), s.indexOf('</x-dc>') + '</x-dc>'.length)
+      const logic = s.slice(s.indexOf('<script type="text/x-dc"'), s.indexOf('</script>', s.indexOf('<script type="text/x-dc"')) + '</script>'.length)
+      const html = `<!doctype html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>${title}</title>
+${snap.firstImg ? `<link rel="preload" as="image" href="${snap.firstImg}" fetchpriority="high">` : ''}
+<style>x-dc{display:none!important}</style>
+${snap.styles}
+</head>
+<body>
+<div id="t27-pre">${snap.body}</div>
+${xdc}
+${logic}
+<script>(function(){var pre=document.getElementById('t27-pre');new MutationObserver(function(m,o){var r=document.getElementById('dc-root');if(r&&r.childNodes.length){if(pre)pre.remove();o.disconnect();}}).observe(document.body,{childList:true,subtree:true});})();</script>
+<!--T27-DATA-->
+<script>window.__resources=window.__resources||{};</script>
+<script src="${BASE}/support.js" defer></script>
+</body>
+</html>
+`
+      fs.writeFileSync(path.join(OUT, camp.slug + '.html'), html)
+      console.log(`✓ ${camp.slug}  ${(html.length / 1024).toFixed(0)} KB`)
+    }
+  } finally {
+    await browser.close()
+    server.close()
+    fs.rmSync(tmp, { recursive: true, force: true })
+  }
+}
+
+main().catch((e) => { console.error(e); process.exit(1) })

@@ -326,6 +326,17 @@ async function run() {
     `)
     console.log('✓ letne_tabory_reviews.source / review_date / second_camp_name / mid_list / external_id')
 
+    // Migration 20261201_000000 — sign-up counts for the summer 2027 dates (lib/tabory2027/counts.ts)
+    await client.query(`
+      CREATE TABLE IF NOT EXISTS "camp_term_counts_2027" (
+        "profis_termin_id" integer PRIMARY KEY,
+        "reservations" integer NOT NULL DEFAULT 0,
+        "closed" boolean NOT NULL DEFAULT false,
+        "updated_at" timestamptz NOT NULL DEFAULT now()
+      );
+    `)
+    console.log('✓ camp_term_counts_2027 table')
+
     console.log('All migrations applied.')
   } finally {
     client.release()

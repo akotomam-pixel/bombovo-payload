@@ -1,12 +1,32 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
+import { ALL_2027_PATHS, NEW_SLUGS } from '@/lib/tabory2027/data'
+import { T27_COOKIE, isT27Unlocked } from '@/lib/tabory2027/gate'
 
-// Suppresses the CookieYes consent banner on the advertorialsvp-1 and
-// advertorialsvp-2 landing pages only. It must keep showing on every other
-// route (other advertorials, the main site, etc.) — the matcher below scopes
-// this middleware to those two paths, so it never runs (and adds zero
-// overhead) anywhere else.
-export function middleware(request: NextRequest) {
+export async function middleware(request: NextRequest) {
+  const { pathname } = request.nextUrl
+
+  // Hidden summer 2027 camp pages, on the same addresses as the brochure QR codes.
+  // - With the 2027 password cookie: the new page (app/t27/[slug]/route.ts).
+  // - Without it: the current public page stays as it is; addresses that have
+  //   no public page yet show "Pripravujeme" instead of a 404.
+  if (pathname.startsWith('/letne-tabory/')) {
+    const slug = pathname.slice('/letne-tabory/'.length).replace(/\/$/, '')
+    if (!ALL_2027_PATHS.includes(slug)) return NextResponse.next()
+    if (await isT27Unlocked(request.cookies.get(T27_COOKIE)?.value)) {
+      return NextResponse.rewrite(new URL(`/t27/${slug}`, request.url))
+    }
+    if (NEW_SLUGS.includes(slug)) {
+      const url = new URL('/letne-tabory-2027', request.url)
+      url.searchParams.set('tabor', slug)
+      return NextResponse.rewrite(url)
+    }
+    return NextResponse.next()
+  }
+
+  // Suppresses the CookieYes consent banner on the advertorialsvp-1 and
+  // advertorialsvp-2 landing pages only. It must keep showing on every other
+  // route (other advertorials, the main site, etc.).
   const requestHeaders = new Headers(request.headers)
   requestHeaders.set('x-suppress-cookieyes', '1')
   return NextResponse.next({
@@ -17,5 +37,5 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/advertorialsvp-1', '/advertorialsvp-2'],
+  matcher: ['/advertorialsvp-1', '/advertorialsvp-2', '/letne-tabory/:slug'],
 }
