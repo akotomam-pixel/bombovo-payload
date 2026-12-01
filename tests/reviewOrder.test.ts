@@ -71,6 +71,15 @@ test('the order is the same on every call', () => {
   assert.deepEqual(a, b)
 })
 
+test('Facebook reviews come after every other written review, before stars-only ones', () => {
+  const fb = review({ source: 'facebook', review_text: long(650) })
+  const site = Array.from({ length: 5 }, () => review({ review_text: long(80) }))
+  const bare = review({ review_text: null })
+  const ordered = orderRecommended([fb, bare, ...site])
+  assert.equal(ordered.indexOf(fb), 5)
+  assert.equal(ordered[6], bare)
+})
+
 test('newest first, undated reviews last', () => {
   const a = review({ date: '2026-07-01' })
   const b = review({ date: '2026-09-01' })

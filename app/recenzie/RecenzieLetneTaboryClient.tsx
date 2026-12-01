@@ -187,7 +187,11 @@ function ReviewCard({ review, selectedCamp }: { review: CampReview; selectedCamp
               <circle cx="6" cy="6" r="5.5" fill="#16a34a" />
               <path d="M3.5 6l1.8 1.8 3.2-3.6" stroke="white" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
-            {review.source === 'google' ? 'Recenzia z Google' : 'Overená recenzia'}
+            {review.source === 'google'
+              ? 'Recenzia z Google'
+              : review.source === 'facebook'
+                ? 'Recenzia z Facebooku'
+                : 'Overená recenzia'}
           </span>
         </div>
       </div>

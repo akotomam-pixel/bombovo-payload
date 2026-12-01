@@ -12,6 +12,8 @@ export type OrderableReview = {
   /** Day the review was written; null when unknown. */
   date: string | null
   mid_list?: boolean
+  /** 'facebook' reviews are old (2017–2021): they go after every other written review. */
+  source?: string
 }
 
 const LONG_TEXT = 400
@@ -24,6 +26,10 @@ function textLength(r: OrderableReview) {
 
 export function hasText(r: OrderableReview) {
   return textLength(r) > 0
+}
+
+function isBack(r: OrderableReview) {
+  return r.source === 'facebook'
 }
 
 /** Reviews that must never sit near the top: low stars, flagged ones, and a
@@ -65,7 +71,7 @@ export function orderRecommended<T extends OrderableReview>(
   opts: { camp?: string; firstType?: 'tabornik' | 'rodic' } = {}
 ): T[] {
   const { camp, firstType = 'rodic' } = opts
-  const cards = reviews.filter(hasText)
+  const cards = reviews.filter((r) => hasText(r) && !isBack(r))
   const newest = newestTime(cards)
 
   const quality = (r: T) => {
@@ -106,7 +112,11 @@ export function orderRecommended<T extends OrderableReview>(
   const mids = cards
     .filter((r) => isMidList(r, camp))
     .sort((a, b) => quality(b) - quality(a) || a.id - b.id)
-  const tail = starsOnlyLast(reviews)
+  // Old Facebook reviews: after all other written ones, best and longest first.
+  const back = reviews
+    .filter((r) => hasText(r) && isBack(r))
+    .sort((a, b) => b.stars - a.stars || textLength(b) - textLength(a) || a.id - b.id)
+  const tail = [...back, ...starsOnlyLast(reviews)]
   if (mids.length === 0) return [...top, ...tail]
 
   // Spread the mid-list reviews evenly between 40 % and 60 % of the way down.
