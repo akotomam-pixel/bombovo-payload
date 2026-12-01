@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
-import { ALL_2027_PATHS, NEW_SLUGS } from '@/lib/tabory2027/data'
+import { ALL_2027_PATHS } from '@/lib/tabory2027/data'
 import { T27_COOKIE, isT27Unlocked } from '@/lib/tabory2027/gate'
 
 export async function middleware(request: NextRequest) {
@@ -8,20 +8,16 @@ export async function middleware(request: NextRequest) {
 
   // Hidden summer 2027 camp pages, on the same addresses as the brochure QR codes.
   // - With the 2027 password cookie: the new page (app/t27/[slug]/route.ts).
-  // - Without it: the current public page stays as it is; addresses that have
-  //   no public page yet show "Pripravujeme" instead of a 404.
+  // - Without it: "Pripravujeme tento tábor na leto 2027" + password field.
   if (pathname.startsWith('/letne-tabory/')) {
     const slug = pathname.slice('/letne-tabory/'.length).replace(/\/$/, '')
     if (!ALL_2027_PATHS.includes(slug)) return NextResponse.next()
     if (await isT27Unlocked(request.cookies.get(T27_COOKIE)?.value)) {
       return NextResponse.rewrite(new URL(`/t27/${slug}`, request.url))
     }
-    if (NEW_SLUGS.includes(slug)) {
-      const url = new URL('/letne-tabory-2027', request.url)
-      url.searchParams.set('tabor', slug)
-      return NextResponse.rewrite(url)
-    }
-    return NextResponse.next()
+    const url = new URL('/letne-tabory-2027', request.url)
+    url.searchParams.set('tabor', slug)
+    return NextResponse.rewrite(url)
   }
 
   // Suppresses the CookieYes consent banner on the advertorialsvp-1 and

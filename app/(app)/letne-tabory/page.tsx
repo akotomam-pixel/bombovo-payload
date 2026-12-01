@@ -8,6 +8,8 @@ export const metadata = {
   description: 'Detské letné tábory 2026 na Slovensku. Viac ako 26 rokov skúseností, 86 % návratnosť detí. Fantasy, športové, dobrodružné aj umelecké tábory pre deti od 6 do 17 rokov.',
 }
 import { camps as hardcodedCamps, type Camp } from '@/lib/campsData'
+import { CAMPS_2027 } from '@/lib/tabory2027/data'
+import cards2027 from '@/lib/tabory2027/cards.json'
 import CampsClient from './CampsClient'
 
 interface HeroData {
@@ -84,6 +86,41 @@ function payloadDocToCamp(doc: Record<string, any>, hardcodedBySlug: Map<string,
 // Halloween camps are sold out; the winter 2027 Fest is on sale.
 const ON_SALE_CAMP_IDS = new Set<string>(['zimny-fest-animator-fest'])
 
+// Summer 2027: the camp list shows only the new camps (as "Pripravujeme"
+// cards that open the password page) plus the camps still on sale.
+// Card types come from the camp's old card; brand-new camps borrow them from
+// the camp they replace.
+const TYPES_FROM: Record<string, string> = {
+  'sportove-hry-olympu': 'olymp-kemp',
+  'ked-sa-zotmie': 'trhlina',
+  'fantasticky-stredovek': 'expecto',
+  jumanji: 'woodkemp',
+  bombovoland: 'kazdy-den-novy-zazitok',
+}
+
+function camps2027(all: Camp[]): Camp[] {
+  const bySlug = new Map(all.map((c) => [c.id, c]))
+  const cardBySlug = new Map(cards2027.map((c) => [c.slug, c]))
+  return CAMPS_2027.map((c) => {
+    const old = bySlug.get(TYPES_FROM[c.slug] ?? c.slug)
+    const card = cardBySlug.get(c.slug)
+    const m = c.age.match(/(\d+)\D+(\d+)/)
+    return {
+      id: c.slug,
+      name: c.name,
+      age: m ? `${m[1]}-${m[2]} r.` : c.age,
+      ageRange: m ? [parseInt(m[1], 10), parseInt(m[2], 10)] : [0, 99],
+      types: old?.types ?? [],
+      displayTypes: old?.displayTypes ?? [],
+      price: '',
+      dates: [],
+      description: card?.intro ?? '',
+      image: card?.image ?? old?.image ?? '',
+      pripravujeme: true,
+    }
+  })
+}
+
 export default async function LetneTaborePage() {
   // Build a quick lookup map for hardcoded camps
   const hardcodedBySlug = new Map<string, Camp>(
@@ -146,10 +183,10 @@ export default async function LetneTaborePage() {
     )
   }
 
-  // The on-sale camps are the only bookable ones right now — list them first.
+  // The on-sale camps first, then the summer 2027 camps ("Pripravujeme").
   mergedCamps = [
     ...mergedCamps.filter((c) => ON_SALE_CAMP_IDS.has(c.id)),
-    ...mergedCamps.filter((c) => !ON_SALE_CAMP_IDS.has(c.id)),
+    ...camps2027(mergedCamps),
   ]
 
   const jsonLd = {
@@ -161,11 +198,9 @@ export default async function LetneTaborePage() {
       position: index + 1,
       name: camp.name,
       url: `https://www.bombovo.sk/letne-tabory/${camp.id}`,
-      offers: {
-        '@type': 'Offer',
-        price: camp.price.replace(/\s?€/g, '').trim(),
-        priceCurrency: 'EUR',
-      },
+      ...(camp.price
+        ? { offers: { '@type': 'Offer', price: camp.price.replace(/\s?€/g, '').trim(), priceCurrency: 'EUR' } }
+        : {}),
     })),
   }
 

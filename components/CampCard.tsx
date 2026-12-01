@@ -28,6 +28,8 @@ interface CampCardProps {
    * + CTA. Not the same as a single termín being `vypredané`.
    */
   poSezone?: boolean
+  /** Summer 2027 camp not public yet: no price, "Pripravujeme" button to the password page */
+  pripravujeme?: boolean
 }
 
 function euros(value: string): number {
@@ -41,7 +43,7 @@ function euros(value: string): number {
  * read as one site. Camp-specific bits stay: age + camp types row and the
  * short description.
  */
-export default function CampCard({ id, name, age, types, displayTypes, price, originalPrice, description, image, index, poSezone = false }: CampCardProps) {
+export default function CampCard({ id, name, age, types, displayTypes, price, originalPrice, description, image, index, poSezone = false, pripravujeme = false }: CampCardProps) {
   const getTypeIcon = (type: string) => {
     switch (type) {
       case 'Akčný':
@@ -151,7 +153,16 @@ export default function CampCard({ id, name, age, types, displayTypes, price, or
 
           {/* Price + CTA pinned to the bottom so cards in a row line up */}
           <div className="mt-auto pt-6">
-            {poSezone ? (
+            {pripravujeme ? (
+              <Link
+                href={href}
+                aria-label={`Pripravujeme tábor ${name} na leto 2027`}
+                onClick={track}
+                className="flex w-full items-center justify-center rounded-2xl border-[3px] border-bombovo-dark bg-bombovo-yellow px-6 py-3.5 text-lg font-bold text-bombovo-dark shadow-[3px_3px_0_0_#080708] transition-transform duration-150 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[1px_1px_0_0_#080708] active:translate-x-[3px] active:translate-y-[3px] active:shadow-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bombovo-blue"
+              >
+                Pripravujeme
+              </Link>
+            ) : poSezone ? (
               <div className="flex w-full cursor-default items-center justify-center rounded-2xl border-[3px] border-gray-300 bg-gray-100 p-4 text-lg font-bold text-gray-400">
                 Vypredané
               </div>

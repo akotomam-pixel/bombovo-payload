@@ -131,6 +131,7 @@ function CampsContent({ camps, heroData }: Props) {
                         description={camp.description}
                         image={camp.image}
                         poSezone={camp.poSezone}
+                        pripravujeme={camp.pripravujeme}
                       />
                     ))}
                   </div>

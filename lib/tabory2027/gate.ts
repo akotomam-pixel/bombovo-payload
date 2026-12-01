@@ -6,12 +6,10 @@
 //
 // Works in the Edge runtime (middleware) and in Node (route handlers, actions).
 
-import { PREVIEW_PASSWORD } from '@/lib/campPreviewGate'
-
 export const T27_COOKIE = 'tabory2027'
 
 export function t27Password(): string {
-  return (process.env.CAMPS_2027_PASSWORD || PREVIEW_PASSWORD).trim()
+  return (process.env.CAMPS_2027_PASSWORD || 'Bombovo123!').trim()
 }
 
 export async function t27Token(password = t27Password()): Promise<string> {

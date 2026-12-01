@@ -50,6 +50,8 @@ export interface Camp {
    * distinct from a single termín being `vypredane`. Greys the whole card.
    */
   poSezone?: boolean
+  /** Summer 2027 camp not public yet: card shows a "Pripravujeme" button */
+  pripravujeme?: boolean
 }
 
 export const camps: Camp[] = [

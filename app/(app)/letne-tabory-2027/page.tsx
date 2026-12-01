@@ -34,9 +34,8 @@ export default async function Tabory2027Page({ searchParams }: { searchParams: P
             <>
               {camp && <p className="font-amatic text-4xl md:text-5xl font-bold text-bombovo-yellow mb-2">{camp.name}</p>}
               <h1 className="text-5xl md:text-7xl font-bold text-white tracking-[-0.03em] mb-6">Pripravujeme</h1>
-              <p className="text-base text-white/75 leading-[1.7] mb-10">
-                Letné tábory 2027 čoskoro zverejníme. Medzitým si pozri{' '}
-                <Link href="/letne-tabory" className="text-bombovo-yellow underline underline-offset-4">všetky naše tábory</Link>.
+              <p className="text-lg text-white/80 leading-[1.7] mb-10">
+                {camp ? 'Pripravujeme tento tábor na leto 2027.' : 'Pripravujeme tábory na leto 2027.'} Ak máš heslo, zadaj ho nižšie.
               </p>
               <UnlockForm />
             </>

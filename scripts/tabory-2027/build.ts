@@ -165,6 +165,7 @@ async function main() {
   console.log(`images: ${imgMap.size}`)
 
   const fontCss: Record<string, string> = {}
+  const cards: { slug: string; intro: string; image: string }[] = []
   const tmp = path.join(PUB, '_build')
   fs.mkdirSync(tmp, { recursive: true })
   const server = await startServer(path.join(ROOT, 'public'))
@@ -202,7 +203,9 @@ async function main() {
         const root = document.getElementById('dc-root')!
         const styles = [...document.head.querySelectorAll('style')].map((st) => st.outerHTML).join('\n')
         const firstImg = (root.querySelector('img') as HTMLImageElement | null)?.getAttribute('src') || ''
-        return { body: root.innerHTML, styles, firstImg }
+        const h1 = root.querySelector('h1')
+        const intro = h1 ? ([...root.querySelectorAll('p')].find((p) => (h1.compareDocumentPosition(p) & 4) && (p.textContent || '').trim().length > 60)?.textContent || '').replace(/\s+/g, ' ').trim() : ''
+        return { body: root.innerHTML, styles, firstImg, intro }
       })
       const visible = async () => page.evaluate(() => {
         window.scrollTo(0, 0)
@@ -233,6 +236,7 @@ async function main() {
       s = eagerize(s)
       const lcpBase = (lcp.match(/\/img\/([A-Za-z0-9._-]+)\.webp$/) || [])[1]
       snap.firstImg = lcp
+      cards.push({ slug: camp.slug, intro: snap.intro, image: lcpBase && responsive.has(lcpBase + '.webp') ? `${BASE}/img/${lcpBase}-850.webp` : lcp })
       ;(snap as any).preload = lcp
         ? (lcpBase && responsive.has(lcpBase + '.webp')
           ? `<link rel="preload" as="image" href="${lcp}" imagesrcset="${BASE}/img/${lcpBase}-700.webp 700w, ${BASE}/img/${lcpBase}-850.webp 850w, ${lcp} 1400w" imagesizes="(max-width: 700px) 100vw, 50vw" fetchpriority="high">`
@@ -270,6 +274,7 @@ fetch('${BASE}/tpl/${tplName}').then(function(r){return r.text()}).then(function
       fs.writeFileSync(path.join(OUT, camp.slug + '.html'), html)
       console.log(`✓ ${camp.slug}  ${(html.length / 1024).toFixed(0)} KB`)
     }
+    fs.writeFileSync(path.join(ROOT, 'lib/tabory2027/cards.json'), JSON.stringify(cards, null, 1) + '\n')
   } finally {
     await browser.close()
     server.close()
