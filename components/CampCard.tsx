@@ -84,7 +84,7 @@ export default function CampCard({ id, name, age, types, displayTypes, price, or
 
   return (
     <div className="group relative flex h-full flex-col overflow-hidden rounded-[28px] bg-white ring-1 ring-black/5 shadow-[0_2px_6px_-2px_rgba(8,7,8,0.10),0_20px_44px_-20px_rgba(55,114,255,0.35)]">
-      {poSezone && (
+      {(poSezone || pripravujeme) && (
         // Same red stamp band as a sold-out stredisko card. Sibling of the
         // greyscale wrapper so its red stays vivid.
         <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex h-64 items-center justify-center overflow-hidden">
@@ -93,7 +93,7 @@ export default function CampCard({ id, name, age, types, displayTypes, price, or
             className="w-[130%] -rotate-6 border-y-[3px] border-white/90 bg-bombovo-red py-2.5 text-center shadow-[0_14px_30px_-8px_rgba(8,7,8,0.55)]"
           >
             <span className="text-[16px] font-black uppercase leading-none tracking-[0.3em] text-white">
-              Vypredané
+              {pripravujeme ? 'Pripravujeme' : 'Vypredané'}
             </span>
           </div>
         </div>
@@ -111,7 +111,7 @@ export default function CampCard({ id, name, age, types, displayTypes, price, or
             src={image}
             alt={`${name} – letný tábor pre deti | Bombovo`}
             fill
-            className={`object-cover transition-transform duration-500 ease-out ${poSezone ? '' : 'group-hover:scale-[1.05]'}`}
+            className={`object-cover transition-transform duration-500 ease-out ${poSezone ? '' : pripravujeme ? 'grayscale' : 'group-hover:scale-[1.05]'}`}
             sizes="(max-width: 768px) 100vw, 33vw"
             priority={index < 3}
           />
