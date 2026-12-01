@@ -137,6 +137,8 @@ function transform(src: string, file: string): string {
   // images → WebP under /tabory-2027/img, lazy-loaded
   s = s.replace(/\bimg\/([A-Za-z0-9._-]+\.(?:jpe?g|png|svg|webp|gif|ttf|woff2?))/g, (m, n) => (imgMap.has(n) ? `${BASE}/img/${imgMap.get(n)}` : m))
   for (const [n, w] of imgMap) if (n !== w) s = s.split(`'${n}'`).join(`'${w}'`).split(`"${n}"`).join(`"${w}"`)
+  // any other relative img/ address (built from data, e.g. src="img/{{x}}" or 'img/' + name)
+  s = s.replace(/(["'(\s=])img\//g, `$1${BASE}/img/`)
   s = s.replace(/<img(?![^>]*\bloading=)/g, '<img loading="lazy" decoding="async"')
   // phones get the 700 px photo
   s = s.replace(/(<img\b[^>]*?\bsrc=")(\/tabory-2027\/img\/([A-Za-z0-9._-]+)\.webp)"/g, (m, pre, url, base) =>

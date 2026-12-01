@@ -980,7 +980,7 @@ class Component extends DCLogic {
         tape: 'background:' + tapes[i % 3] + ';transform:rotate(' + (i % 2 ? 3 : -4) + 'deg);',
         imgBg: 'background:' + (s.locked ? '#080708' : s.tint) + ';',
         isImg: !!ph, isPh: !ph,
-        src: ph ? 'img/' + ph[0] : '', alt: ph ? ph[1] : '',
+        src: ph ? '/tabory-2027/img/' + ph[0] : '', alt: ph ? ph[1] : '',
         icon: mapIcon(s.icon, s.locked ? '#FDCA40' : '#080708'),
         phText: s.locked ? '' : '[FOTO]',
         label: s.locked && !seen[i] ? '???' : s.name,
@@ -997,7 +997,7 @@ class Component extends DCLogic {
     let stop = { bigImg: false, bigPh: false, bigSrc: '', bigAlt: '', bigText: '', shotCount: '', headPad: '52px', name: '', text: '', kicker: '', badge: '', icon: '', tiles: [], hasTiles: false, more: [], hasMore: false, hasPrev: false, nextLabel: '' };
     if (openI >= 0 && stops[openI]) {
       const s = stops[openI];
-      let tiles = (s.photos || []).map((p) => ({ isImg: true, isPh: false, src: 'img/' + p[0], alt: p[1] }));
+      let tiles = (s.photos || []).map((p) => ({ isImg: true, isPh: false, src: '/tabory-2027/img/' + p[0], alt: p[1] }));
       while (!s.locked && tiles.length < 1) tiles.push({ isImg: false, isPh: true, ph: '[FOTO: ' + s.name + ']' });
       const shot = Math.min(this.state.shot || 0, Math.max(0, tiles.length - 1));
       tiles = tiles.map((t, k) => ({ ...t, cls: k === shot ? 'on' : '', aria: 'Fotka ' + (k + 1), pick: () => this.setState({ shot: k }) }));
@@ -1136,7 +1136,7 @@ class Component extends DCLogic {
         });
         return out;
       })(),
-      lbSrc: 'img/' + photos[lb],
+      lbSrc: '/tabory-2027/img/' + photos[lb],
       lbCount: (lb + 1) + ' / ' + photos.length,
       lbClose: () => this.setState({ lb: -1 }),
       lbPrev: () => this.setState({ lb: (this.state.lb + photos.length - 1) % photos.length }),
@@ -1162,7 +1162,7 @@ class Component extends DCLogic {
       letterCls: 'sub lt-paper lt-in' + (Math.max(0, letterI) % 2),
       letterCount: 'List ' + (Math.max(0, letterI) + 1) + ' z ' + letters.length,
       letterOpenFirst: () => this.setState({ letter: 0 }),
-      letterPhoto: 'img/' + letterNow.photo[0], letterPhotoAlt: letterNow.photo[1], letterPolCls: 'lt-pol lt-pol' + (Math.max(0, letterI) % 2),
+      letterPhoto: '/tabory-2027/img/' + letterNow.photo[0], letterPhotoAlt: letterNow.photo[1], letterPolCls: 'lt-pol lt-pol' + (Math.max(0, letterI) % 2),
       letterRowCls: letterI >= 0 ? 'lt-row lt-row-open' : 'lt-row',
       letterEnvClick: () => this.setState({ letter: (this.state.letter + 1) % letters.length }),
       letterNext: () => this.setState({ letter: (this.state.letter + 1) % letters.length }),
