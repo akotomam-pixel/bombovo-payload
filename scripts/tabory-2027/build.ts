@@ -125,6 +125,8 @@ function transform(src: string, file: string): string {
   s = s.replace(/(text-decoration-thickness: 3px;">)400 €(<\/s>)/, '$1{{fromOld}} €$2')
   s = must(s, 'reserveHref: current.href || ', "fromPrice: (() => { const n = raw.map((x) => x.price).filter((x) => typeof x === 'number'); return n.length ? Math.min(...n) : '–'; })(),\n      fromOld: 450,\n      reserveHref: current.href || ", 'fromPrice', file)
 
+  // the price box sticks below the website menu (which also sticks to the top)
+  s = must(s, 'position: sticky; top: 24px', 'position: sticky; top: calc(var(--bbh-h, 0px) + 24px)', 'sticky price box', file)
   // the canvas menu goes; the real website menu is added around the page
   s = must(s, /\s*<!-- NAV -->\s*<header[\s\S]*?<\/header>/, '', 'canvas menu', file)
   // top menu → real website links
@@ -273,7 +275,7 @@ ${snap.styles}
 <div id="t27-pre">${snap.body}</div>
 <script>(function(){var pre=document.getElementById('t27-pre');new MutationObserver(function(m,o){var r=document.getElementById('dc-root');if(r&&r.childNodes.length){if(pre)pre.remove();o.disconnect();}}).observe(document.body,{childList:true,subtree:true});})();</script>
 <div class="bbh ${chrome.classes}" id="bbh-foot">${chrome.footer}</div>
-<script>(function(){var w=document.getElementById('bbh-top');var o=w.querySelector('[aria-label="Open menu"]');function shut(){w.classList.remove('bbh-open');document.body.style.overflow='';}if(o)o.addEventListener('click',function(){w.classList.add('bbh-open');document.body.style.overflow='hidden';});var m=w.querySelector('[data-bbh-menu]');if(m)m.addEventListener('click',function(e){if(e.target.closest('[data-bbh-close]')||e.target.closest('a'))shut();});var p=w.querySelector('[data-bbh-pre] > button');if(p)p.addEventListener('click',function(){location.href='/skoly-v-prirode';});})();</script>
+<script>(function(){var w=document.getElementById('bbh-top');function setH(){var h=0;w.querySelectorAll('header').forEach(function(x){if(getComputedStyle(x).display!=='none')h=x.offsetHeight;});document.documentElement.style.setProperty('--bbh-h',h+'px');}setH();addEventListener('resize',setH);addEventListener('load',setH);var o=w.querySelector('[aria-label="Open menu"]');function shut(){w.classList.remove('bbh-open');document.body.style.overflow='';}if(o)o.addEventListener('click',function(){w.classList.add('bbh-open');document.body.style.overflow='hidden';});var m=w.querySelector('[data-bbh-menu]');if(m)m.addEventListener('click',function(e){if(e.target.closest('[data-bbh-close]')||e.target.closest('a'))shut();});var p=w.querySelector('[data-bbh-pre] > button');if(p)p.addEventListener('click',function(){location.href='/skoly-v-prirode';});})();</script>
 <!--T27-DATA-->
 <script>window.__resources=window.__resources||{};
 fetch('${BASE}/tpl/${tplName}').then(function(r){return r.text()}).then(function(t){document.getElementById('bbh-foot').insertAdjacentHTML('beforebegin',t);var s=document.createElement('script');s.src='${BASE}/support.js';document.body.appendChild(s);});</script>
