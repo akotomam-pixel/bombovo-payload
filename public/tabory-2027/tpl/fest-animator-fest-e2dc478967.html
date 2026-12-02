@@ -128,6 +128,7 @@ main{padding-bottom:110px!important}
 .st-head{padding-right:180px}@media (max-width:700px){.st-head{padding-right:0}}
 .galbox{position:relative}
 .gal-cnt,.gal-dots{display:none}
+.gal .gp-x{display:none}
 @media (max-width:700px){
 .hr-row,.hr-txt{display:contents!important}
 .hr-sub{order:1}.hr-h1{order:2}.hr-p{order:3}.galw{order:4;min-width:0}.hr-ico{order:5;margin-top:4px!important}.hr-ico{gap:8px 16px!important}.hr-ico>div{gap:8px!important}.hr-ico img{flex:0 0 32px!important;width:32px!important;height:32px!important}.hr-ico b{font-size:13.5px!important;line-height:1.25}.hr-ico span>span{font-size:11px!important}.hr-price{display:none!important}
@@ -139,6 +140,9 @@ main{padding-bottom:110px!important}
 .gal-dots{display:flex;justify-content:center;gap:6px;margin-top:10px}
 .gal-dots i{width:18px;height:3px;border-radius:2px;background:#C5C9C5}
 .gal-dots i.on{background:#2F66F0}
+.gal-dots i{transition:width .2s ease,opacity .2s ease}.gal-dots i.sm{width:8px;opacity:.6}
+.galw .gal .gp.gp-x{display:block}.galw .gp-more{display:none!important}
+.hr-ico{flex-direction:column!important;align-items:flex-start!important}
 }
 @media (prefers-reduced-motion: reduce){.gp,.gp img,.acc .ap,.pol,.stg-img{transition:none!important}}
 .kc-ub li{position:relative;padding-left:18px}.kc-ub li:before{content:"";position:absolute;left:2px;top:.62em;width:7px;height:7px;border-radius:50%;background:#2F66F0}
@@ -320,8 +324,9 @@ main{padding-bottom:110px!important}
         </button>
         <button type="button" class="gp" aria-label="Otvoriť fotku 5" onClick="{{open4}}">
           <img loading="lazy" decoding="async" src="/tabory-2027/img/146d568e388de1914d4d6aac55cd546b-8a904eb7ba.webp" srcset="/tabory-2027/img/146d568e388de1914d4d6aac55cd546b-8a904eb7ba-700.webp 700w, /tabory-2027/img/146d568e388de1914d4d6aac55cd546b-8a904eb7ba-850.webp 850w, /tabory-2027/img/146d568e388de1914d4d6aac55cd546b-8a904eb7ba.webp 1400w" sizes="(max-width: 700px) 280px, 50vw" alt="Spoločná fotka fesťákov a animátorov na letnom tábore Fest animátor fest" style="width: 100%; height: 100%; object-fit: cover; display: block;">
-          <span style="position: absolute; inset: 0; background: rgba(182, 201, 250, 0.72); display: flex; align-items: center; justify-content: center; color: #080708; font-family: Poppins, system-ui, sans-serif; font-size: 30px; font-weight: 800; letter-spacing: -0.5px;">+21 fotiek</span>
+          <span class="gp-more" style="position: absolute; inset: 0; background: rgba(182, 201, 250, 0.72); display: flex; align-items: center; justify-content: center; color: #080708; font-family: Poppins, system-ui, sans-serif; font-size: 30px; font-weight: 800; letter-spacing: -0.5px;">+21 fotiek</span>
         </button>
+        <sc-for list="{{galMore}}" as="g" hint-placeholder-count="1"><button type="button" class="gp gp-x" aria-label="{{g.aria}}" onClick="{{g.open}}"><img src="{{g.src}}" srcset="{{g.srcset}}" sizes="280px" alt="Letný tábor pre teenagerov Fest animátor fest" loading="lazy" style="width: 100%; height: 100%; object-fit: cover; display: block;"></button></sc-for>
       </section>
       <span class="gal-cnt" aria-hidden="true">{{galCount}}</span>
       </div>
@@ -356,7 +361,7 @@ main{padding-bottom:110px!important}
                   </sc-if>
                 </sc-for>
               </div>
-              <p style="margin: 16px 0 0; text-align: center; font-size: 14px; color: #4B5563;">Výlet a aktivity v cene, na tábore nič nedoplácate.</p>
+              <p style="margin: 16px 0 0; text-align: center; font-size: 14px; color: #4B5563;">Výlet a tričko v cene. Cena tábora je finálna.</p>
             </div>
           </div>
         </div>
@@ -1166,9 +1171,10 @@ class Component extends DCLogic {
       heroInfo,
       lbOpen: (this.state.lb >= 0 && window.__t27lg) ? window.__t27lg(this, (["c46c094febe0d0bb9db7fdeaf0df440a-eb43cad957.webp","63b030c9ce7cd113054c333b0c530764-666ed71394.webp","6737a3c23f1a5b5a43cdc4cba3a516e0-d84553fc99.webp","c64c732d4c32f1f925730ada2fa64078-8618b6ed81.webp","146d568e388de1914d4d6aac55cd546b-8a904eb7ba.webp"])) : this.state.lb >= 0,
       termsOpen: this.state.termsOpen,
-      galCount: (this.state.galI + 1) + '/5',
-      galDots: [0, 1, 2, 3, 4].map((k) => ({ cls: k === this.state.galI ? 'on' : '' })),
-      galScroll: (e) => { const el = e.currentTarget; const k = Math.max(0, Math.min(4, Math.round(el.scrollLeft / (el.clientWidth + 10)))); if (k !== this.state.galI) this.setState({ galI: k }); },
+      galCount: (this.state.galI + 1) + '/' + 5,
+      galDots: (() => { const n = 5, i = this.state.galI, W = 10; const st = Math.max(0, Math.min(i - 5, n - W)); const out = []; for (let k = st; k < Math.min(n, st + W); k++) { const edge = (k === st && st > 0) || (k === st + W - 1 && st + W < n); out.push({ cls: (k === i ? 'on' : '') + (edge ? ' sm' : '') }); } return out; })(),
+      galMore: [],
+      galScroll: (e) => { const el = e.currentTarget; const n = 5; const k = Math.max(0, Math.min(n - 1, Math.round(el.scrollLeft / (el.scrollWidth / n)))); if (k !== this.state.galI) this.setState({ galI: k }); },
       whyOpen: this.state.whyOpen ? 'true' : 'false',
       whyLabel: this.state.whyOpen ? 'Zobraziť menej ↑' : 'Čítať viac ↓',
       whySecCls: 'why' + (this.state.whyOpen ? '' : ' why-closed'),
