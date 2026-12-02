@@ -134,6 +134,10 @@ function transform(src: string, file: string): string {
     s = s.replace(new RegExp(`<a href="#top"([^>]*)>${label}</a>`), `<a href="${href}"$1>${label}</a>`)
   }
   s = s.replace(/<a href="#top"([^>]*)>bombovo</, '<a href="/"$1>bombovo<')
+  // the canvas photo viewer → the website's LightGallery (same settings as the other camp pages)
+  const lbm = s.match(/lbSrc: 'img\/' \+ (photos|\[[^\]]*\])\[(?:lb|Math\.max\(0, this\.state\.lb\))\]/)
+  if (!lbm) throw new Error(`${file}: no photo viewer list`)
+  s = must(s, 'lbOpen: this.state.lb >= 0,', `lbOpen: (this.state.lb >= 0 && window.__t27lg) ? window.__t27lg(this, (${lbm[1]})) : this.state.lb >= 0,`, 'photo viewer', file)
   // images → WebP under /tabory-2027/img, lazy-loaded
   s = s.replace(/\bimg\/([A-Za-z0-9._-]+\.(?:jpe?g|png|svg|webp|gif|ttf|woff2?))/g, (m, n) => (imgMap.has(n) ? `${BASE}/img/${imgMap.get(n)}` : m))
   for (const [n, w] of imgMap) if (n !== w) s = s.split(`'${n}'`).join(`'${w}'`).split(`"${n}"`).join(`"${w}"`)
@@ -164,6 +168,14 @@ const chrome = JSON.parse(fs.readFileSync(path.join(OUT, 'site-chrome.json'), 'u
 
 async function main() {
   fs.copyFileSync(path.join(CANVAS, 'support.js'), path.join(PUB, 'support.js'))
+  const LG = path.join(ROOT, 'node_modules/lightgallery')
+  for (const d of ['css', 'fonts', 'images', 'js']) fs.mkdirSync(path.join(PUB, 'lg', d), { recursive: true })
+  for (const f of ['lightgallery.css', 'lg-zoom.css', 'lg-thumbnail.css']) fs.copyFileSync(path.join(LG, 'css', f), path.join(PUB, 'lg/css', f))
+  for (const f of fs.readdirSync(path.join(LG, 'fonts'))) fs.copyFileSync(path.join(LG, 'fonts', f), path.join(PUB, 'lg/fonts', f))
+  fs.copyFileSync(path.join(LG, 'images/loading.gif'), path.join(PUB, 'lg/images/loading.gif'))
+  fs.copyFileSync(path.join(LG, 'lightgallery.min.js'), path.join(PUB, 'lg/js/lightgallery.min.js'))
+  fs.copyFileSync(path.join(LG, 'plugins/thumbnail/lg-thumbnail.min.js'), path.join(PUB, 'lg/js/lg-thumbnail.min.js'))
+  fs.copyFileSync(path.join(LG, 'plugins/zoom/lg-zoom.min.js'), path.join(PUB, 'lg/js/lg-zoom.min.js'))
   const pages = CAMPS_2027.map((c) => ({ camp: c, src: fs.readFileSync(path.join(CANVAS, c.file + '.dc.html'), 'utf8') }))
   const names = new Set<string>()
   for (const p of pages) for (const m of p.src.matchAll(/\bimg\/([A-Za-z0-9._-]+\.[a-z0-9]+)/gi)) names.add(m[1])
@@ -278,6 +290,9 @@ ${snap.styles}
 <script>(function(){var pre=document.getElementById('t27-pre');new MutationObserver(function(m,o){var r=document.getElementById('dc-root');if(r&&r.childNodes.length){if(pre)pre.remove();o.disconnect();}}).observe(document.body,{childList:true,subtree:true});})();</script>
 <div class="bbh ${chrome.classes}" id="bbh-foot">${chrome.footer}</div>
 <script>(function(){var w=document.getElementById('bbh-top');function setH(){var h=0;w.querySelectorAll('header').forEach(function(x){if(getComputedStyle(x).display!=='none')h=x.offsetHeight;});document.documentElement.style.setProperty('--bbh-h',h+'px');}setH();addEventListener('resize',setH);addEventListener('load',setH);var o=w.querySelector('[aria-label="Open menu"]');function shut(){w.classList.remove('bbh-open');document.body.style.overflow='';}if(o)o.addEventListener('click',function(){w.classList.add('bbh-open');document.body.style.overflow='hidden';});var m=w.querySelector('[data-bbh-menu]');if(m)m.addEventListener('click',function(e){if(e.target.closest('[data-bbh-close]')||e.target.closest('a'))shut();});var p=w.querySelector('[data-bbh-pre] > button');if(p)p.addEventListener('click',function(){location.href='/skoly-v-prirode';});})();</script>
+<script>window.__t27resp=${JSON.stringify([...responsive].filter((n) => s.includes(n)))};
+(function(){var P='${BASE}/lg/',ld;function load(){if(ld)return ld;['lightgallery.css','lg-zoom.css','lg-thumbnail.css'].forEach(function(c){var l=document.createElement('link');l.rel='stylesheet';l.href=P+'css/'+c;document.head.appendChild(l);});ld=['lightgallery.min.js','lg-thumbnail.min.js','lg-zoom.min.js'].reduce(function(pr,f){return pr.then(function(){return new Promise(function(ok,no){var x=document.createElement('script');x.src=P+'js/'+f;x.onload=ok;x.onerror=no;document.head.appendChild(x);});});},Promise.resolve());return ld;}
+window.__t27lg=function(c,list){var i=c.state.lb;setTimeout(function(){c.setState({lb:-1});},0);var R=window.__t27resp||[];var items=list.map(function(n){var src='${BASE}/img/'+n;var b=n.replace(/\.webp$/,'');return {src:src,thumb:R.indexOf(n)>=0?'${BASE}/img/'+b+'-700.webp':src};});load().then(function(){var el=document.createElement('div');document.body.appendChild(el);var g=window.lightGallery(el,{plugins:[window.lgThumbnail,window.lgZoom],dynamic:true,dynamicEl:items,speed:500,download:false,swipeToClose:false,closeOnTap:false,mobileSettings:{swipeToClose:false,closeOnTap:false}});el.addEventListener('lgAfterClose',function(){setTimeout(function(){g.destroy();el.remove();},0);});g.openGallery(i);});return false;};})();</script>
 <!--T27-DATA-->
 <script>window.__resources=window.__resources||{};
 fetch('${BASE}/tpl/${tplName}').then(function(r){return r.text()}).then(function(t){document.getElementById('bbh-foot').insertAdjacentHTML('beforebegin',t);var s=document.createElement('script');s.src='${BASE}/support.js';document.body.appendChild(s);});</script>
