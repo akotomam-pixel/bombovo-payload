@@ -61,6 +61,11 @@ async function convertImages(names: Set<string>) {
         await sharp(src).rotate().resize({ width: 700, height: 1400, fit: 'inside', withoutEnlargement: true })
           .webp({ quality: 62, effort: 5 }).toFile(small)
       }
+      const thumb = dest.replace(/\.webp$/, '-thumb.webp')
+      if (!fs.existsSync(thumb) || fs.statSync(thumb).mtimeMs < fs.statSync(src).mtimeMs) {
+        await sharp(src).rotate().resize({ width: 240, height: 240, fit: 'inside', withoutEnlargement: true })
+          .webp({ quality: 55, effort: 5 }).toFile(thumb)
+      }
       imgMap.set(name, outName)
       responsive.add(outName)
     } else {
@@ -292,7 +297,7 @@ ${snap.styles}
 <script>(function(){var w=document.getElementById('bbh-top');function setH(){var h=0;w.querySelectorAll('header').forEach(function(x){if(getComputedStyle(x).display!=='none')h=x.offsetHeight;});document.documentElement.style.setProperty('--bbh-h',h+'px');}setH();addEventListener('resize',setH);addEventListener('load',setH);var o=w.querySelector('[aria-label="Open menu"]');function shut(){w.classList.remove('bbh-open');document.body.style.overflow='';}if(o)o.addEventListener('click',function(){w.classList.add('bbh-open');document.body.style.overflow='hidden';});var m=w.querySelector('[data-bbh-menu]');if(m)m.addEventListener('click',function(e){if(e.target.closest('[data-bbh-close]')||e.target.closest('a'))shut();});var p=w.querySelector('[data-bbh-pre] > button');if(p)p.addEventListener('click',function(){location.href='/skoly-v-prirode';});})();</script>
 <script>window.__t27resp=${JSON.stringify([...responsive].filter((n) => s.includes(n)))};
 (function(){var P='${BASE}/lg/',ld;function load(){if(ld)return ld;['lightgallery.css','lg-zoom.css','lg-thumbnail.css'].forEach(function(c){var l=document.createElement('link');l.rel='stylesheet';l.href=P+'css/'+c;document.head.appendChild(l);});ld=['lightgallery.min.js','lg-thumbnail.min.js','lg-zoom.min.js'].reduce(function(pr,f){return pr.then(function(){return new Promise(function(ok,no){var x=document.createElement('script');x.src=P+'js/'+f;x.onload=ok;x.onerror=no;document.head.appendChild(x);});});},Promise.resolve());return ld;}
-window.__t27lg=function(c,list){var i=c.state.lb;setTimeout(function(){c.setState({lb:-1});},0);var R=window.__t27resp||[];var items=list.map(function(n){var src='${BASE}/img/'+n;var b=n.replace(/\.webp$/,'');return {src:src,thumb:R.indexOf(n)>=0?'${BASE}/img/'+b+'-700.webp':src};});load().then(function(){var el=document.createElement('div');document.body.appendChild(el);var g=window.lightGallery(el,{plugins:[window.lgThumbnail,window.lgZoom],dynamic:true,dynamicEl:items,speed:500,download:false,swipeToClose:false,closeOnTap:false,mobileSettings:{swipeToClose:false,closeOnTap:false}});el.addEventListener('lgAfterClose',function(){setTimeout(function(){g.destroy();el.remove();},0);});g.openGallery(i);});return false;};})();</script>
+window.__t27lg=function(c,list){var i=c.state.lb;setTimeout(function(){c.setState({lb:-1});},0);var R=window.__t27resp||[];var items=list.map(function(n){var src='${BASE}/img/'+n;var b=n.replace(/\.webp$/,'');return R.indexOf(n)>=0?{src:src,srcset:'${BASE}/img/'+b+'-850.webp 850w, '+src+' 1400w',sizes:'100vw',thumb:'${BASE}/img/'+b+'-thumb.webp'}:{src:src,thumb:src};});load().then(function(){var el=document.createElement('div');document.body.appendChild(el);var g=window.lightGallery(el,{plugins:[window.lgThumbnail,window.lgZoom],dynamic:true,dynamicEl:items,speed:500,download:false,swipeToClose:false,closeOnTap:false,mobileSettings:{swipeToClose:false,closeOnTap:false}});el.addEventListener('lgAfterClose',function(){setTimeout(function(){g.destroy();el.remove();},0);});g.openGallery(i);});return false;};})();</script>
 <!--T27-DATA-->
 <script>window.__resources=window.__resources||{};
 fetch('${BASE}/tpl/${tplName}').then(function(r){return r.text()}).then(function(t){document.getElementById('bbh-foot').insertAdjacentHTML('beforebegin',t);var s=document.createElement('script');s.src='${BASE}/support.js';document.body.appendChild(s);});</script>

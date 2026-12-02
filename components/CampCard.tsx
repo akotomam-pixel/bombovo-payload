@@ -122,6 +122,8 @@ export default function CampCard({ id, name, age, types, displayTypes, price, or
             className={`object-cover transition-transform duration-500 ease-out ${poSezone ? '' : hidden ? 'grayscale blur-md scale-110' : 'group-hover:scale-[1.05]'}`}
             sizes="(max-width: 768px) 100vw, 33vw"
             priority={index < 3}
+            // summer 2027 photos are already resized WebP files (public/tabory-2027)
+            unoptimized={image.startsWith('/tabory-2027/')}
           />
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/25 via-black/0 to-black/0" />
 
