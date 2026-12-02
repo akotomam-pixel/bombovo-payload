@@ -58,7 +58,7 @@ export const CAMPS_2027: Camp2027[] = [
   },
   {
     slug: 'stastna-plutva', file: 'StastnaPlutva', name: 'Šťastná plutva', age: '6 až 10 rokov', location: MH, oldPrice: 450,
-    terms: [t(1165, 66, '18.07.2027', '24.07.2027', 389, 10, { soft: true }), t(1166, 66, '08.08.2027', '14.08.2027', 389, 10, { soft: true })],
+    terms: [t(1165, 66, '18.07.2027', '24.07.2027', 389, 20, { soft: true }), t(1166, 66, '08.08.2027', '14.08.2027', 389, 20, { soft: true })],
   },
   {
     slug: 'tanecna-planeta', file: 'TanecnaPlaneta', name: 'Tanečná planéta', age: '11 až 16 rokov', location: LOMY, oldPrice: 450,

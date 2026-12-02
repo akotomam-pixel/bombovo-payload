@@ -69,6 +69,7 @@ export type PageTerm = {
   sold: boolean
   soon: boolean
   seats: number
+  fresh: boolean // nobody signed up yet
   href: string | null
 }
 
@@ -96,6 +97,7 @@ export async function pageTerms(camp: Camp2027): Promise<PageTerm[]> {
       sold,
       soon: !term.ready,
       seats,
+      fresh: c.reservations <= 0,
       href: term.ready && !sold ? `/prihlaska/${term.id}` : null,
     }
   })

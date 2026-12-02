@@ -982,14 +982,16 @@ class Component extends DCLogic {
     // Crossed-out original price. 0 = not shown (waiting for the real number).
     const OLD = 450;
     const raw = (window.__T27 && window.__T27.terms) || [];
-    // Seat status: more than 20 free = green, 11–20 = amber, 10 or less = red.
+    // Seat status (Plutva): no sign-up yet = green "Voľné miesta"; after the first one
+    // the real number of places left: 11+ = amber, 10 or less = red. It never goes below 1.
     const seatInfo = (t, sold) => {
       if (sold) return { text: 'Vypredané', color: '#DF2935', dot: '' };
       if (t.soon) return { text: 'Čoskoro', color: '#6B7280', dot: '' };
       if (t.seats != null && t.seats <= 3) return { text: t.seats === 1 ? 'Posledné miesto' : 'Posledné ' + t.seats + ' miesta', color: '#DF2935', dot: '#DF2935' };
-      if (t.seats != null && t.seats <= 10) return { text: 'Posledných 10 miest', color: '#DF2935', dot: '#DF2935' };
-      if (t.seats != null && t.seats <= 20) return { text: 'Posledných 20 miest', color: '#B45309', dot: '#F59E0B' };
-      return { text: 'Voľné miesta', color: '#16803C', dot: '#22C55E' };
+      if (t.seats == null || t.fresh) return { text: 'Voľné miesta', color: '#16803C', dot: '#22C55E' };
+      const n = t.seats;
+      const text = n <= 1 ? 'Posledné miesto' : n <= 4 ? 'Posledné ' + n + ' miesta' : 'Posledných ' + n + ' miest';
+      return n <= 10 ? { text, color: '#DF2935', dot: '#DF2935' } : { text, color: '#B45309', dot: '#F59E0B' };
     };
     const dotCss = (c) => c ? 'flex:none;width:8px;height:8px;border-radius:50%;background:' + c + ';' : 'display:none;';
     const terms = raw.map((t) => {
