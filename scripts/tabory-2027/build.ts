@@ -42,17 +42,24 @@ function must(s: string, find: string | RegExp, repl: string, what: string, file
 // ── 1. images ──────────────────────────────────────────────────────────────
 const imgMap = new Map<string, string>() // "img/x.jpg" -> "/tabory-2027/img/x.webp"
 const responsive = new Set<string>() // photos that also have a -700.webp phone size
+// Every published file name carries a hash of the photo's content, so a
+// replaced photo always gets a new address (no stale copy in any cache) and
+// the files can be cached for a year.
+const written = new Set<string>() // files this run produced; everything else in img/ is old
+const hashOf = (file: string) => crypto.createHash('sha1').update(fs.readFileSync(file)).digest('hex').slice(0, 10)
 async function convertImages(names: Set<string>) {
   for (const name of names) {
     const src = path.join(CANVAS, 'img', name)
     if (!fs.existsSync(src)) continue
     const ext = path.extname(name).toLowerCase()
+    const h = hashOf(src)
     if (['.jpg', '.jpeg', '.png'].includes(ext)) {
-      const outName = name.replace(/\.(jpe?g|png)$/i, '.webp')
+      const outName = name.replace(/\.(jpe?g|png)$/i, `-${h}.webp`)
       const dest = path.join(PUB, 'img', outName)
       const small = dest.replace(/\.webp$/, '-700.webp')
       const mid = dest.replace(/\.webp$/, '-850.webp')
-      if (!fs.existsSync(mid) || fs.statSync(mid).mtimeMs < fs.statSync(src).mtimeMs) {
+      for (const f of [dest, small, mid, dest.replace(/\.webp$/, '-thumb.webp')]) written.add(path.basename(f))
+      if (!fs.existsSync(mid)) {
         await sharp(src).rotate().resize({ width: 850, height: 1400, fit: 'inside', withoutEnlargement: true })
           .webp({ quality: 52, effort: 6 }).toFile(mid)
         // desktop size (max 1400 px) and phone size (700 px wide)
@@ -62,17 +69,21 @@ async function convertImages(names: Set<string>) {
           .webp({ quality: 62, effort: 5 }).toFile(small)
       }
       const thumb = dest.replace(/\.webp$/, '-thumb.webp')
-      if (!fs.existsSync(thumb) || fs.statSync(thumb).mtimeMs < fs.statSync(src).mtimeMs) {
+      if (!fs.existsSync(thumb)) {
         await sharp(src).rotate().resize({ width: 240, height: 240, fit: 'inside', withoutEnlargement: true })
           .webp({ quality: 55, effort: 5 }).toFile(thumb)
       }
       imgMap.set(name, outName)
       responsive.add(outName)
     } else {
-      fs.copyFileSync(src, path.join(PUB, 'img', name))
-      imgMap.set(name, name)
+      const outName = name.replace(/(\.[a-z0-9]+)$/i, `-${h}$1`)
+      fs.copyFileSync(src, path.join(PUB, 'img', outName))
+      written.add(outName)
+      imgMap.set(name, outName)
     }
   }
+  // remove photos from earlier exports that no page uses any more
+  for (const f of fs.readdirSync(path.join(PUB, 'img'))) if (!written.has(f)) fs.rmSync(path.join(PUB, 'img', f))
 }
 
 // ── 2. fonts (Google Fonts → self-hosted) ────────────────────────────────────

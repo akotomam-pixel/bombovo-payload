@@ -16,8 +16,8 @@ const nextConfig = {
         ],
       },
       {
-        // page templates have a content hash in their name
-        source: '/tabory-2027/tpl/:path*',
+        // page templates, photos and fonts have a content hash (or fixed version) in their name
+        source: '/tabory-2027/:dir(tpl|img|fonts|lg)/:path*',
         headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
       },
     ]
