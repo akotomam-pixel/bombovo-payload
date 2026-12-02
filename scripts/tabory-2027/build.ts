@@ -147,7 +147,7 @@ function transform(src: string, file: string): string {
   // phones get the 700 px photo
   s = s.replace(/(<img\b[^>]*?\bsrc=")(\/tabory-2027\/img\/([A-Za-z0-9._-]+)\.webp)"/g, (m, pre, url, base) =>
     responsive.has(base + '.webp') && !m.includes('srcset=')
-      ? `${pre}${url}" srcset="${BASE}/img/${base}-700.webp 700w, ${BASE}/img/${base}-850.webp 850w, ${url} 1400w" sizes="(max-width: 700px) 100vw, 50vw"`
+      ? `${pre}${url}" srcset="${BASE}/img/${base}-700.webp 700w, ${BASE}/img/${base}-850.webp 850w, ${url} 1400w" sizes="(max-width: 700px) 280px, 50vw"`
       : m)
   return s
 }
@@ -259,7 +259,7 @@ async function main() {
       cards.push({ slug: camp.slug, intro: snap.intro, image: lcpBase && responsive.has(lcpBase + '.webp') ? `${BASE}/img/${lcpBase}-850.webp` : lcp })
       ;(snap as any).preload = lcp
         ? (lcpBase && responsive.has(lcpBase + '.webp')
-          ? `<link rel="preload" as="image" href="${lcp}" imagesrcset="${BASE}/img/${lcpBase}-700.webp 700w, ${BASE}/img/${lcpBase}-850.webp 850w, ${lcp} 1400w" imagesizes="(max-width: 700px) 100vw, 50vw" fetchpriority="high">`
+          ? `<link rel="preload" as="image" href="${lcp}" imagesrcset="${BASE}/img/${lcpBase}-700.webp 700w, ${BASE}/img/${lcpBase}-850.webp 850w, ${lcp} 1400w" imagesizes="(max-width: 700px) 280px, 50vw" fetchpriority="high">`
           : `<link rel="preload" as="image" href="${lcp}" fetchpriority="high">`)
         : ''
 
