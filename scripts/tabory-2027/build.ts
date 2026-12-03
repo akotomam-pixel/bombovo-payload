@@ -155,7 +155,7 @@ function transform(src: string, file: string): string {
   if (!lbm) throw new Error(`${file}: no photo viewer list`)
   s = must(s, 'lbOpen: this.state.lb >= 0,', `lbOpen: (this.state.lb >= 0 && window.__t27lg) ? window.__t27lg(this, (${lbm[1]})) : this.state.lb >= 0,`, 'photo viewer', file)
   // images → WebP under /tabory-2027/img, lazy-loaded
-  s = s.replace(/\bimg\/([A-Za-z0-9._-]+\.(?:jpe?g|png|svg|webp|gif|ttf|woff2?))/g, (m, n) => (imgMap.has(n) ? `${BASE}/img/${imgMap.get(n)}` : m))
+  s = s.replace(/\bimg\/([A-Za-z0-9._-]+\.(?:jpe?g|png|svg|webp|gif|ttf|woff2?|mp4|webm|mov))/g, (m, n) => (imgMap.has(n) ? `${BASE}/img/${imgMap.get(n)}` : m))
   for (const [n, w] of imgMap) if (n !== w) s = s.split(`'${n}'`).join(`'${w}'`).split(`"${n}"`).join(`"${w}"`)
   // any other relative img/ address (built from data, e.g. src="img/{{x}}" or 'img/' + name)
   s = s.replace(/(["'(\s=])img\//g, `$1${BASE}/img/`)

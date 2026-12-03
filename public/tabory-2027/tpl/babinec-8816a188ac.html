@@ -943,9 +943,9 @@ class Component extends DCLogic {
     const tabStyle = (on) => 'border:none;border-radius:999px;padding:0 16px;min-height:40px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;' + (on ? 'background:#FFFFFF;color:#2F66F0;box-shadow:0 2px 8px -2px rgba(8,7,8,0.2);' : 'background:transparent;color:#4B5563;');
     const vidTabs = ['POV videá', 'Rozhovory s dievčatami'].map((label, i) => ({ label, sel: this.state.vidTab === i ? 'true' : 'false', style: tabStyle(this.state.vidTab === i), pick: () => this.setState({ vidTab: i, vidStart: 0 }) }));
     const pov = [
-      { title: 'Beauty day', sub: 'Video z tábora', tag: '0:44', src: '/tabory-2027/img/babinec-video-beauty-day.mp4', poster: '/tabory-2027/img/babinec-video-beauty-day-b212ca1e87.webp' },
-      { title: 'Výroba denníka a babské večery', sub: 'Video z tábora', tag: '0:46', src: '/tabory-2027/img/babinec-video-dennik-babske-vecery.mp4', poster: '/tabory-2027/img/babinec-video-dennik-babske-vecery-79f38130e1.webp' },
-      { title: 'Módna prehliadka', sub: 'Video z tábora', tag: '1:09', src: '/tabory-2027/img/babinec-video-modna-prehliadka.mp4', poster: '/tabory-2027/img/babinec-video-modna-prehliadka-db1b242e27.webp' }
+      { title: 'Beauty day', sub: 'Video z tábora', tag: '0:44', src: '/tabory-2027/img/babinec-video-beauty-day-611ef8e845.mp4', poster: '/tabory-2027/img/babinec-video-beauty-day-b212ca1e87.webp' },
+      { title: 'Výroba denníka a babské večery', sub: 'Video z tábora', tag: '0:46', src: '/tabory-2027/img/babinec-video-dennik-babske-vecery-53a987ff7f.mp4', poster: '/tabory-2027/img/babinec-video-dennik-babske-vecery-79f38130e1.webp' },
+      { title: 'Módna prehliadka', sub: 'Video z tábora', tag: '1:09', src: '/tabory-2027/img/babinec-video-modna-prehliadka-23697f736b.mp4', poster: '/tabory-2027/img/babinec-video-modna-prehliadka-db1b242e27.webp' }
     ];
     const interviews = [1, 2, 3, 4, 5].map((n) => ({ title: '[Rozhovor ' + n + ']', sub: '[Meno]', tag: 'Rozhovor' }));
     const vidBgs = ['#212121', '#2F66F0', '#DF2935', '#212121', '#2F66F0'];
