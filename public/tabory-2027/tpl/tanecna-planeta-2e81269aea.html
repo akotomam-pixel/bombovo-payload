@@ -25,7 +25,7 @@
 .sub{font-family:'Comic Neue','Comic Sans MS',cursive!important;font-weight:700}
 
 body{margin:0;background:#FFFFFF}
-a{color:#B8860B}a:hover{color:#8A6400}.hw{font-family:'The Girl Next Door',cursive}
+a{color:#7B3FE4}a:hover{color:#5B28B8}.hw{font-family:'The Girl Next Door',cursive}
 @keyframes hPop{0%{opacity:0;transform:translateY(18px) scale(.94)}70%{opacity:1;transform:translateY(-3px) scale(1.01)}100%{opacity:1;transform:none}}
 @keyframes hDraw{from{background-size:0% 42%}to{background-size:100% 42%}}
 @keyframes hWord{0%,6%{opacity:0;transform:translateY(10px)}12%,88%{opacity:1;transform:none}96%,100%{opacity:0}}
@@ -96,13 +96,12 @@ main{padding-bottom:110px!important}
 }
 .tear{height:26px}@media (max-width:700px){.tear{height:18px}}
 .bk{position:absolute;z-index:3;pointer-events:none;display:block}.bk img{display:block;width:100%;height:auto}
-.bk-disk{width:120px;top:-112px;right:-22px;transform-origin:50% 100%;animation:bkSway 2.6s ease-in-out infinite alternate}
-.bk-mec{width:104px;top:-86px;left:-14px;transform-origin:50% 100%;animation:bkWob 1.4s ease-in-out infinite alternate}
-.bk-point{width:120px;left:calc(100% + 6px);bottom:-36px;animation:bkNudge .8s ease-in-out infinite alternate}
+.bk-beat{width:110px;top:-56px;right:44px;z-index:6;transform-origin:50% 68%;animation:bkWob .9s ease-in-out infinite alternate}
+.bk-freeze{width:150px;left:calc(100% + 10px);bottom:.02em;transform-origin:30% 100%;animation:bkBob 1.6s ease-in-out infinite alternate}
+.bk-ribbon{width:112px;top:-108px;right:40px;transform-origin:50% 100%;animation:bkSway 2.6s ease-in-out infinite alternate}
+.bk-star{width:96px;left:calc(100% + 4px);bottom:-42px;animation:bkNudge .8s ease-in-out infinite alternate}
 @keyframes bkWob{0%{transform:rotate(-3deg)}100%{transform:rotate(3deg)}}@keyframes bkBob{0%{transform:rotate(0)}100%{transform:rotate(-4deg)}}@keyframes bkNudge{0%{transform:translateX(0)}100%{transform:translateX(-6px)}}@keyframes bkSway{0%{transform:rotate(-3deg)}100%{transform:rotate(3deg)}}
-@media (min-width:701px) and (max-width:1100px){.bk-disk{top:auto;bottom:-78px;right:-16px}}
-@media (max-width:700px){.bk-disk{top:auto;bottom:-78px;right:-16px}.bk-mec{top:auto;left:auto;bottom:-104px;right:-14px}.bk-point{left:calc(100% - 30px);bottom:-36px}}
-@media (max-width:370px){.bk-disk{right:-22px}.bk-point{left:calc(100% - 33px)}}
+@media (max-width:700px){.bk-beat{width:56px;top:-14px;left:-10px;right:auto}.bk-freeze{width:86px;left:calc(100% + 148px);bottom:.02em}.bk-ribbon{width:84px;top:auto;bottom:-34px;right:-8px}.bk-star{width:72px;bottom:-32px}}
 @media (prefers-reduced-motion: reduce){.bk{animation:none!important}}
 .galbox{position:relative}
 .gal-cnt,.gal-dots{display:none}
@@ -117,7 +116,7 @@ main{padding-bottom:110px!important}
 .gal-cnt{display:block;position:absolute;right:10px;bottom:10px;z-index:4;background:rgba(8,7,8,.72);color:#FFFFFF;font-size:13px;font-weight:700;border-radius:8px;padding:4px 9px;pointer-events:none}
 .gal-dots{display:flex;justify-content:center;gap:6px;margin-top:10px}
 .gal-dots i{width:18px;height:3px;border-radius:2px;background:#C5C9C5}
-.gal-dots i.on{background:#B8860B}
+.gal-dots i.on{background:#7B3FE4}
 .gal-dots i{transition:width .2s ease,opacity .2s ease}.gal-dots i.sm{width:8px;opacity:.6}
 .galw .gal .gp.gp-x{display:block}.galw .gp-more{display:none!important}
 .hr-ico{flex-direction:column!important;align-items:flex-start!important}
@@ -142,7 +141,7 @@ main{padding-bottom:110px!important}
 .rv-st{color:#FDCA40;font-size:18px;letter-spacing:1px;line-height:1}
 .rv-st .off{color:#D1D5DB}
 .rv-role{font-weight:700;color:#080708;background:#FFF6DC;border-radius:999px;padding:3px 12px}
-.rv-more{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;margin-top:-4px;padding:6px 0;min-height:36px;background:none;border:none;font-family:inherit;font-size:15px;font-weight:700;color:#B8860B;cursor:pointer}
+.rv-more{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;margin-top:-4px;padding:6px 0;min-height:36px;background:none;border:none;font-family:inherit;font-size:15px;font-weight:700;color:#7B3FE4;cursor:pointer}
 .rv-more:hover{text-decoration:underline}
 .rv-t{margin:0;font-size:15px;line-height:1.7;color:#212121;white-space:pre-line;max-width:72ch}
 .lt-sec{position:relative;margin-top:-40px;background:#E6E8E6;border-radius:24px;padding:52px 32px 32px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:28px;align-items:center}
@@ -159,7 +158,7 @@ main{padding-bottom:110px!important}
 .lt-pol{position:relative;display:block;box-sizing:border-box;width:min(100%,290px);padding:12px 12px 40px;background:#FFFFFF;border:2px solid #080708;box-shadow:5px 6px 0 #080708;cursor:pointer;font-family:inherit;transform:rotate(4deg);transition:transform .2s;-webkit-tap-highlight-color:transparent}
 .lt-pol:hover{transform:rotate(2deg) scale(1.03)}
 .lt-pol img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover}
-.lt-ptape{position:absolute;top:-13px;left:32%;width:36%;height:24px;background:rgba(184,134,11,.78);transform:rotate(-4deg);z-index:1}
+.lt-ptape{position:absolute;top:-13px;left:32%;width:36%;height:24px;background:rgba(123,63,228,.78);transform:rotate(-4deg);z-index:1}
 .lt-pol0{animation:ltPol0 .5s cubic-bezier(.2,.9,.3,1.2) both}
 .lt-pol1{animation:ltPol1 .5s cubic-bezier(.2,.9,.3,1.2) both}
 @keyframes ltPol0{from{opacity:0;transform:translateY(24px) rotate(12deg) scale(.9)}to{opacity:1;transform:rotate(4deg)}}
@@ -169,22 +168,22 @@ main{padding-bottom:110px!important}
 .lt-h{margin:0;font-size:30px;font-weight:800;line-height:1.12;letter-spacing:-.4px;color:#080708}
 .lt-p{margin:0;font-size:17px;line-height:1.55;color:#212121}
 .lt-chips{display:flex;flex-wrap:wrap;gap:8px}
-.lt-chips b{font-size:15px;font-weight:700;color:#8A6400;background:#FFFFFF;border-radius:999px;padding:7px 14px;box-shadow:0 2px 6px rgba(8,7,8,.08)}
-.lt-u{font-weight:700;background-image:linear-gradient(#F5DFA0,#F5DFA0);background-repeat:no-repeat;background-position:0 88%;background-size:100% 42%;padding:0 2px}
-.lt-kick{font-size:21px;line-height:1;color:#8A6400}
+.lt-chips b{font-size:15px;font-weight:700;color:#5B28B8;background:#FFFFFF;border-radius:999px;padding:7px 14px;box-shadow:0 2px 6px rgba(8,7,8,.08)}
+.lt-u{font-weight:700;background-image:linear-gradient(#D5C2FF,#D5C2FF);background-repeat:no-repeat;background-position:0 88%;background-size:100% 42%;padding:0 2px}
+.lt-kick{font-size:21px;line-height:1;color:#5B28B8}
 .lt-quote{margin:0;font-size:24px;line-height:1.3;font-weight:800;letter-spacing:-.3px;color:#080708}
-.lt-quote span{background-image:linear-gradient(#F5DFA0,#F5DFA0);background-repeat:no-repeat;background-position:0 88%;background-size:100% 40%;padding:0 2px}
+.lt-quote span{background-image:linear-gradient(#D5C2FF,#D5C2FF);background-repeat:no-repeat;background-position:0 88%;background-size:100% 40%;padding:0 2px}
 .lt-who{font-size:19px;line-height:1;color:#080708}
-.lt-btn{min-height:52px;padding:0 24px;background:#B8860B;color:#FFFFFF;border:3px solid #080708;border-radius:16px;box-shadow:4px 4px 0 #080708;font-family:inherit;font-size:17px;font-weight:800;cursor:pointer}
+.lt-btn{min-height:52px;padding:0 24px;background:#7B3FE4;color:#FFFFFF;border:3px solid #080708;border-radius:16px;box-shadow:4px 4px 0 #080708;font-family:inherit;font-size:17px;font-weight:800;cursor:pointer}
 .lt-stage{box-sizing:border-box;align-self:stretch;min-height:380px;padding:6px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
 .lt-note{position:relative;align-self:center;box-sizing:border-box;width:100%;max-width:360px;background:#FFFFFF;border:2px solid #080708;border-radius:8px;box-shadow:5px 6px 0 #080708;padding:30px 22px 22px;display:flex;flex-direction:column;gap:14px;transform:rotate(-2.5deg)}
-.lt-tape{position:absolute;top:-13px;left:30%;width:40%;height:24px;box-sizing:border-box;background:rgba(184,134,11,.78);border-left:2px dashed rgba(255,255,255,.75);border-right:2px dashed rgba(255,255,255,.75);transform:rotate(-3deg)}
+.lt-tape{position:absolute;top:-13px;left:30%;width:40%;height:24px;box-sizing:border-box;background:rgba(123,63,228,.78);border-left:2px dashed rgba(255,255,255,.75);border-right:2px dashed rgba(255,255,255,.75);transform:rotate(-3deg)}
 .lt-tape:after{content:"";position:absolute;left:0;right:0;top:50%;height:1.5px;background:rgba(8,7,8,.12)}
 .lt-env{position:relative;display:block;width:min(100%,320px);aspect-ratio:300/270;padding:0;border:none;background:none;cursor:pointer;font-family:inherit;transform:rotate(-3deg);filter:drop-shadow(5px 6px 0 #080708);-webkit-tap-highlight-color:transparent;transition:transform .2s}
 .lt-env:hover{transform:rotate(-1deg) scale(1.04)}
 .lt-env i{position:absolute;inset:0;background:center/contain no-repeat}
-.lt-env .lt-back{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20300%20270%22%3E%3Cpath%20d%3D%22M6%20104L150%206L294%20104Z%22%20fill%3D%22%23B8860B%22%20stroke%3D%22%23080708%22%20stroke-width%3D%222.5%22%20stroke-linejoin%3D%22round%22/%3E%3Crect%20x%3D%222%22%20y%3D%22100%22%20width%3D%22296%22%20height%3D%22168%22%20rx%3D%2210%22%20fill%3D%22%238A6400%22%20stroke%3D%22%23080708%22%20stroke-width%3D%222.5%22/%3E%3C/svg%3E")}
-.lt-env .lt-front{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20300%20270%22%3E%3Cpath%20d%3D%22M2%20104L150%20196L298%20104V258a10%2010%200%200%201-10%2010H12a10%2010%200%200%201-10-10Z%22%20fill%3D%22%23F5DFA0%22%20stroke%3D%22%23080708%22%20stroke-width%3D%222.5%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M5%20265L122%20180M295%20265L178%20180%22%20fill%3D%22none%22%20stroke%3D%22%23080708%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M150%20236s-20-12-20-26a11%2011%200%200%201%2020-6.500%2011%2011%200%200%201%2020%206.500c0%2014-20%2026-20%2026z%22%20fill%3D%22%23DF2935%22%20stroke%3D%22%23080708%22%20stroke-width%3D%222.5%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
+.lt-env .lt-back{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20300%20270%22%3E%3Cpath%20d%3D%22M6%20104L150%206L294%20104Z%22%20fill%3D%22%237B3FE4%22%20stroke%3D%22%23080708%22%20stroke-width%3D%222.5%22%20stroke-linejoin%3D%22round%22/%3E%3Crect%20x%3D%222%22%20y%3D%22100%22%20width%3D%22296%22%20height%3D%22168%22%20rx%3D%2210%22%20fill%3D%22%235B28B8%22%20stroke%3D%22%23080708%22%20stroke-width%3D%222.5%22/%3E%3C/svg%3E")}
+.lt-env .lt-front{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20300%20270%22%3E%3Cpath%20d%3D%22M2%20104L150%20196L298%20104V258a10%2010%200%200%201-10%2010H12a10%2010%200%200%201-10-10Z%22%20fill%3D%22%23D5C2FF%22%20stroke%3D%22%23080708%22%20stroke-width%3D%222.5%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M5%20265L122%20180M295%20265L178%20180%22%20fill%3D%22none%22%20stroke%3D%22%23080708%22%20stroke-width%3D%222.5%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M150%20236s-20-12-20-26a11%2011%200%200%201%2020-6.500%2011%2011%200%200%201%2020%206.500c0%2014-20%2026-20%2026z%22%20fill%3D%22%23DF2935%22%20stroke%3D%22%23080708%22%20stroke-width%3D%222.5%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
 .lt-peek{position:absolute;left:9%;right:9%;top:13%;height:66%;box-sizing:border-box;background-color:#FFFDF7;background-image:repeating-linear-gradient(180deg,transparent 0,transparent 25px,rgba(55,114,255,.2) 25px,rgba(55,114,255,.2) 26px);background-position:0 13px;border:2px solid #080708;border-radius:5px;padding:13px 14px 0;font-size:15.5px;line-height:26px;text-align:left;color:#080708;overflow:hidden;animation:ltPeek 3.4s ease-in-out infinite}
 .lt-env:hover .lt-peek{animation:none;transform:translateY(-22%);transition:transform .25s}
 .lt-blur{filter:blur(4.5px);opacity:.8;user-select:none}
@@ -194,7 +193,7 @@ main{padding-bottom:110px!important}
 .lt-in1{animation:ltIn1 .55s cubic-bezier(.2,.9,.3,1.2) both}
 @keyframes ltIn0{from{opacity:0;transform:translateY(70px) scale(.5) rotate(-9deg)}to{opacity:1;transform:rotate(1.2deg)}}
 @keyframes ltIn1{from{opacity:0;transform:translateY(70px) scale(.5) rotate(-9deg)}to{opacity:1;transform:rotate(1.2deg)}}
-.lt-hl{background-image:linear-gradient(#F5DFA0,#F5DFA0);background-repeat:no-repeat;background-position:0 78%;background-size:0% 46%;animation:ltHl .7s ease-out forwards}
+.lt-hl{background-image:linear-gradient(#D5C2FF,#D5C2FF);background-repeat:no-repeat;background-position:0 78%;background-size:0% 46%;animation:ltHl .7s ease-out forwards}
 @keyframes ltHl{to{background-size:100% 46%}}
 .lt-sign{display:block;text-align:right;white-space:normal}
 .lt-nav{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:center}
@@ -202,10 +201,10 @@ main{padding-bottom:110px!important}
 @media (prefers-reduced-motion: reduce){.lt-peek,.lt-in0,.lt-in1{animation:none}.lt-hl{animation:none;background-size:100% 46%}}
 
 .dy-wrap{position:relative;container-type:inline-size;padding-top:22px}
-.dy-paper{position:relative;padding:24px 16px 14px;border:2px solid #080708;border-radius:22px;box-shadow:6px 6px 0 #080708;overflow:hidden;background-color:#FFFDF7;background-image:linear-gradient(90deg,transparent 43px,rgba(184,134,11,.5) 43px,rgba(184,134,11,.5) 45px,transparent 45px),repeating-linear-gradient(180deg,transparent 0,transparent 31px,rgba(55,114,255,.15) 31px,rgba(55,114,255,.15) 32px)}
+.dy-paper{position:relative;padding:24px 16px 14px;border:2px solid #080708;border-radius:22px;box-shadow:6px 6px 0 #080708;overflow:hidden;background-color:#FFFDF7;background-image:linear-gradient(90deg,transparent 43px,rgba(123,63,228,.5) 43px,rgba(123,63,228,.5) 45px,transparent 45px),repeating-linear-gradient(180deg,transparent 0,transparent 31px,rgba(55,114,255,.15) 31px,rgba(55,114,255,.15) 32px)}
 .dy-head{position:relative;display:flex;justify-content:center;text-align:center;padding:26px 8px 0}
-.dy-title{position:absolute;z-index:3;top:0;left:50%;white-space:nowrap;font-family:Poppins,system-ui,sans-serif;font-size:25px;font-weight:800;line-height:1.1;letter-spacing:-.2px;color:#FFFFFF;background:#B8860B;padding:10px 30px 11px;transform:translateX(-50%) rotate(-2deg);border-left:3px dashed rgba(255,255,255,.8);border-right:3px dashed rgba(255,255,255,.8)}
-.dy-note{font-size:19px;color:#8A6400;transform:rotate(-1deg)}
+.dy-title{position:absolute;z-index:3;top:0;left:50%;white-space:nowrap;font-family:Poppins,system-ui,sans-serif;font-size:25px;font-weight:800;line-height:1.1;letter-spacing:-.2px;color:#FFFFFF;background:#7B3FE4;padding:10px 30px 11px;transform:translateX(-50%) rotate(-2deg);border-left:3px dashed rgba(255,255,255,.8);border-right:3px dashed rgba(255,255,255,.8)}
+.dy-note{font-size:19px;color:#5B28B8;transform:rotate(-1deg)}
 .dy-layer{position:relative}
 .dy-bg{display:block;width:100%;height:auto;pointer-events:none;user-select:none}
 .dy-m{display:none}
@@ -268,49 +267,41 @@ main{padding-bottom:110px!important}
 .mp-go{margin-left:auto;background:#2F66F0;color:#FFFFFF;border:3px solid #080708;box-shadow:4px 4px 0 #080708}
 /* Activity popup: much bigger on computer */
 @media (min-width:900px){.mp-card.mp-v2{max-width:min(1160px,94vw);max-height:calc(100vh - 24px)}.mp-ov{padding:12px}.mp-hero{max-height:64vh}.mp-th{padding:14px 32px 0}.mp-th button{flex-basis:96px;height:70px}.mp-body{padding:22px 32px 0;gap:16px}.mp-body h3{font-size:30px!important}.mp-body .sub{font-size:20px!important}.mp-body p{font-size:18px!important;line-height:1.6!important}.mp-foot{padding:18px 32px 28px}.mp-badge.mp-badge-s{width:60px;height:60px}.mp-arr{width:52px;height:52px;margin-top:-26px;font-size:20px}.mp-arr-l{left:18px}.mp-arr-r{right:18px}.mp-x{width:50px;height:50px;top:18px;right:18px}.mp-v2 .mp-nav button{min-height:60px;font-size:19px;border-radius:16px}.mp-v2 .mp-prev{padding:0 22px}.mp-v2 .mp-go{min-width:240px;padding:0 32px;font-size:20px}}
+/* computer: one landscape (4:3) photo frame; wide photos fill it, tall photos show whole with a blurred copy of the same photo on the sides */
+.mp-hero>img.mp-blur{display:none}
+@media (min-width:900px){.mp-card.mp-v2{max-width:min(980px,94vw,calc((100vh - 330px) * 4 / 3))}.mp-v2 .mp-hero{aspect-ratio:4/3;max-height:none}.mp-v2 .mp-hero>img{position:relative;z-index:1;object-fit:contain}.mp-v2 .mp-hero>img.mp-blur{display:block;position:absolute;inset:0;z-index:0;object-fit:cover;filter:blur(22px) brightness(.85);transform:scale(1.15)}.mp-v2 .mp-hero .mp-arr,.mp-v2 .mp-hero .mp-x,.mp-v2 .mp-hero .mp-cnt{z-index:2}}
 /* Activity popup: full screen on phone */
 @media (max-width:700px){.mp-ov{padding:0;background:rgba(8,7,8,.72)}.mp-card.mp-v2{max-width:none;width:100%;height:100vh;height:100dvh;max-height:none;border:none;border-radius:0;box-shadow:none;background:#FFFFFF;overflow-y:auto;overscroll-behavior:contain}.mp-v2 .mp-hero{flex:none;aspect-ratio:auto;height:58vh;height:58dvh;max-height:none;border-bottom:2px solid #080708}.mp-v2 .mp-x{top:max(12px,env(safe-area-inset-top));right:12px;box-shadow:2px 2px 0 #080708}.mp-v2 .mp-cnt{left:12px;bottom:12px}.mp-v2 .mp-th{padding:12px 16px 0}.mp-v2 .mp-th button{flex-basis:60px;height:46px}.mp-v2 .mp-body{padding:14px 16px 20px;gap:10px}.mp-v2 .mp-body h3{font-size:22px!important}.mp-v2 .mp-body p{font-size:16px!important;line-height:1.55!important}.mp-v2 .mp-badge.mp-badge-s{width:46px;height:46px}.mp-v2 .mp-badge-s img{width:22px;height:22px}.mp-v2 .mp-foot{position:sticky;bottom:0;margin-top:auto;z-index:3;background:#FFFFFF;border-top:2px solid #080708;padding:12px 16px max(12px,env(safe-area-inset-bottom));flex-wrap:nowrap}.mp-v2 .mp-foot .mp-go{flex:1;margin-left:0}.mp-v2 .mp-foot .mp-prev{flex:none}}
 @media (prefers-reduced-motion: reduce){.dy-in{transition:none}.mp-ov,.mp-card{animation:none}}
-.dy-bg-board{background-color:#F5DFA0;background-image:radial-gradient(rgba(255,255,255,.5) 1.6px,transparent 2px);background-size:18px 18px;box-shadow:6px 6px 0 #080708,inset 0 0 0 8px #FFFFFF}
+.dy-bg-board{background-color:#D5C2FF;background-image:radial-gradient(rgba(255,255,255,.5) 1.6px,transparent 2px);background-size:18px 18px;box-shadow:6px 6px 0 #080708,inset 0 0 0 8px #FFFFFF}
 .dy-bg-board .dy-head{padding-top:40px}
-.dy-title.dy-title-w{background:#FFFFFF;color:#B8860B;border:2px solid #080708;border-left:2px solid #080708;border-right:2px solid #080708;box-shadow:4px 4px 0 #080708;border-radius:6px}
+.dy-title.dy-title-w{background:#FFFFFF;color:#7B3FE4;border:2px solid #080708;border-left:2px solid #080708;border-right:2px solid #080708;box-shadow:4px 4px 0 #080708;border-radius:6px}
 .dy-bg-board .dy-note{color:#080708}
 .dy-bg-grey{background:#E6E8E6;border:none;border-radius:24px;box-shadow:none}
 .dy-bg-mirror{background:linear-gradient(118deg,#E6E8E6 0%,#F2F3F2 22%,#E6E8E6 23%,#ECEEEC 46%,#F5F6F5 47%,#E2E4E2 100%);border:none;border-radius:24px;box-shadow:none}
 @container (max-width:560px){.dy-bg-board .dy-head{padding-top:36px}}
 
-/* ===== Športové Hry Olympu theme: medal gold (copied from Tanečná planéta, recoloured) ===== */
-/* Titles: plain gold label */
-.dy-title,.dy-title.dy-title-w{background-color:#B8860B;background-image:none;color:#FFFFFF;border:2px solid #080708;border-radius:8px;box-shadow:4px 4px 0 #080708;padding:11px 28px 12px}
+/* ===== Tanečná planéta theme: violet stage curtain and night sky (replaces the template's pink look) ===== */
+/* Titles: plain violet label (Matej removed the row of lights) */
+.dy-title,.dy-title.dy-title-w{background-color:#7B3FE4;background-image:none;color:#FFFFFF;border:2px solid #080708;border-radius:8px;box-shadow:4px 4px 0 #080708;padding:11px 28px 12px}
 @media (max-width:600px){.dy-title.lt-title{font-size:17px;padding:9px 18px 10px}}
 @container (max-width:560px){.dy-title,.dy-title.dy-title-w{font-size:17px;padding:9px 18px 10px}}
 .dy-title.lt-title{top:-30px}
 .dy-title.lt-title{top:-24px}
 .dy-bg-board .dy-head{padding-top:52px}
 @container (max-width:560px){.dy-bg-board .dy-head{padding-top:46px}}
-/* Proof: a gold envelope with a laurel-wreath seal (same build as the Babinec envelope). */
+/* Proof: a violet envelope with a star seal (same build as the Babinec envelope). */
 .lt-env{width:min(100%,320px);aspect-ratio:300/270}
-.lt-peek{background-image:repeating-linear-gradient(180deg,transparent 0,transparent 25px,rgba(184,134,11,.22) 25px,rgba(184,134,11,.22) 26px)}
-.lt-env .lt-back{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 270'%3E%3Cpath d='M6 104L150 6L294 104Z' fill='%23B8860B' stroke='%23080708' stroke-width='2.5' stroke-linejoin='round'/%3E%3Crect x='2' y='100' width='296' height='168' rx='10' fill='%238A6400' stroke='%23080708' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E")}
-.lt-env .lt-front{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 270'%3E%3Cpath d='M2 104L150 196L298 104V258a10 10 0 0 1-10 10H12a10 10 0 0 1-10-10Z' fill='%23F5DFA0' stroke='%23080708' stroke-width='2.5' stroke-linejoin='round'/%3E%3Cpath d='M5 265L122 180M295 265L178 180' fill='none' stroke='%23080708' stroke-width='2.5' stroke-linecap='round'/%3E%3Cpath d='M150.0 192.0L156.3 207.3L172.8 208.6L160.3 219.3L164.1 235.4L150.0 226.8L135.9 235.4L139.7 219.3L127.2 208.6L143.7 207.3Z' fill='%23FDCA40' stroke='%23080708' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E")}
-.lt-btn{background:#B8860B}
-.lt-paper{background-image:repeating-linear-gradient(180deg,transparent 0,transparent 31px,rgba(184,134,11,.2) 31px,rgba(184,134,11,.2) 32px)}
+.lt-peek{background-image:repeating-linear-gradient(180deg,transparent 0,transparent 25px,rgba(123,63,228,.22) 25px,rgba(123,63,228,.22) 26px)}
+.lt-env .lt-back{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 270'%3E%3Cpath d='M6 104L150 6L294 104Z' fill='%237B3FE4' stroke='%23080708' stroke-width='2.5' stroke-linejoin='round'/%3E%3Crect x='2' y='100' width='296' height='168' rx='10' fill='%235B28B8' stroke='%23080708' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.lt-env .lt-front{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 270'%3E%3Cpath d='M2 104L150 196L298 104V258a10 10 0 0 1-10 10H12a10 10 0 0 1-10-10Z' fill='%23D5C2FF' stroke='%23080708' stroke-width='2.5' stroke-linejoin='round'/%3E%3Cpath d='M5 265L122 180M295 265L178 180' fill='none' stroke='%23080708' stroke-width='2.5' stroke-linecap='round'/%3E%3Cpath d='M150.0 192.0L156.3 207.3L172.8 208.6L160.3 219.3L164.1 235.4L150.0 226.8L135.9 235.4L139.7 219.3L127.2 208.6L143.7 207.3Z' fill='%23FDCA40' stroke='%23080708' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.lt-btn{background:#7B3FE4}
+.lt-paper{background-image:repeating-linear-gradient(180deg,transparent 0,transparent 31px,rgba(123,63,228,.2) 31px,rgba(123,63,228,.2) 32px)}
 .lt-paper:before{content:"★";position:absolute;top:-20px;left:50%;margin-left:-17px;width:34px;font-family:Poppins,system-ui,sans-serif;font-size:32px;line-height:1;text-align:center;color:#FDCA40;-webkit-text-stroke:2px #080708;paint-order:stroke fill}
 .lt-ptape{background:rgba(253,202,64,.92)}
 @media (prefers-reduced-motion: reduce){.lt-env i,.lt-env i:before,.lt-env i:after{animation:none}}
-/* Activities: board (3 options below) */
+/* Activities: the Babinec 2B pinboard (nástenka) in light violet: white dots, white inner frame */
 .dy-bg-board .dy-note{color:#080708}
-
-/* ===== Športové Hry Olympu: laurel seal on envelope + letter ===== */
-.lt-env .lt-front{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 270'%3E%3Cpath d='M2 104L150 196L298 104V258a10 10 0 0 1-10 10H12a10 10 0 0 1-10-10Z' fill='%23F5DFA0' stroke='%23080708' stroke-width='2.5' stroke-linejoin='round'/%3E%3Cpath d='M5 265L122 180M295 265L178 180' fill='none' stroke='%23080708' stroke-width='2.5' stroke-linecap='round'/%3E%3Ccircle cx='150' cy='214' r='23' fill='%23FDCA40' stroke='%23080708' stroke-width='2.5'/%3E%3Cpath d='M141 228c-7-5-9-14-5-22M159 228c7-5 9-14 5-22' fill='none' stroke='%232E7D32' stroke-width='3' stroke-linecap='round'/%3E%3Cg fill='%2343A047' stroke='%23080708' stroke-width='1.2'%3E%3Cellipse cx='136' cy='222' rx='2.6' ry='4.6' transform='rotate(-35 136 222)'/%3E%3Cellipse cx='134' cy='213' rx='2.6' ry='4.6' transform='rotate(-10 134 213)'/%3E%3Cellipse cx='137' cy='205' rx='2.6' ry='4.6' transform='rotate(20 137 205)'/%3E%3Cellipse cx='164' cy='222' rx='2.6' ry='4.6' transform='rotate(35 164 222)'/%3E%3Cellipse cx='166' cy='213' rx='2.6' ry='4.6' transform='rotate(10 166 213)'/%3E%3Cellipse cx='163' cy='205' rx='2.6' ry='4.6' transform='rotate(-20 163 205)'/%3E%3C/g%3E%3Cpath d='M150 206l2.4 5 5.4.6-4 3.7 1.1 5.3-4.9-2.8-4.9 2.8 1.1-5.3-4-3.7 5.4-.6z' fill='%23B8860B' stroke='%23080708' stroke-width='1.2' stroke-linejoin='round'/%3E%3C/svg%3E")}
-.lt-paper:before{content:"";top:-22px;margin-left:-20px;width:40px;height:40px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='124 188 52 52'%3E%3Ccircle cx='150' cy='214' r='23' fill='%23FDCA40' stroke='%23080708' stroke-width='2.5'/%3E%3Cpath d='M141 228c-7-5-9-14-5-22M159 228c7-5 9-14 5-22' fill='none' stroke='%232E7D32' stroke-width='3' stroke-linecap='round'/%3E%3Cg fill='%2343A047' stroke='%23080708' stroke-width='1.2'%3E%3Cellipse cx='136' cy='222' rx='2.6' ry='4.6' transform='rotate(-35 136 222)'/%3E%3Cellipse cx='134' cy='213' rx='2.6' ry='4.6' transform='rotate(-10 134 213)'/%3E%3Cellipse cx='137' cy='205' rx='2.6' ry='4.6' transform='rotate(20 137 205)'/%3E%3Cellipse cx='164' cy='222' rx='2.6' ry='4.6' transform='rotate(35 164 222)'/%3E%3Cellipse cx='166' cy='213' rx='2.6' ry='4.6' transform='rotate(10 166 213)'/%3E%3Cellipse cx='163' cy='205' rx='2.6' ry='4.6' transform='rotate(-20 163 205)'/%3E%3C/g%3E%3Cpath d='M150 206l2.4 5 5.4.6-4 3.7 1.1 5.3-4.9-2.8-4.9 2.8 1.1-5.3-4-3.7 5.4-.6z' fill='%23B8860B' stroke='%23080708' stroke-width='1.2' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;-webkit-text-stroke:0}
-@media (max-width:600px){.dy-title.lt-title{white-space:normal;width:max-content;max-width:calc(100% - 24px);text-align:center}}
-/* ===== Activities board: option A (Mramorový chrám), picked by Matej ===== */
-/* A: Mramorový chrám – plain light paper */
-.dy-paper.brd-a{background-color:#F7F6F2;background-image:none;box-shadow:6px 6px 0 #080708,inset 0 0 0 8px #FFFFFF}
-.dy-paper.brd-a .dy-note{color:#080708;background:#FFFFFF;border:2px solid #080708;border-radius:6px;padding:2px 10px}
-.dy-paper.brd-a .dy-head{padding-top:60px}
-@media (min-width:701px){.dy-wrap{margin-top:72px}}
 .gar-top{display:flex;align-items:center;gap:18px;margin-bottom:4px}
 .gar-ico{flex:none;width:112px;height:auto;display:block}
 .gar-top h2{white-space:nowrap}
@@ -335,29 +326,29 @@ main{padding-bottom:110px!important}
     <div style="max-width: 1240px; margin: 0 auto; padding: 24px 24px 36px; display: flex; flex-direction: column; gap: 14px;">
       <div class="hr-row" style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 24px 48px;">
         <div class="hr-txt" style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 12px; position: relative">
-        <span class="sub hr-sub" style="font-size: 22px; line-height: 1; color: #B8860B;">Športový tábor</span>
-        <h1 class="hr-h1" style="margin: 0; font-size: clamp(34px, 5vw, 56px); line-height: 1.05; font-weight: 800; letter-spacing: -1.5px;">Športové Hry Olympu</h1>
-        <p class="hr-p" style="margin: 0; font-size: 17px; font-weight: 500; color: #212121; max-width: none; line-height: 1.5;"><span style="font-size: 15px">Letný športový tábor pre deti od 8 do 14 rokov. Zaži týždeň, počas ktorého si zašportuješ a zasúťažíš ako hrdina z gréckych bájí. Každý deň spoznáš jedného z gréckych bohov a zahráš si netradičné športové hry.</span></p>
+        <span class="sub hr-sub" style="font-size: 22px; line-height: 1; color: #7B3FE4;">Tanečný tábor</span>
+        <h1 class="hr-h1" style="margin: 0; font-size: clamp(34px, 5vw, 56px); line-height: 1.05; font-weight: 800; letter-spacing: -1.5px;">Tanečná planéta</h1>
+        <p class="hr-p" style="margin: 0; font-size: 17px; font-weight: 500; color: #212121; max-width: none; line-height: 1.5;"><span style="font-size: 15px">Letný tanečný tábor pre deti od 11 do 16 rokov. Na workshopoch s lektormi si vyskúšaš contemporary, hip-hop aj spoločenské tance a so svojím tímom vymyslíš vlastnú choreografiu, ktorú zatancuješ na piatkovom galavečeri.</span></p>
         <div class="hr-ico" style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 28px; margin-top: 2px;">
           <div style="display: flex; align-items: center; gap: 10px;">
-            <img loading="lazy" decoding="async" src="/tabory-2027/img/olymp-ico-kids-4b8c04a322.webp" srcset="/tabory-2027/img/olymp-ico-kids-4b8c04a322-700.webp 700w, /tabory-2027/img/olymp-ico-kids-4b8c04a322-850.webp 850w, /tabory-2027/img/olymp-ico-kids-4b8c04a322.webp 1400w" sizes="(max-width: 700px) 280px, 50vw" alt="" aria-hidden="true" style="flex: 0 0 48px; width: 48px; height: 48px; object-fit: contain; display: block;">
+            <img loading="lazy" decoding="async" src="/tabory-2027/img/tanecna-ico-kids-a66ffe0c2c.webp" srcset="/tabory-2027/img/tanecna-ico-kids-a66ffe0c2c-700.webp 700w, /tabory-2027/img/tanecna-ico-kids-a66ffe0c2c-850.webp 850w, /tabory-2027/img/tanecna-ico-kids-a66ffe0c2c.webp 1400w" sizes="(max-width: 700px) 280px, 50vw" alt="" aria-hidden="true" style="flex: 0 0 48px; width: 48px; height: 48px; object-fit: contain; display: block;">
             <span style="display: flex; flex-direction: column; gap: 1px;">
-              <span style="font-size: 12px; font-weight: 700; color: #B8860B;">Vek</span>
-              <b style="font-size: 15px; font-weight: 600; color: #080708;">8 až 14 rokov</b>
+              <span style="font-size: 12px; font-weight: 700; color: #7B3FE4;">Vek</span>
+              <b style="font-size: 15px; font-weight: 600; color: #080708;">11 až 16 rokov</b>
             </span>
           </div>
           <div style="display: flex; align-items: center; gap: 10px;">
-            <img loading="lazy" decoding="async" src="/tabory-2027/img/olymp-ico-house-6381b8a415.webp" srcset="/tabory-2027/img/olymp-ico-house-6381b8a415-700.webp 700w, /tabory-2027/img/olymp-ico-house-6381b8a415-850.webp 850w, /tabory-2027/img/olymp-ico-house-6381b8a415.webp 1400w" sizes="(max-width: 700px) 280px, 50vw" alt="" aria-hidden="true" style="flex: 0 0 48px; width: 48px; height: 48px; object-fit: contain; display: block;">
+            <img loading="lazy" decoding="async" src="/tabory-2027/img/tanecna-ico-house-6aa37b45e5.webp" srcset="/tabory-2027/img/tanecna-ico-house-6aa37b45e5-700.webp 700w, /tabory-2027/img/tanecna-ico-house-6aa37b45e5-850.webp 850w, /tabory-2027/img/tanecna-ico-house-6aa37b45e5.webp 1400w" sizes="(max-width: 700px) 280px, 50vw" alt="" aria-hidden="true" style="flex: 0 0 48px; width: 48px; height: 48px; object-fit: contain; display: block;">
             <span style="display: flex; flex-direction: column; gap: 1px;">
-              <span style="font-size: 12px; font-weight: 700; color: #B8860B;">Lokalita</span>
+              <span style="font-size: 12px; font-weight: 700; color: #7B3FE4;">Lokalita</span>
               <b style="font-size: 15px; font-weight: 600; color: #080708;">Horský hotel Lomy, Partizánske</b>
             </span>
           </div>
           <div style="display: flex; align-items: center; gap: 10px;">
-            <img loading="lazy" decoding="async" src="/tabory-2027/img/olymp-ico-star-8f781065cb.webp" srcset="/tabory-2027/img/olymp-ico-star-8f781065cb-700.webp 700w, /tabory-2027/img/olymp-ico-star-8f781065cb-850.webp 850w, /tabory-2027/img/olymp-ico-star-8f781065cb.webp 1400w" sizes="(max-width: 700px) 280px, 50vw" alt="" aria-hidden="true" style="flex: 0 0 48px; width: 48px; height: 48px; object-fit: contain; display: block;">
+            <img loading="lazy" decoding="async" src="/tabory-2027/img/tanecna-ico-star-814b782466.webp" srcset="/tabory-2027/img/tanecna-ico-star-814b782466-700.webp 700w, /tabory-2027/img/tanecna-ico-star-814b782466-850.webp 850w, /tabory-2027/img/tanecna-ico-star-814b782466.webp 1400w" sizes="(max-width: 700px) 280px, 50vw" alt="" aria-hidden="true" style="flex: 0 0 48px; width: 48px; height: 48px; object-fit: contain; display: block;">
             <span style="display: flex; flex-direction: column; gap: 1px;">
-              <span style="font-size: 12px; font-weight: 700; color: #B8860B;">Hodnotenie</span>
-              <b style="font-size: 15px; font-weight: 600; color: #080708;">5,0 z 5 (19 recenzií)</b>
+              <span style="font-size: 12px; font-weight: 700; color: #7B3FE4;">Hodnotenie</span>
+              <b style="font-size: 15px; font-weight: 600; color: #080708;">5,0 z 5 (17 recenzií)</b>
             </span>
           </div>
         </div>
@@ -375,22 +366,22 @@ main{padding-bottom:110px!important}
       <div class="galw"><div class="galbox">
       <section class="gal" aria-label="Fotogaléria" onScroll="{{galScroll}}" style="margin-top: 10px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 250px; gap: 14px;">
         <button type="button" class="gp main" aria-label="Otvoriť fotku 1" onClick="{{open0}}" style="grid-column: span 2; grid-row: span 2;">
-          <img fetchpriority="high" loading="eager" decoding="async" src="/tabory-2027/img/olymp26-01-e2872e779d.webp" srcset="/tabory-2027/img/olymp26-01-e2872e779d-700.webp 700w, /tabory-2027/img/olymp26-01-e2872e779d-850.webp 850w, /tabory-2027/img/olymp26-01-e2872e779d.webp 1400w" sizes="(max-width: 700px) 280px, 50vw" alt="Bohovia z Olympu v tógach, letný športový tábor Športové Hry Olympu" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+          <img fetchpriority="high" loading="eager" decoding="async" src="/tabory-2027/img/tp-02-7243-f87961dfa5.webp" srcset="/tabory-2027/img/tp-02-7243-f87961dfa5-700.webp 700w, /tabory-2027/img/tp-02-7243-f87961dfa5-850.webp 850w, /tabory-2027/img/tp-02-7243-f87961dfa5.webp 1400w" sizes="(max-width: 700px) 280px, 50vw" alt="Galavečer s dymom, letný tanečný tábor Tanečná planéta" style="width: 100%; height: 100%; object-fit: cover; display: block;">
         </button>
         <button type="button" class="gp" aria-label="Otvoriť fotku 2" onClick="{{open1}}">
-          <img loading="lazy" decoding="async" src="/tabory-2027/img/olymp26-02-0ffd1f9089.webp" srcset="/tabory-2027/img/olymp26-02-0ffd1f9089-700.webp 700w, /tabory-2027/img/olymp26-02-0ffd1f9089-850.webp 850w, /tabory-2027/img/olymp26-02-0ffd1f9089.webp 1400w" sizes="(max-width: 700px) 280px, 50vw" alt="Celý tím v bazéne, letný športový tábor Športové Hry Olympu" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+          <img loading="lazy" decoding="async" src="/tabory-2027/img/tp-01-8849-f2430e6e63.webp" srcset="/tabory-2027/img/tp-01-8849-f2430e6e63-700.webp 700w, /tabory-2027/img/tp-01-8849-f2430e6e63-850.webp 850w, /tabory-2027/img/tp-01-8849-f2430e6e63.webp 1400w" sizes="(max-width: 700px) 280px, 50vw" alt="Hip-hop, vlasy v pohybe, letný tanečný tábor Tanečná planéta" style="width: 100%; height: 100%; object-fit: cover; display: block;">
         </button>
         <button type="button" class="gp" aria-label="Otvoriť fotku 3" onClick="{{open2}}">
-          <img loading="lazy" decoding="async" src="/tabory-2027/img/olymp26-03-cbd0f1084a.webp" srcset="/tabory-2027/img/olymp26-03-cbd0f1084a-700.webp 700w, /tabory-2027/img/olymp26-03-cbd0f1084a-850.webp 850w, /tabory-2027/img/olymp26-03-cbd0f1084a.webp 1400w" sizes="(max-width: 700px) 280px, 50vw" alt="Súboj s penovými mečmi, letný športový tábor Športové Hry Olympu" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+          <img loading="lazy" decoding="async" src="/tabory-2027/img/tp-03-8784-32433416a0.webp" srcset="/tabory-2027/img/tp-03-8784-32433416a0-700.webp 700w, /tabory-2027/img/tp-03-8784-32433416a0-850.webp 850w, /tabory-2027/img/tp-03-8784-32433416a0.webp 1400w" sizes="(max-width: 700px) 280px, 50vw" alt="Zdvih / akrobacia, letný tanečný tábor Tanečná planéta" style="width: 100%; height: 100%; object-fit: cover; display: block;">
         </button>
         <button type="button" class="gp" aria-label="Otvoriť fotku 4" onClick="{{open3}}">
-          <img loading="lazy" decoding="async" src="/tabory-2027/img/olymp26-04-5297ef92a6.webp" srcset="/tabory-2027/img/olymp26-04-5297ef92a6-700.webp 700w, /tabory-2027/img/olymp26-04-5297ef92a6-850.webp 850w, /tabory-2027/img/olymp26-04-5297ef92a6.webp 1400w" sizes="(max-width: 700px) 280px, 50vw" alt="Partia na tráve, letný športový tábor Športové Hry Olympu" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+          <img loading="lazy" decoding="async" src="/tabory-2027/img/tp-04-8342-e52ea5fee2.webp" srcset="/tabory-2027/img/tp-04-8342-e52ea5fee2-700.webp 700w, /tabory-2027/img/tp-04-8342-e52ea5fee2-850.webp 850w, /tabory-2027/img/tp-04-8342-e52ea5fee2.webp 1400w" sizes="(max-width: 700px) 280px, 50vw" alt="Partia na schodoch, letný tanečný tábor Tanečná planéta" style="width: 100%; height: 100%; object-fit: cover; display: block;">
         </button>
         <button type="button" class="gp" aria-label="Otvoriť fotku 5" onClick="{{open4}}">
-          <img loading="lazy" decoding="async" src="/tabory-2027/img/olymp26-05-b5154fd5e8.webp" srcset="/tabory-2027/img/olymp26-05-b5154fd5e8-700.webp 700w, /tabory-2027/img/olymp26-05-b5154fd5e8-850.webp 850w, /tabory-2027/img/olymp26-05-b5154fd5e8.webp 1400w" sizes="(max-width: 700px) 280px, 50vw" alt="Vodné pólo v bazéne, letný športový tábor Športové Hry Olympu" style="width: 100%; height: 100%; object-fit: cover; display: block;">
-          <span class="gp-more" style="position: absolute; inset: 0; background: rgba(230, 213, 170, 0.72); display: flex; align-items: center; justify-content: center; color: #080708; font-family: Poppins, system-ui, sans-serif; font-size: 30px; font-weight: 800; letter-spacing: -0.5px;">{{morePhotos}}</span>
+          <img loading="lazy" decoding="async" src="/tabory-2027/img/tp-05-7264-054e712e5c.webp" srcset="/tabory-2027/img/tp-05-7264-054e712e5c-700.webp 700w, /tabory-2027/img/tp-05-7264-054e712e5c-850.webp 850w, /tabory-2027/img/tp-05-7264-054e712e5c.webp 1400w" sizes="(max-width: 700px) 280px, 50vw" alt="Finále, celý tábor na pódiu, letný tanečný tábor Tanečná planéta" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+          <span class="gp-more" style="position: absolute; inset: 0; background: rgba(213, 194, 255, 0.72); display: flex; align-items: center; justify-content: center; color: #080708; font-family: Poppins, system-ui, sans-serif; font-size: 30px; font-weight: 800; letter-spacing: -0.5px;">{{morePhotos}}</span>
         </button>
-        <sc-for list="{{galMore}}" as="g" hint-placeholder-count="1"><button type="button" class="gp gp-x" aria-label="{{g.aria}}" onClick="{{g.open}}"><img src="{{g.src}}" srcset="{{g.srcset}}" sizes="280px" alt="Letný športový tábor Športové Hry Olympu" loading="lazy" style="width: 100%; height: 100%; object-fit: cover; display: block;"></button></sc-for>
+        <sc-for list="{{galMore}}" as="g" hint-placeholder-count="1"><button type="button" class="gp gp-x" aria-label="{{g.aria}}" onClick="{{g.open}}"><img src="{{g.src}}" srcset="{{g.srcset}}" sizes="280px" alt="Letný tanečný tábor Tanečná planéta" loading="lazy" style="width: 100%; height: 100%; object-fit: cover; display: block;"></button></sc-for>
       </section>
       <span class="gal-cnt" aria-hidden="true">{{galCount}}</span>
       </div>
@@ -438,7 +429,7 @@ main{padding-bottom:110px!important}
             <button type="button" onClick="{{lbClose}}" style="background: #FFFFFF; color: #080708; border: none; border-radius: 12px; padding: 10px 16px; font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer;">Zavrieť ✕</button>
           </div>
           <div style="position: relative; width: 100%; max-width: 1100px; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center;">
-            <img loading="lazy" decoding="async" src="{{lbSrc}}" alt="Letný športový tábor Športové Hry Olympu" style="max-width: 100%; max-height: 80vh; object-fit: contain; border-radius: 14px; display: block;">
+            <img loading="lazy" decoding="async" src="{{lbSrc}}" alt="Letný tanečný tábor Tanečná planéta" style="max-width: 100%; max-height: 80vh; object-fit: contain; border-radius: 14px; display: block;">
             <button type="button" aria-label="Predchádzajúca fotka" onClick="{{lbPrev}}" style="position: absolute; left: 0; top: 50%; transform: translateY(-50%); width: 56px; height: 56px; border-radius: 999px; border: none; background: rgba(255, 255, 255, 0.92); color: #080708; font-size: 26px; font-weight: 700; cursor: pointer;">‹</button>
             <button type="button" aria-label="Ďalšia fotka" onClick="{{lbNext}}" style="position: absolute; right: 0; top: 50%; transform: translateY(-50%); width: 56px; height: 56px; border-radius: 999px; border: none; background: #2F66F0; color: #FFFFFF; font-size: 26px; font-weight: 700; cursor: pointer;">›</button>
           </div>
@@ -446,7 +437,7 @@ main{padding-bottom:110px!important}
         </div>
       </sc-if>
     </div>
-    <svg class="tear" aria-hidden="true" viewBox="0 0 1200 28" preserveAspectRatio="none" style="display: block; width: 100%; margin-bottom: -1px;"><path d="M0.0 23.8 L12.5 24.8 L25.0 21.8 L37.5 20.2 L50.0 22.4 L62.5 23.1 L75.0 23.3 L87.5 22.0 L100.0 22.4 L112.5 22.6 L125.0 22.7 L137.5 21.0 L150.0 21.2 L162.5 21.1 L175.0 22.4 L187.5 24.2 L200.0 25.0 L212.5 23.8 L225.0 22.8 L237.5 21.5 L250.0 19.9 L262.5 18.9 L275.0 20.2 L287.5 20.3 L300.0 20.6 L312.5 22.8 L325.0 22.5 L337.5 22.5 L350.0 21.2 L362.5 19.7 L375.0 20.0 L387.5 19.5 L400.0 20.6 L412.5 23.2 L425.0 23.4 L437.5 21.5 L450.0 23.3 L462.5 23.9 L475.0 24.0 L487.5 24.7 L500.0 24.5 L512.5 24.6 L525.0 22.8 L537.5 24.4 L550.0 25.2 L562.5 22.4 L575.0 23.2 L587.5 23.5 L600.0 22.7 L612.5 22.5 L625.0 22.2 L637.5 23.8 L650.0 23.0 L662.5 23.9 L675.0 22.5 L687.5 23.8 L700.0 24.6 L712.5 23.3 L725.0 23.0 L737.5 24.2 L750.0 24.1 L762.5 23.1 L775.0 21.5 L787.5 21.0 L800.0 22.3 L812.5 20.8 L825.0 23.0 L837.5 21.6 L850.0 23.4 L862.5 22.0 L875.0 23.8 L887.5 23.8 L900.0 23.0 L912.5 22.6 L925.0 23.0 L937.5 22.9 L950.0 21.7 L962.5 20.7 L975.0 21.3 L987.5 23.4 L1000.0 23.2 L1012.5 21.0 L1025.0 22.7 L1037.5 23.3 L1050.0 24.3 L1062.5 22.1 L1075.0 23.0 L1087.5 20.8 L1100.0 21.9 L1112.5 21.1 L1125.0 20.4 L1137.5 22.6 L1150.0 20.8 L1162.5 21.4 L1175.0 23.1 L1187.5 21.6 L1200.0 20.6 L1200 30 L0 30 Z" fill="#FFFFFF"/><path d="M0.0 4.4 L12.5 6.6 L25.0 7.5 L37.5 5.8 L50.0 5.8 L62.5 5.7 L75.0 6.5 L87.5 7.5 L100.0 5.1 L112.5 3.4 L125.0 6.1 L137.5 5.7 L150.0 7.0 L162.5 4.4 L175.0 4.9 L187.5 6.3 L200.0 5.0 L212.5 7.4 L225.0 8.5 L237.5 5.3 L250.0 3.5 L262.5 4.8 L275.0 7.3 L287.5 6.2 L300.0 4.9 L312.5 5.0 L325.0 3.4 L337.5 3.3 L350.0 4.3 L362.5 5.0 L375.0 4.3 L387.5 3.9 L400.0 3.6 L412.5 4.5 L425.0 4.2 L437.5 2.9 L450.0 5.8 L462.5 6.1 L475.0 6.7 L487.5 5.0 L500.0 7.6 L512.5 8.5 L525.0 5.7 L537.5 5.1 L550.0 6.5 L562.5 7.2 L575.0 8.6 L587.5 7.1 L600.0 8.0 L612.5 7.9 L625.0 6.2 L637.5 6.5 L650.0 7.9 L662.5 8.6 L675.0 7.4 L687.5 7.2 L700.0 4.6 L712.5 4.1 L725.0 6.3 L737.5 5.8 L750.0 4.4 L762.5 5.4 L775.0 6.5 L787.5 7.1 L800.0 6.0 L812.5 5.7 L825.0 5.9 L837.5 7.2 L850.0 6.7 L862.5 5.9 L875.0 5.9 L887.5 3.9 L900.0 2.8 L912.5 5.2 L925.0 7.7 L937.5 7.3 L950.0 6.3 L962.5 4.7 L975.0 5.3 L987.5 7.7 L1000.0 8.1 L1012.5 7.4 L1025.0 8.3 L1037.5 6.1 L1050.0 6.1 L1062.5 8.1 L1075.0 7.5 L1087.5 6.6 L1100.0 5.3 L1112.5 5.8 L1125.0 7.9 L1137.5 4.9 L1150.0 6.6 L1162.5 7.8 L1175.0 8.7 L1187.5 8.5 L1200.0 8.7 L1200.0 20.6 L1187.5 21.6 L1175.0 23.1 L1162.5 21.4 L1150.0 20.8 L1137.5 22.6 L1125.0 20.4 L1112.5 21.1 L1100.0 21.9 L1087.5 20.8 L1075.0 23.0 L1062.5 22.1 L1050.0 24.3 L1037.5 23.3 L1025.0 22.7 L1012.5 21.0 L1000.0 23.2 L987.5 23.4 L975.0 21.3 L962.5 20.7 L950.0 21.7 L937.5 22.9 L925.0 23.0 L912.5 22.6 L900.0 23.0 L887.5 23.8 L875.0 23.8 L862.5 22.0 L850.0 23.4 L837.5 21.6 L825.0 23.0 L812.5 20.8 L800.0 22.3 L787.5 21.0 L775.0 21.5 L762.5 23.1 L750.0 24.1 L737.5 24.2 L725.0 23.0 L712.5 23.3 L700.0 24.6 L687.5 23.8 L675.0 22.5 L662.5 23.9 L650.0 23.0 L637.5 23.8 L625.0 22.2 L612.5 22.5 L600.0 22.7 L587.5 23.5 L575.0 23.2 L562.5 22.4 L550.0 25.2 L537.5 24.4 L525.0 22.8 L512.5 24.6 L500.0 24.5 L487.5 24.7 L475.0 24.0 L462.5 23.9 L450.0 23.3 L437.5 21.5 L425.0 23.4 L412.5 23.2 L400.0 20.6 L387.5 19.5 L375.0 20.0 L362.5 19.7 L350.0 21.2 L337.5 22.5 L325.0 22.5 L312.5 22.8 L300.0 20.6 L287.5 20.3 L275.0 20.2 L262.5 18.9 L250.0 19.9 L237.5 21.5 L225.0 22.8 L212.5 23.8 L200.0 25.0 L187.5 24.2 L175.0 22.4 L162.5 21.1 L150.0 21.2 L137.5 21.0 L125.0 22.7 L112.5 22.6 L100.0 22.4 L87.5 22.0 L75.0 23.3 L62.5 23.1 L50.0 22.4 L37.5 20.2 L25.0 21.8 L12.5 24.8 L0.0 23.8 Z" fill="#B8860B"/></svg>
+    <svg class="tear" aria-hidden="true" viewBox="0 0 1200 28" preserveAspectRatio="none" style="display: block; width: 100%; margin-bottom: -1px;"><path d="M0.0 23.8 L12.5 24.8 L25.0 21.8 L37.5 20.2 L50.0 22.4 L62.5 23.1 L75.0 23.3 L87.5 22.0 L100.0 22.4 L112.5 22.6 L125.0 22.7 L137.5 21.0 L150.0 21.2 L162.5 21.1 L175.0 22.4 L187.5 24.2 L200.0 25.0 L212.5 23.8 L225.0 22.8 L237.5 21.5 L250.0 19.9 L262.5 18.9 L275.0 20.2 L287.5 20.3 L300.0 20.6 L312.5 22.8 L325.0 22.5 L337.5 22.5 L350.0 21.2 L362.5 19.7 L375.0 20.0 L387.5 19.5 L400.0 20.6 L412.5 23.2 L425.0 23.4 L437.5 21.5 L450.0 23.3 L462.5 23.9 L475.0 24.0 L487.5 24.7 L500.0 24.5 L512.5 24.6 L525.0 22.8 L537.5 24.4 L550.0 25.2 L562.5 22.4 L575.0 23.2 L587.5 23.5 L600.0 22.7 L612.5 22.5 L625.0 22.2 L637.5 23.8 L650.0 23.0 L662.5 23.9 L675.0 22.5 L687.5 23.8 L700.0 24.6 L712.5 23.3 L725.0 23.0 L737.5 24.2 L750.0 24.1 L762.5 23.1 L775.0 21.5 L787.5 21.0 L800.0 22.3 L812.5 20.8 L825.0 23.0 L837.5 21.6 L850.0 23.4 L862.5 22.0 L875.0 23.8 L887.5 23.8 L900.0 23.0 L912.5 22.6 L925.0 23.0 L937.5 22.9 L950.0 21.7 L962.5 20.7 L975.0 21.3 L987.5 23.4 L1000.0 23.2 L1012.5 21.0 L1025.0 22.7 L1037.5 23.3 L1050.0 24.3 L1062.5 22.1 L1075.0 23.0 L1087.5 20.8 L1100.0 21.9 L1112.5 21.1 L1125.0 20.4 L1137.5 22.6 L1150.0 20.8 L1162.5 21.4 L1175.0 23.1 L1187.5 21.6 L1200.0 20.6 L1200 30 L0 30 Z" fill="#FFFFFF"/><path d="M0.0 4.4 L12.5 6.6 L25.0 7.5 L37.5 5.8 L50.0 5.8 L62.5 5.7 L75.0 6.5 L87.5 7.5 L100.0 5.1 L112.5 3.4 L125.0 6.1 L137.5 5.7 L150.0 7.0 L162.5 4.4 L175.0 4.9 L187.5 6.3 L200.0 5.0 L212.5 7.4 L225.0 8.5 L237.5 5.3 L250.0 3.5 L262.5 4.8 L275.0 7.3 L287.5 6.2 L300.0 4.9 L312.5 5.0 L325.0 3.4 L337.5 3.3 L350.0 4.3 L362.5 5.0 L375.0 4.3 L387.5 3.9 L400.0 3.6 L412.5 4.5 L425.0 4.2 L437.5 2.9 L450.0 5.8 L462.5 6.1 L475.0 6.7 L487.5 5.0 L500.0 7.6 L512.5 8.5 L525.0 5.7 L537.5 5.1 L550.0 6.5 L562.5 7.2 L575.0 8.6 L587.5 7.1 L600.0 8.0 L612.5 7.9 L625.0 6.2 L637.5 6.5 L650.0 7.9 L662.5 8.6 L675.0 7.4 L687.5 7.2 L700.0 4.6 L712.5 4.1 L725.0 6.3 L737.5 5.8 L750.0 4.4 L762.5 5.4 L775.0 6.5 L787.5 7.1 L800.0 6.0 L812.5 5.7 L825.0 5.9 L837.5 7.2 L850.0 6.7 L862.5 5.9 L875.0 5.9 L887.5 3.9 L900.0 2.8 L912.5 5.2 L925.0 7.7 L937.5 7.3 L950.0 6.3 L962.5 4.7 L975.0 5.3 L987.5 7.7 L1000.0 8.1 L1012.5 7.4 L1025.0 8.3 L1037.5 6.1 L1050.0 6.1 L1062.5 8.1 L1075.0 7.5 L1087.5 6.6 L1100.0 5.3 L1112.5 5.8 L1125.0 7.9 L1137.5 4.9 L1150.0 6.6 L1162.5 7.8 L1175.0 8.7 L1187.5 8.5 L1200.0 8.7 L1200.0 20.6 L1187.5 21.6 L1175.0 23.1 L1162.5 21.4 L1150.0 20.8 L1137.5 22.6 L1125.0 20.4 L1112.5 21.1 L1100.0 21.9 L1087.5 20.8 L1075.0 23.0 L1062.5 22.1 L1050.0 24.3 L1037.5 23.3 L1025.0 22.7 L1012.5 21.0 L1000.0 23.2 L987.5 23.4 L975.0 21.3 L962.5 20.7 L950.0 21.7 L937.5 22.9 L925.0 23.0 L912.5 22.6 L900.0 23.0 L887.5 23.8 L875.0 23.8 L862.5 22.0 L850.0 23.4 L837.5 21.6 L825.0 23.0 L812.5 20.8 L800.0 22.3 L787.5 21.0 L775.0 21.5 L762.5 23.1 L750.0 24.1 L737.5 24.2 L725.0 23.0 L712.5 23.3 L700.0 24.6 L687.5 23.8 L675.0 22.5 L662.5 23.9 L650.0 23.0 L637.5 23.8 L625.0 22.2 L612.5 22.5 L600.0 22.7 L587.5 23.5 L575.0 23.2 L562.5 22.4 L550.0 25.2 L537.5 24.4 L525.0 22.8 L512.5 24.6 L500.0 24.5 L487.5 24.7 L475.0 24.0 L462.5 23.9 L450.0 23.3 L437.5 21.5 L425.0 23.4 L412.5 23.2 L400.0 20.6 L387.5 19.5 L375.0 20.0 L362.5 19.7 L350.0 21.2 L337.5 22.5 L325.0 22.5 L312.5 22.8 L300.0 20.6 L287.5 20.3 L275.0 20.2 L262.5 18.9 L250.0 19.9 L237.5 21.5 L225.0 22.8 L212.5 23.8 L200.0 25.0 L187.5 24.2 L175.0 22.4 L162.5 21.1 L150.0 21.2 L137.5 21.0 L125.0 22.7 L112.5 22.6 L100.0 22.4 L87.5 22.0 L75.0 23.3 L62.5 23.1 L50.0 22.4 L37.5 20.2 L25.0 21.8 L12.5 24.8 L0.0 23.8 Z" fill="#7B3FE4"/></svg>
   </div>
 
   <main id="top" style="max-width: 1240px; margin: 0 auto; padding: 48px 24px 80px;">
@@ -458,26 +449,27 @@ main{padding-bottom:110px!important}
         <!-- S2. BIG IDEA -->
         <section class="{{whySecCls}}" style="display: flex; flex-direction: column; gap: 16px;">
           
-          <h2 style="margin: 0; font-size: clamp(30px, 3.6vw, 42px); font-weight: 800; line-height: 1.12; letter-spacing: -0.6px; max-width: 760px;">Športový tábor podľa starovekých olympijských hier</h2>
-          <p style="margin: 0; font-size: 18px; line-height: 1.65; color: #212121; max-width: 660px;">Celý tábor sme pripravili tak, aby si deti užili svoje obľúbené športy trochu inak. Program sme preto postavili na olympijských hrách v starovekom Grécku.</p>
-          <p class="why-p2" style="margin: 0; font-size: 18px; line-height: 1.65; color: #212121; max-width: 660px;">Deti hrajú športy, ktoré poznajú a majú rady, ako futbal, volejbal či vodné pólo. Hrajú však aj také, ktoré na iných športových táboroch nezažijú, ako lukostreľba, hod diskom či súboje s penovými mečmi. Rozdiel je v tom, že každý deň patrí inému gréckemu bohu, a tak sa ani dvakrát nehrá to isté.</p>
-          <p class="why-p3" style="margin: 0; font-size: 18px; line-height: 1.65; color: #212121; max-width: 660px;">Deti tak celý týždeň športujú, ale každý deň je pre ne nový a nestihne sa im zunovať. Pri známych športoch si užijú to, čo majú radi, a pri nových môžu zistiť, že ich baví aj niečo úplne iné.</p>
-          <div class="why-rest" style="{{whyStyle}}"><p style="margin: 0; font-size: 18px; line-height: 1.65; color: #212121; max-width: 660px;">Rodičia nám po tábore píšu, že sa ich deti vrátili nabité energiou, s kopou zážitkov a novými kamarátmi, s ktorými chcú ísť znova aj budúci rok.</p></div>
+          <h2 style="margin: 0; font-size: clamp(30px, 3.6vw, 42px); font-weight: 800; line-height: 1.12; letter-spacing: -0.6px; max-width: 760px;">Svet tanca každý deň</h2>
+          <p style="margin: 0; font-size: 18px; line-height: 1.65; color: #212121; max-width: 660px;">Tanečná planéta nie je len taký obyčajný tanečný tábor. Celý týždeň sa tu točí okolo tanca. Dopoludnia tancuješ s lektormi, popoludní hráš tanečné hry a s tímom vymýšľaš vlastnú choreografiu.</p>
+          <p class="why-p2" style="margin: 0; font-size: 18px; line-height: 1.65; color: #212121; max-width: 660px;">Za jeden týždeň si vyskúšaš tri úplne rozdielne štýly: contemporary, hip-hop aj spoločenské tance. Každý štýl ťa naučí iný lektor a každý ti ukáže tanec z inej strany.</p>
+          <p class="why-p3" style="margin: 0; font-size: 18px; line-height: 1.65; color: #212121; max-width: 660px;">Celý týždeň hráte v tímoch tanečné hry a vymýšľate vlastnú choreografiu, ktorú potom zatancujete na piatkovom galavečeri. Ale to najlepšie?</p>
+          <div class="why-rest" style="{{whyStyle}}"><p style="margin: 0; font-size: 18px; line-height: 1.65; color: #212121; max-width: 660px;">Tanečná planéta však nie je len o krokoch. Pri vymýšľaní choreografie si budeš rozvíjať kreativitu. Na workshopoch sa naučíš nové tanečné štýly. Naučíš sa dohodnúť a spolupracovať s tímom. A keď vyjdeš na pódium, prekonáš trému pred celým táborom.</p>
+            <p style="margin: 0; font-size: 18px; line-height: 1.65; color: #212121; max-width: 660px;">Domov odídeš s novými tanečnými krokmi, choreografiou, ktorú ste spolu vymysleli, a kamarátmi, s ktorými ste ju tancovali. Tak čo, zatancuješ si toto leto s nami?</p></div>
           <button type="button" class="rv-more" onClick="{{whyToggle}}" aria-expanded="{{whyOpen}}" style="margin-top: -8px; font-size: 16px;">{{whyLabel}}</button>
-          <div class="mgal" aria-label="Fotky zo Športových Hier Olympu">
-            <button type="button" aria-label="Otvoriť fotku 6" onClick="{{open5}}"><img src="/tabory-2027/img/olymp26-06-027931a8ef.webp" srcset="/tabory-2027/img/olymp26-06-027931a8ef-700.webp 700w, /tabory-2027/img/olymp26-06-027931a8ef-850.webp 850w, /tabory-2027/img/olymp26-06-027931a8ef.webp 1400w" sizes="(max-width: 700px) 280px, 50vw" alt="Gladiátorský súboj, letný športový tábor Športové Hry Olympu" loading="lazy"></button>
-            <button type="button" aria-label="Otvoriť fotku 7" onClick="{{open6}}"><img src="/tabory-2027/img/olymp26-07-12013e8664.webp" srcset="/tabory-2027/img/olymp26-07-12013e8664-700.webp 700w, /tabory-2027/img/olymp26-07-12013e8664-850.webp 850w, /tabory-2027/img/olymp26-07-12013e8664.webp 1400w" sizes="(max-width: 700px) 280px, 50vw" alt="Víťazi na stupňoch víťazov, letný športový tábor Športové Hry Olympu" loading="lazy"></button>
-            <button type="button" aria-label="Otvoriť fotku 8" onClick="{{open7}}"><img src="/tabory-2027/img/olymp26-08-d1440a0a68.webp" srcset="/tabory-2027/img/olymp26-08-d1440a0a68-700.webp 700w, /tabory-2027/img/olymp26-08-d1440a0a68-850.webp 850w, /tabory-2027/img/olymp26-08-d1440a0a68.webp 1400w" sizes="(max-width: 700px) 280px, 50vw" alt="Beh s loptou na ihrisku, letný športový tábor Športové Hry Olympu" loading="lazy"></button>
-            <button type="button" aria-label="Otvoriť fotku 9" onClick="{{open8}}"><img src="/tabory-2027/img/olymp26-09-49c8986bef.webp" srcset="/tabory-2027/img/olymp26-09-49c8986bef-700.webp 700w, /tabory-2027/img/olymp26-09-49c8986bef-850.webp 850w, /tabory-2027/img/olymp26-09-49c8986bef.webp 1400w" sizes="(max-width: 700px) 280px, 50vw" alt="Tímová hra s loptou, letný športový tábor Športové Hry Olympu" loading="lazy"></button>
+          <div class="mgal" aria-label="Fotky z Tanečnej planéty">
+            <button type="button" aria-label="Otvoriť fotku 6" onClick="{{open5}}"><img src="/tabory-2027/img/tp-06-8731-9b00cfb017.webp" srcset="/tabory-2027/img/tp-06-8731-9b00cfb017-700.webp 700w, /tabory-2027/img/tp-06-8731-9b00cfb017-850.webp 850w, /tabory-2027/img/tp-06-8731-9b00cfb017.webp 1400w" sizes="(max-width: 700px) 280px, 50vw" alt="Contemporary skoky, letný tanečný tábor Tanečná planéta" loading="lazy"></button>
+            <button type="button" aria-label="Otvoriť fotku 7" onClick="{{open6}}"><img src="/tabory-2027/img/tp-07-5651-9366ca265a.webp" srcset="/tabory-2027/img/tp-07-5651-9366ca265a-700.webp 700w, /tabory-2027/img/tp-07-5651-9366ca265a-850.webp 850w, /tabory-2027/img/tp-07-5651-9366ca265a.webp 1400w" sizes="(max-width: 700px) 280px, 50vw" alt="Hip-hop vonku, break, letný tanečný tábor Tanečná planéta" loading="lazy"></button>
+            <button type="button" aria-label="Otvoriť fotku 8" onClick="{{open7}}"><img src="/tabory-2027/img/tp-08-5609-2929a24acc.webp" srcset="/tabory-2027/img/tp-08-5609-2929a24acc-700.webp 700w, /tabory-2027/img/tp-08-5609-2929a24acc-850.webp 850w, /tabory-2027/img/tp-08-5609-2929a24acc.webp 1400w" sizes="(max-width: 700px) 280px, 50vw" alt="Bazén, celá partia, letný tanečný tábor Tanečná planéta" loading="lazy"></button>
+            <button type="button" aria-label="Otvoriť fotku 9" onClick="{{open8}}"><img src="/tabory-2027/img/tp-09-8789-8b83d506b0.webp" srcset="/tabory-2027/img/tp-09-8789-8b83d506b0-700.webp 700w, /tabory-2027/img/tp-09-8789-8b83d506b0-850.webp 850w, /tabory-2027/img/tp-09-8789-8b83d506b0.webp 1400w" sizes="(max-width: 700px) 280px, 50vw" alt="Pózy so zdvihom, letný tanečný tábor Tanečná planéta" loading="lazy"></button>
           </div>
           
         </section>
 
-        <!-- S3. DÔKAZ (letters in a gold envelope) -->
-        <section class="lt-sec lt-v2" aria-label="Listy zo Športových Hier Olympu">
-          <span class="bk bk-disk" aria-hidden="true"><img loading="lazy" decoding="async" src="/tabory-2027/img/bombak-olymp-disk-3e74c8e312.webp" srcset="/tabory-2027/img/bombak-olymp-disk-3e74c8e312-700.webp 700w, /tabory-2027/img/bombak-olymp-disk-3e74c8e312-850.webp 850w, /tabory-2027/img/bombak-olymp-disk-3e74c8e312.webp 1400w" sizes="(max-width: 700px) 280px, 50vw" alt=""></span>
-          <span class="dy-title lt-title">Listy zo Športových Hier Olympu</span>
-          <p class="lt-lead">Prečítaj si listy, ktoré nám deti a ich rodičia napísali po tábore.</p>
+        <!-- S3. DÔKAZ (letters in a violet envelope) -->
+        <section class="lt-sec lt-v2" aria-label="Listy detí z Tanečnej planéty">
+          <span class="bk bk-ribbon" aria-hidden="true"><img loading="lazy" decoding="async" src="/tabory-2027/img/bombak-tp-ribbon-0fd8b637aa.webp" srcset="/tabory-2027/img/bombak-tp-ribbon-0fd8b637aa-700.webp 700w, /tabory-2027/img/bombak-tp-ribbon-0fd8b637aa-850.webp 850w, /tabory-2027/img/bombak-tp-ribbon-0fd8b637aa.webp 1400w" sizes="(max-width: 700px) 280px, 50vw" alt=""></span>
+          <span class="dy-title lt-title">Listy detí z Tanečnej planéty</span>
+          <p class="lt-lead">Otvor obálku a prečítaj si, čo nám deti a ich rodičia napísali po tábore.</p>
           <div class="{{letterRowCls}}">
             <sc-if value="{{letterOpen}}" hint-placeholder-val="{{false}}">
               <div class="lt-left">
@@ -500,18 +492,18 @@ main{padding-bottom:110px!important}
           </div>
         </section>
 
-        <!-- S5. ČO ZAŽIJEŠ (board with 3 background options) -->
+        <!-- S5. ČO ZAŽIJEŠ (night-sky board) -->
         <section id="program" style="display: flex; flex-direction: column; gap: 20px;">
           <div style="display: flex; flex-direction: column; gap: 14px; margin-bottom: 8px;">
-            <h2 style="margin: 0; font-size: 32px; font-weight: 800; line-height: 1.15;">Čo zažiješ na najlepšom športovom tábore?</h2>
-            <p style="margin: 0; font-size: 18px; line-height: 1.65; color: #212121; max-width: 680px;">Celý týždeň budeš so svojím tímom súťažiť ako na olympiáde. Každý deň si zahráš iný šport a vyskúšaš hry inšpirované gréckymi bájami.</p>
-            <p style="margin: 0; font-size: 18px; line-height: 1.65; color: #212121; max-width: 680px;">Známe športy ako futbal, volejbal či vybíjanú si zahráš trochu inak. V gladiátorských hrách zabojuješ penovým mečom a prejdeš labyrintom, v ktorom na teba čaká minotaurus. V piatok si to s ostatnými tímami rozdáš na Turnaji olympských bohov.</p>
-            <p style="margin: 0; font-size: 18px; line-height: 1.65; color: #212121; max-width: 680px;">To a ešte oveľa viac zažiješ v lete na Športových Hrách Olympu.</p>
+            <h2 style="margin: 0; font-size: 32px; font-weight: 800; line-height: 1.15;">Čo zažiješ na najlepšom tanečnom tábore?</h2>
+            <p style="margin: 0; font-size: 18px; line-height: 1.65; color: #212121; max-width: 680px;">Dopoludnia patria workshopom s tanečnými lektormi. Poobede sa tancuje pri hrách, na dance battli aj pri vymýšľaní tímovej choreografie.</p>
+            <p style="margin: 0; font-size: 18px; line-height: 1.65; color: #212121; max-width: 680px;">V strede týždňa si dáš pauzu od tanca na výlete a pri bazéne. A v piatok to celé vyvrcholí galavečerom.</p>
+            <p style="margin: 0; font-size: 18px; line-height: 1.65; color: #212121; max-width: 680px;">Tu je šesť vecí, na ktoré sa môžeš tešiť najviac.</p>
           </div>
           <div class="dy-wrap">
-            <span class="bk bk-mec" aria-hidden="true"><img loading="lazy" decoding="async" src="/tabory-2027/img/bombak-olymp-mec-3b5b9668dd.webp" srcset="/tabory-2027/img/bombak-olymp-mec-3b5b9668dd-700.webp 700w, /tabory-2027/img/bombak-olymp-mec-3b5b9668dd-850.webp 850w, /tabory-2027/img/bombak-olymp-mec-3b5b9668dd.webp 1400w" sizes="(max-width: 700px) 280px, 50vw" alt=""></span>
-            <span class="dy-title dy-title-w">Športy na každý deň</span>
-            <div class="{{boardCls}}">
+            <span class="bk bk-beat" aria-hidden="true"><img loading="lazy" decoding="async" src="/tabory-2027/img/bombak-tp-beat-sit-3f9222e8c9.webp" srcset="/tabory-2027/img/bombak-tp-beat-sit-3f9222e8c9-700.webp 700w, /tabory-2027/img/bombak-tp-beat-sit-3f9222e8c9-850.webp 850w, /tabory-2027/img/bombak-tp-beat-sit-3f9222e8c9.webp 1400w" sizes="(max-width: 700px) 280px, 50vw" alt=""></span>
+            <span class="dy-title dy-title-w">Aktivity na Tanečnej planéte</span>
+            <div class="dy-paper dy-bg-board">
               <div class="dy-head"><span class="sub dy-note"><span style="font-size: 18px">Klikni na fotku a pozri, čo ťa tam čaká.</span></span>
               </div>
               <div class="dy-layer dy-d">
@@ -560,7 +552,7 @@ main{padding-bottom:110px!important}
                 <button type="button" class="mp-x" aria-label="Zavrieť" onClick="{{stopClose}}">✕</button>
                 <sc-if value="{{stop.hasTiles}}" hint-placeholder-val="{{true}}">
                   <div class="mp-hero">
-                    <sc-if value="{{stop.bigImg}}" hint-placeholder-val="{{false}}"><img loading="lazy" decoding="async" src="{{stop.bigSrc}}" alt="{{stop.bigAlt}}"></sc-if>
+                    <sc-if value="{{stop.bigImg}}" hint-placeholder-val="{{false}}"><img loading="lazy" decoding="async" class="mp-blur" src="{{stop.bigSrc}}" alt="" aria-hidden="true"><img loading="lazy" decoding="async" src="{{stop.bigSrc}}" alt="{{stop.bigAlt}}"></sc-if>
                     <sc-if value="{{stop.bigPh}}" hint-placeholder-val="{{true}}"><div class="mp-no"><span>{{stop.bigText}}</span></div></sc-if>
                     <button type="button" class="mp-arr mp-arr-l" aria-label="Predošlá fotka" onClick="{{shotPrev}}">←</button>
                     <button type="button" class="mp-arr mp-arr-r" aria-label="Ďalšia fotka" onClick="{{shotNext}}">→</button>
@@ -579,7 +571,7 @@ main{padding-bottom:110px!important}
                 <div style="display: flex; align-items: center; gap: 14px; padding-right: {{stop.headPad}};">
                   <span class="mp-badge mp-badge-s" style="{{stop.badge}}"><img loading="lazy" decoding="async" src="{{stop.icon}}" alt="" aria-hidden="true"></span>
                   <div style="display: flex; flex-direction: column; gap: 4px; min-width: 0;">
-                    <span class="sub" style="font-size: 18px; line-height: 1; color: #B8860B;">{{stop.kicker}}</span>
+                    <span class="sub" style="font-size: 18px; line-height: 1; color: #7B3FE4;">{{stop.kicker}}</span>
                     <h3 style="margin: 0; font-size: 24px; font-weight: 800; line-height: 1.15;">{{stop.name}}</h3>
                   </div>
                 </div>
@@ -596,13 +588,45 @@ main{padding-bottom:110px!important}
           <button type="button" class="bb mid-cta mid-cta-s" onClick="{{openTerms}}" style="align-self: center; margin-top: 12px; display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 34px; background: #DF2935; color: #FFFFFF; border: 3px solid #080708; border-radius: 14px; box-shadow: 3px 3px 0 #080708; font-family: inherit; font-size: 16px; font-weight: 800; cursor: pointer;">Vybrať termín</button>
         </section>
 
+        <!-- S4. VIDEO -->
+        <section id="video" style="display: flex; flex-direction: column; gap: 18px;">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 14px;">
+            <div style="display: flex; flex-direction: column; gap: 6px;">
+              <h2 style="margin: 0; font-size: 32px; font-weight: 800;">Pozri si, ako to na Tanečnej planéte <span style="position: relative; white-space: nowrap;">vyzerá<span class="bk bk-freeze" aria-hidden="true"><img loading="lazy" decoding="async" src="/tabory-2027/img/bombak-tp-freeze-457ffbe8e2.webp" srcset="/tabory-2027/img/bombak-tp-freeze-457ffbe8e2-700.webp 700w, /tabory-2027/img/bombak-tp-freeze-457ffbe8e2-850.webp 850w, /tabory-2027/img/bombak-tp-freeze-457ffbe8e2.webp 1400w" sizes="(max-width: 700px) 280px, 50vw" alt=""></span></span></h2>
+              
+            </div>
+          </div>
+          <div style="position: relative;">
+          <div style="overflow: hidden; border-radius: 18px;">
+          <div style="{{vidTrackStyle}}">
+            <sc-for list="{{vidList}}" as="v" hint-placeholder-count="5">
+              <a href="#video" style="{{v.boxStyle}}">
+                <span style="align-self: flex-start; background: #FFFFFF; color: #080708; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px;">{{v.tag}}</span>
+                <span aria-hidden="true" style="align-self: center; width: 52px; height: 52px; border-radius: 999px; background: #FDCA40; display: flex; align-items: center; justify-content: center;"><svg width="20" height="20" viewBox="0 0 24 24" fill="#080708"><path d="M7 4l13 8-13 8z"></path></svg></span>
+                <span style="display: flex; flex-direction: column; gap: 2px;">
+                  <span style="font-size: 14px; font-weight: 700; line-height: 1.35;">{{v.title}}</span>
+                  <span style="font-size: 12px; color: #E6E8E6;">{{v.sub}}</span>
+                </span>
+              </a>
+            </sc-for>
+          </div>
+          </div>
+          <sc-if value="{{vidCanPrev}}" hint-placeholder-val="{{false}}">
+            <button type="button" aria-label="Predchádzajúce videá" onClick="{{vidPrev}}" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 52px; height: 52px; border-radius: 999px; border: none; background: rgba(255, 255, 255, 0.92); color: #080708; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 8px 20px -8px rgba(8, 7, 8, 0.45);"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"></path></svg></button>
+          </sc-if>
+          <sc-if value="{{vidCanNext}}" hint-placeholder-val="{{true}}">
+            <button type="button" aria-label="Ďalšie videá" onClick="{{vidNext}}" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); width: 52px; height: 52px; border-radius: 999px; border: none; background: #7B3FE4; color: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 8px 20px -6px rgba(47, 102, 240, 0.6);"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"></path></svg></button>
+          </sc-if>
+          </div>
+        </section>
+
         <!-- S6. REVIEW WALL -->
         <section style="display: flex; flex-direction: column; gap: 22px;">
           <div style="display: flex; flex-direction: column; gap: 8px;">
             <h2 style="margin: 0; font-size: clamp(30px, 3.4vw, 40px); font-weight: 800; line-height: 1.12; letter-spacing: -0.5px;"><span style="color: rgb(75, 85, 99)">Najlepší? Neverte nám.<br></span>Pozrite sa, čo nám píšu deti po tábore:</h2>
-            <p style="margin: 0; font-size: 16px; color: #212121;"><b>5,0 z 5</b> zo 14 hodnotení od detí a rodičov.</p>
+            <p style="margin: 0; font-size: 16px; color: #212121;"><b>5,0 z 5</b> z 17 recenzií od detí a rodičov.</p>
           </div>
-          <div aria-label="Recenzie zo Športových Hier Olympu" style="display: flex; flex-direction: column; gap: 4px; margin: 0 -8px;">
+          <div aria-label="Recenzie z Tanečnej planéty" style="display: flex; flex-direction: column; gap: 4px; margin: 0 -8px;">
           <div class="mq">
             <div class="mq-track" style="{{mqStyle1}}">
               <sc-for list="{{wallRow1}}" as="w" hint-placeholder-count="6">
@@ -671,11 +695,11 @@ main{padding-bottom:110px!important}
               </ul>
             </div>
             <div class="kc-ph" style="margin-top: auto; padding-top: 4px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px;">
-              <div><img loading="lazy" decoding="async" src="/tabory-2027/img/96bec7ade4b36493e7e88dd3dea36d88-2870c541b4.webp" srcset="/tabory-2027/img/96bec7ade4b36493e7e88dd3dea36d88-2870c541b4-700.webp 700w, /tabory-2027/img/96bec7ade4b36493e7e88dd3dea36d88-2870c541b4-850.webp 850w, /tabory-2027/img/96bec7ade4b36493e7e88dd3dea36d88-2870c541b4.webp 1400w" sizes="(max-width: 700px) 280px, 50vw" alt="Amfiteáter a Horský hotel Lomy pri Partizánskom, kde je letný športový tábor Športové Hry Olympu"></div>
+              <div><img loading="lazy" decoding="async" src="/tabory-2027/img/96bec7ade4b36493e7e88dd3dea36d88-2870c541b4.webp" srcset="/tabory-2027/img/96bec7ade4b36493e7e88dd3dea36d88-2870c541b4-700.webp 700w, /tabory-2027/img/96bec7ade4b36493e7e88dd3dea36d88-2870c541b4-850.webp 850w, /tabory-2027/img/96bec7ade4b36493e7e88dd3dea36d88-2870c541b4.webp 1400w" sizes="(max-width: 700px) 280px, 50vw" alt="Amfiteáter a Horský hotel Lomy pri Partizánskom, kde je letný tábor Tanečná planéta"></div>
               <div><img loading="lazy" decoding="async" src="/tabory-2027/img/da5f80c224fcfe297ce2f1595e7feb14-70de3891d8.webp" srcset="/tabory-2027/img/da5f80c224fcfe297ce2f1595e7feb14-70de3891d8-700.webp 700w, /tabory-2027/img/da5f80c224fcfe297ce2f1595e7feb14-70de3891d8-850.webp 850w, /tabory-2027/img/da5f80c224fcfe297ce2f1595e7feb14-70de3891d8.webp 1400w" sizes="(max-width: 700px) 280px, 50vw" alt="Bazén v areáli Horského hotela Lomy"></div>
               <div><img loading="lazy" decoding="async" src="/tabory-2027/img/d82fa45d66a7581f2edbc3fa12a4ead0-713daaf2b9.webp" srcset="/tabory-2027/img/d82fa45d66a7581f2edbc3fa12a4ead0-713daaf2b9-700.webp 700w, /tabory-2027/img/d82fa45d66a7581f2edbc3fa12a4ead0-713daaf2b9-850.webp 850w, /tabory-2027/img/d82fa45d66a7581f2edbc3fa12a4ead0-713daaf2b9.webp 1400w" sizes="(max-width: 700px) 280px, 50vw" alt="Hotelová izba pre 4 až 5 detí, Horský hotel Lomy"></div>
               <div><img loading="lazy" decoding="async" src="/tabory-2027/img/ae6ed9c7d58aa142ee59f32f2a70e26e-285698ddf4.webp" srcset="/tabory-2027/img/ae6ed9c7d58aa142ee59f32f2a70e26e-285698ddf4-700.webp 700w, /tabory-2027/img/ae6ed9c7d58aa142ee59f32f2a70e26e-285698ddf4-850.webp 850w, /tabory-2027/img/ae6ed9c7d58aa142ee59f32f2a70e26e-285698ddf4.webp 1400w" sizes="(max-width: 700px) 280px, 50vw" alt="Izba v podkroví, Horský hotel Lomy"></div>
-              <div><img loading="lazy" decoding="async" src="/tabory-2027/img/41ee0b76ecd5d196a2d82237050cab45-513d8158e8.webp" srcset="/tabory-2027/img/41ee0b76ecd5d196a2d82237050cab45-513d8158e8-700.webp 700w, /tabory-2027/img/41ee0b76ecd5d196a2d82237050cab45-513d8158e8-850.webp 850w, /tabory-2027/img/41ee0b76ecd5d196a2d82237050cab45-513d8158e8.webp 1400w" sizes="(max-width: 700px) 280px, 50vw" alt="Drevená chatka pre 7 detí na tábore Športové Hry Olympu"></div>
+              <div><img loading="lazy" decoding="async" src="/tabory-2027/img/41ee0b76ecd5d196a2d82237050cab45-513d8158e8.webp" srcset="/tabory-2027/img/41ee0b76ecd5d196a2d82237050cab45-513d8158e8-700.webp 700w, /tabory-2027/img/41ee0b76ecd5d196a2d82237050cab45-513d8158e8-850.webp 850w, /tabory-2027/img/41ee0b76ecd5d196a2d82237050cab45-513d8158e8.webp 1400w" sizes="(max-width: 700px) 280px, 50vw" alt="Drevená chatka pre 7 detí na tábore Tanečná planéta"></div>
               <div><img loading="lazy" decoding="async" src="/tabory-2027/img/8d89ca9768cd3426f59fae1e6cfa4bab-d7fc53e31f.webp" srcset="/tabory-2027/img/8d89ca9768cd3426f59fae1e6cfa4bab-d7fc53e31f-700.webp 700w, /tabory-2027/img/8d89ca9768cd3426f59fae1e6cfa4bab-d7fc53e31f-850.webp 850w, /tabory-2027/img/8d89ca9768cd3426f59fae1e6cfa4bab-d7fc53e31f.webp 1400w" sizes="(max-width: 700px) 280px, 50vw" alt="Vlastná kúpeľňa na izbe, Horský hotel Lomy"></div>
             </div>
           </div>
@@ -687,8 +711,6 @@ main{padding-bottom:110px!important}
               <li><i></i><span><b>Zdravotník</b>Odborná a zdravotná starostlivosť</span></li>
               <li><i></i><span><b>Ubytovanie na 6 nocí</b></span></li>
               <li><i></i><span><b>Strava 5× denne + pitný režim po celý deň</b></span></li>
-              <li><i></i><span><b>Vstup do bazéna</b></span></li>
-              <li><i></i><span><b>Medaila a diplom pre každého</b></span></li>
               <li><i></i><span><b>Výlet/workshop</b></span></li>
               <li><i></i><span><b>Táborové tričko Bombovo</b></span></li>
               <li><i></i><span><b>Fotky z tábora fotené fotografmi poslané na email</b></span></li>
@@ -698,13 +720,13 @@ main{padding-bottom:110px!important}
           <div class="kc-gar" style="grid-column: 1 / -1; background: #E6E8E6; border-radius: 24px; padding: 28px; display: flex; flex-wrap: wrap; gap: 20px 28px; align-items: center;">
             <div style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 10px;">
               <div class="gar-top"><img loading="lazy" decoding="async" class="gar-ico" src="/tabory-2027/img/garancia-100-33ed5f9117.webp" srcset="/tabory-2027/img/garancia-100-33ed5f9117-700.webp 700w, /tabory-2027/img/garancia-100-33ed5f9117-850.webp 850w, /tabory-2027/img/garancia-100-33ed5f9117.webp 1400w" sizes="(max-width: 700px) 280px, 50vw" alt="Garancia vrátenia peňazí 100 %"><h2 style="margin: 0; font-size: 28px; font-weight: 800; line-height: 1.15;">Garancia vrátenia<br>peňazí</h2></div>
-              <p style="margin: 0; font-size: 15px; line-height: 1.65; color: #212121; max-width: 68ch;">Veríme, že sa vášmu dieťaťu na tábore bude páčiť. Ak sa tam však nebude cítiť dobre, môžete si poň kedykoľvek počas tábora prísť. Peniaze za všetky zostávajúce dni vám vrátime v plnej výške.</p>
+              <p style="margin: 0; font-size: 15px; line-height: 1.65; color: #212121; max-width: 68ch;">Veríme, že sa vášmu dieťaťu na Tanečnej planéte bude páčiť. Ak sa tam však nebude cítiť dobre, môžete si poň kedykoľvek počas tábora prísť. Peniaze za všetky zostávajúce dni vám vrátime v plnej výške.</p>
               <p style="margin: 0; font-size: 15px; line-height: 1.65; color: #212121; max-width: 68ch;">Garancia platí aj vtedy, ak vaše dieťa odíde skôr pre chorobu, rodinnú dovolenku alebo z akéhokoľvek iného dôvodu.</p>
             </div>
           </div>
         </section>
 
-        <button type="button" class="bb mid-cta mid-cta-s" onClick="{{openTerms}}" style="position: relative; align-self: center; margin: -44px 0; display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 34px; background: #DF2935; color: #FFFFFF; border: 3px solid #080708; border-radius: 14px; box-shadow: 3px 3px 0 #080708; font-family: inherit; font-size: 16px; font-weight: 800; cursor: pointer;">Vybrať termín<span class="bk bk-point" aria-hidden="true"><img loading="lazy" decoding="async" src="/tabory-2027/img/bombak-olymp-point-8165152e8d.webp" srcset="/tabory-2027/img/bombak-olymp-point-8165152e8d-700.webp 700w, /tabory-2027/img/bombak-olymp-point-8165152e8d-850.webp 850w, /tabory-2027/img/bombak-olymp-point-8165152e8d.webp 1400w" sizes="(max-width: 700px) 280px, 50vw" alt=""></span></button>
+        <button type="button" class="bb mid-cta mid-cta-s" onClick="{{openTerms}}" style="position: relative; align-self: center; margin: -44px 0; display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 34px; background: #DF2935; color: #FFFFFF; border: 3px solid #080708; border-radius: 14px; box-shadow: 3px 3px 0 #080708; font-family: inherit; font-size: 16px; font-weight: 800; cursor: pointer;">Vybrať termín<span class="bk bk-star" aria-hidden="true"><img loading="lazy" decoding="async" src="/tabory-2027/img/bombak-tp-star-9f86f4bd4b.webp" srcset="/tabory-2027/img/bombak-tp-star-9f86f4bd4b-700.webp 700w, /tabory-2027/img/bombak-tp-star-9f86f4bd4b-850.webp 850w, /tabory-2027/img/bombak-tp-star-9f86f4bd4b.webp 1400w" sizes="(max-width: 700px) 280px, 50vw" alt=""></span></button>
 
         <!-- S9. FAQ -->
         <section style="display: flex; flex-direction: column; gap: 18px;">
@@ -734,7 +756,7 @@ main{padding-bottom:110px!important}
             <div style="display: flex; flex-direction: column; gap: 4px;">
               <span style="font-size: 52px; font-weight: 800; line-height: 1;">5,0</span>
               <span aria-label="5 z 5 hviezd" style="color: #E0A800; font-size: 20px; letter-spacing: 2px;">★★★★★</span>
-              <span style="font-size: 14px; color: #4B5563;">14 hodnotení od detí a rodičov</span>
+              <span style="font-size: 14px; color: #4B5563;">17 recenzií od detí a rodičov</span>
             </div>
             <div style="display: flex; flex-direction: column; gap: 6px;">
               <sc-for list="{{dist}}" as="r" hint-placeholder-count="5">
@@ -756,7 +778,7 @@ main{padding-bottom:110px!important}
               </sc-if>
               <sc-if value="{{formNotSent}}" hint-placeholder-val="{{true}}">
                 <div style="display: flex; flex-direction: column; gap: 14px;">
-                  <b style="font-size: 18px;">Ako sa ti páčilo na Športových Hrách Olympu?</b>
+                  <b style="font-size: 18px;">Ako sa ti páčilo na Tanečnej planéte?</b>
                   <div style="display: flex; gap: 4px;">
                     <sc-for list="{{starPick}}" as="st" hint-placeholder-count="5">
                       <button type="button" aria-label="{{st.label}}" onClick="{{st.pick}}" style="{{st.style}}">★</button>
@@ -764,7 +786,7 @@ main{padding-bottom:110px!important}
                   </div>
                   <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px;">
                     <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600;">Meno<input type="text" placeholder="Napr. Michaela B." style="font-family: inherit; font-size: 15px; padding: 12px 14px; border: 1.5px solid #E6E8E6; border-radius: 12px;"></label>
-                    <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600;">Turnus<select style="font-family: inherit; font-size: 15px; padding: 12px 14px; border: 1.5px solid #E6E8E6; border-radius: 12px; background: #FFFFFF;"><option>Olymp Kemp 2. 8. – 8. 8. 2026</option><option>Starší turnus</option></select></label>
+                    <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600;">Turnus<select style="font-family: inherit; font-size: 15px; padding: 12px 14px; border: 1.5px solid #E6E8E6; border-radius: 12px; background: #FFFFFF;"><option>Tanečná planéta 2. 8. – 8. 8. 2026</option><option>Starší turnus</option></select></label>
                   </div>
                   <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600;">Tvoja recenzia<textarea rows="4" placeholder="Čo si zažil(a)? Čo by si povedal(a) niekomu, kto váha?" style="font-family: inherit; font-size: 15px; padding: 12px 14px; border: 1.5px solid #E6E8E6; border-radius: 12px; resize: vertical;"></textarea></label>
                   <button type="button" onClick="{{sendForm}}" style="align-self: flex-start; min-height: 48px; padding: 0 24px; border: none; background: #2F66F0; color: #FFFFFF; border-radius: 999px; font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer;">Odoslať recenziu</button>
@@ -839,10 +861,9 @@ main{padding-bottom:110px!important}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"showSoldOut":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":8950}}'>
-// Real reviews of this camp (2026 name Olymp Kemp) from bombovo.sk (api/letne-tabory-review?camp=Olymp Kemp, read 2026-11-20), word for word.
-// 14 ratings, all 5 stars, 12 with text. Longest first.
-const TP_REVIEWS = [["Marta Antalkova", "MA", 5, "4. augusta 2026", "“Dcéra sa každoročne vracia z tábora nabitá energiou, s kopou zážitkov, o ktorých nám ešte dlho rozpráva a v neposlednom rade spozná nových ľudí a vznikajú tam priateľstvá, ktoré pretrvávajú. Program táborov je podľa detí zaujímavý, zábavný a nápaditý. Podporuje ich kreativitu a dokáže ich odlepiť od obrazoviek. Dcéra bola na tábore s BOMBOVOM už 7. rok a je super, že sú na výber tábory pre všetky vekové skupiny a s rôznym zameraním.\nOceňujem aj profesionálny a zároveň priateľský prístup animátorov k deťom. Dokážu deti skvele začleniť do kolektívu a aj keď sú deti na začiatku nesmelé, pri odchode nás žiadajú, aby sme prišli čo najneskôr, nech si tábor užijú do poslednej minúty.\nTešíme sa znova o rok. Ďakujeme BOMBOVO”"], ["Zuzka Kováčová", "ZK", 5, "7. júla 2026", "“Opíš, ako sa ti na tábore páčilo.\nBola som prvý krát na tábore a vôbec som sa nechcela vrátiť domov 😄 najprv som sa trošku bála že nikoho nepoznám ale animátori boli mega a hneď som si našla kamošky. Hrali sme kadejaké hry vonku aj v daždi sme sa nesťažovali\n\nAký jeden moment z tábora si budeš pamätať najdlhšie?\nNajlepšie bolo, ako sme v štvrtok všetci sedeli s animátormi pri ohni a opekali špekačky. Soňa mi hovorila o svojich príbehoch zo základky a ja som ju len počúvala. Bolo to super, ešte aj keď sme potom po opekačke išli pozerať na hviezdy.\n\nČo by si povedal kamarátovi, ktorý na tábore ešte nebol?\nUrčite by mal prísť, lebo fakt nevie, čo ho môže čakať.”"], ["Andrea D.", "AD", 5, "", "“Náš syn je už 7x veľmi spokojný a kamarátstva, ktoré si v tábore našiel, trvajú aj po jeho skončení. Budúce leto už pôjdeme jedine s vami. Máme odskúšaných viacero táborov, ale vy ste jediní, čo nás ani raz nesklamali.”"], ["František Adam", "FA", 5, "7. júla 2018", "“Podľa vyjadrenia mojich detí tam bolo super. Veľmi dokonalý a profesionálny prístup animátorov.  Zaujali deti počas celého trvania pobytu. ( nechýbali im ani mobily ) Rád využijem služby CK aj na budúci rok.”"], ["Diana D.", "DD", 5, "", "“Tešíme sa o rok znova. Tentokrát pôjde syn k vám aj v júli, aj v auguste. Nejdeme už skúšať iné tábory, ste najlepší a určite odporúčame každému. Žiadna nuda a skvelý prístup k deťom.”"], ["Denisa Tujvelová", "DT", 5, "13. augusta 2026", "“Za moje dieta sa mozem vyjadrit, ze zazilo vela krasnych spomienok, naslo kopec novych kamaratov a uz sa dohodli, ze dalsi rok pojdu opat.\nProste bolo bombovo :-)”"], ["Svetlana Klabnikova", "SK", 5, "13. augusta 2026", "“dcera Lucka.11 rokov a synovec Rudolf boli v Bombove po prvy krat a velmi sa im obom pacilo..Dcerka odchadzala z tabora s placom,,Buduci rok sa chce vratit :)”"], ["Alexandra B.", "AB", 5, "", "“Dcérka bola prvý krat v tábore a vrátila sa úplne nadšená. Všetko si chválila ubytovanie, stravu, program, animátorov. O rok chce isť určite znova.”"], ["Centro Fixa", "CF", 5, "19. augusta 2026", "“Najlepší tábor na Slovensku, animátori sú veľmi ústretoví, a veľmi nápomocní, vedenie a prostredie tiež, vrelo odporúčam 💙”"], ["Paťa", "P", 5, "19. augusta 2026", "“Najlepší tábor na Slovensku. Vraciam sa sem každý rok v lete a ešte aj v zime.”"], ["Lukáš Žiačik", "LŽ", 5, "12. januára 2020", "“Najlepšia cestovka deti sú vždy nad mieru spokojné a plné zážitkov”"], ["Marína Zara Siskovičová", "MZ", 5, "11. augusta 2026", "“Veľmi dobre\n\nBazén bol super”"], ["Katarína Karlíková", "KK", 5, "17. augusta 2020", "“Radko bol max spokojný, chce sa vrátiť budúci rok, takže sa tešíme a určite príde.\nBol v termíne 2.-8.8.2020\nĎakujeme”"], ["Helena Belaňová", "HB", 5, "30. júla 2019", "“syn bol spokojni a uz ma v plane ist aj na buduci rok.Pacili sa animatory a program vsetko🙂🙂🙂🙂”"], ["Lubo Lacko", "LL", 5, "17. augusta 2018", "“Syn bol 5-ty krát a vždy super . Tak len doporučujem.”"], ["Anka Anička", "AA", 5, "8. augusta 2018", "“Ďakujeme a spokojnosť - hlavne florbalový turnus :)”"], ["monika homolova", "MH", 5, "18. augusta 2026", ""], ["Miriam Mikulcova", "MM", 5, "18. júla 2019", ""], ["Zdenka Kroupová", "ZK", 5, "7. apríla 2017", ""]];
-const PHOTOS = ["olymp26-01-e2872e779d.webp", "olymp26-02-0ffd1f9089.webp", "olymp26-03-cbd0f1084a.webp", "olymp26-04-5297ef92a6.webp", "olymp26-05-b5154fd5e8.webp", "olymp26-06-027931a8ef.webp", "olymp26-07-12013e8664.webp", "olymp26-08-d1440a0a68.webp", "olymp26-09-49c8986bef.webp", "olymp26-10-e6eaac3f36.webp", "olymp26-11-9c5e4dbfdf.webp", "olymp26-12-ee6de398fd.webp", "olymp26-13-63f628818e.webp", "olymp26-14-655d313bd1.webp", "olymp26-15-58a7c2a465.webp", "olymp26-16-1f5865bc33.webp", "olymp26-17-88b6d3183e.webp", "olymp26-18-e3c6795923.webp", "olymp26-19-00a6bc94a8.webp", "olymp26-20-6a73cb8a6f.webp", "olymp26-21-83ff0c2052.webp", "olymp26-22-faa6e480a2.webp", "olymp26-23-2b49924e8c.webp", "olymp26-24-5458a1a323.webp", "olymp26-25-b3031e2b1e.webp", "olymp26-26-8b525dee1d.webp", "olymp26-27-f1f57875d9.webp", "olymp26-28-5fa23a50bb.webp", "olymp26-29-bf47220269.webp", "olymp26-30-256e72db7c.webp", "olymp26-31-ffbcece62e.webp", "olymp26-32-d750e38087.webp", "olymp26-33-7ec5aa24df.webp", "olymp26-34-7b3d280557.webp", "olymp26-35-2b0bd2c906.webp", "olymp26-36-b0af42123a.webp"];
+// Real Tanečná planéta reviews from bombovo.sk (api/letne-tabory-review, read 2026-11-18), word for word. Longest five-star first.
+const TP_REVIEWS = [["Kristína Jaššová", "KJ", 5, "8. augusta 2026", "“Tento tábor je za mňa miesto kde sa nikdy nenudím. Najviac sa mi určite páčili každodenné úžasné aktivity, kúpanie sa v bazéne, večerné diskotéky, táborové tančeky, navštívenie bounce parku, ranná rozcvička aj keď nie vždy sa mi chcelo. Super boli aj ľudia ktorých som tam spoznala lebo za pár dní z úplne cudzích ľudí sa  stal úžasný kolektív a vôbec sa mi nechcelo ísť domov. Ďakujem zdravotníkovy ktorý bol stále pri nás keď sa niečo stalo, aj kuchárom a kuchárkam za jedlo ktoré nam varili. Nakoniec by som sa chcela poďakovať najlepším animátorom ktorý sa o nás celý týždeň starali, zabávali nás a vždy stáli pri nás. Určite mám v pláne sa do tohto tábora znova vrátiť. Z bombova mám krásne zážitky a spomienky na ktoré budem ešte veľmi dlho  spomínať.  :)\n\nUrčite budem spomínať na všetko čo som zažila so super ľuďmi aj animátormi pretože každý deň bolo niečo čo sa mi páčilo.\n\nDoporučujem prísť, sú tam super ľudia a nikdy sa nebudeš nudiť.”", "Dieťa z tábora", "Overená recenzia"], ["Natália Horváthová", "NH", 5, "8. júla 2026", "“Tento tábor bol úplne top, hlavne bodovaná hra kde sme behali po celom areáli a hľadali sme indície, trvalo to skoro tri hodiny a nikto sa nechcel vzdať 😅\n\nNajlepšie mi prišlo keď sme mali diskotéku a animátori sa obliekli za rôzne postavičky, celý tábor sa smial a tancovali sme dokým nás nezavolali spať\n\nChcem prísť aj budúci rok, dúfam že tam budú tí istí animátori”", "Dieťa z tábora", "Overená recenzia"], ["Tatiana Molnárová", "TM", 5, "20. augusta 2026", "“Bolo to úplne užasné. Naučila som sa veľa nového spoznala nových ľudí a našla si veľa nových kamarátiek. Veľmi sa mi tam páčilo. Určite sa do bombova s kamaratkou chceme vrátit ďalší rok.\n\nPiatkový galavečer a všetky aktivity\n\nAby išiel na tanečnú planétu veľmi si to užije a určite sa naučí aj niečo nové”", "Dieťa z tábora", "Overená recenzia"], ["katarína Šesták Federičová", "KŠ", 5, "15. augusta 2026", "“Výborný tábor v prírode, dieťa sa naozaj chce vrátiť aj o rok.\nIdeálne s kamošmi. Minulý rok  dcéra absolvovala športový, teraz tanečný. Vrátila sa nadšená a spokojná. Veľmi dobrá je aj strava,  deťom chutí a animátorky sú užasné.  Ďakujeme a vidíme sa do tretice o rok.”", "Rodič dieťaťa", "Recenzia z Google"], ["Miroslava Molnárová", "MM", 5, "18. augusta 2026", "“Prvý tábor minulý rok bol Babinec, tento rok Tanečná planéta. “Zostala by som tu aj ďalší týždeň 😃 o rok ideme znova, s babami sme sa dohodli, že pôjdeme spolu.” Myslím, že to je najlepšia a najuprimnejšia recenzia, akú Vám dokáže dať iba spokojné dieťa.”", "Rodič dieťaťa", "Recenzia z Google"], ["Martina S.", "MS", 5, "", "“Moja dcéra bola tretí krát, o ničom inom nepočúvame, len ako bolo super, ako by sa vrátila, celý turnus na čele so všetkými animátormi majú 5*****. Pre ňu úžasný čas strávený v spoločnosti super ľudí, pre rodiča spokojnosť nadovšetko. Ďakujeme.”", "Rodič dieťaťa", "Overená recenzia"], ["Michaela Bielikova", "MB", 5, "8. augusta 2026", "“Veľmi sa mi páčilo. Bol to skvelý týždeň , mali sme tri brutálne workshopy, kopu srandy a v piatok krásny galavečer.\n\nPiatkový galavečer plní tanca.”", "Dieťa z tábora", "Overená recenzia"], ["Rodič dieťaťa", "RD", 5, "", "“Dcérke sa v tábore veľmi páčilo. Aktivity, prístup animátorov bolo na jedničku, o rok sa chce vrátiť ku vám do tábora, už odpočítava dni. Ďakujeme.”", "Rodič dieťaťa", "Overená recenzia"], ["Jana", "J", 5, "10. augusta 2026", "“Dcéra bola veľmi spokojná, animátori super, program bohatý, jedine čo by vytkla bolo množstvo jedla, vraj bývala hladná. Ďakujeme BOMBOVO.”", "Rodič dieťaťa", "Recenzia z Google"], ["Nina N.", "NN", 5, "", "“Dcéra bola maximálne spokojná vraj najlepši tábor na svete o rok ide znova ale na dlhší turnus.”", "Rodič dieťaťa", "Overená recenzia"], ["Alexandra S.", "AS", 5, "", "“Dieťa maximálne spokojné, čo viac si priať, budúci rok to bombovo ísť zas 👍 ďakujeme.”", "Rodič dieťaťa", "Overená recenzia"], ["Vladimira Marečková", "VM", 5, "28. júla 2020", "“Čo je viac ako to, že vaše dieťa žiari šťastím? Dcéra bola prvý krát, ostala by aj o týždeň dlhšie. Úžasný prístup, ubytovanie a program geniálny. Ďakujeme a určite sa nezúčastnil naposledy”", "Rodič dieťaťa", "Recenzia z Facebooku"], ["Iveta Ebner", "IE", 5, "31. júla 2019", "“Super tabor, mala bola nadsena, na buduci rok chce ist zase. Top animatori (dcerka hovori, ze Hena a Patra boli skvele a uz sa na ne tesi na dalsie leto) 😀👍”", "Rodič dieťaťa", "Recenzia z Facebooku"], ["Martina Benkova", "MB", 5, "4. septembra 2018", "“Veľmi pekné prostredí, dcera byla nadšená, už se teší na ďalší rok, dekujeme”", "Rodič dieťaťa", "Recenzia z Facebooku"], ["Lubica Minarikova", "LM", 5, "29. júla 2018", "“Barborka bola velmi spokojna”", "Rodič dieťaťa", "Recenzia z Facebooku"], ["Daniela Hubova", "DH", 5, "5. novembra 2018", "", "Rodič dieťaťa", "Recenzia z Google"], ["Mičatková Mima Miriam", "MM", 5, "9. júla 2017", "", "Rodič dieťaťa", "Recenzia z Facebooku"]];
+const PHOTOS = ["tp-02-7243-f87961dfa5.webp", "tp-01-8849-f2430e6e63.webp", "tp-03-8784-32433416a0.webp", "tp-04-8342-e52ea5fee2.webp", "tp-05-7264-054e712e5c.webp", "tp-06-8731-9b00cfb017.webp", "tp-07-5651-9366ca265a.webp", "tp-08-5609-2929a24acc.webp", "tp-09-8789-8b83d506b0.webp", "tp-10-8811-cdb212349a.webp", "tp-11-8824-ab328ba743.webp", "tp-12-8817-4b04ac4621.webp", "tp-13-5664-29e8445cbe.webp", "tp-14-5667-37b59129c2.webp", "tp-15-5668-eb104be076.webp", "tp-16-5652-37c57e3308.webp", "tp-17-5645-ee92e8fd48.webp", "tp-18-8722-4323ff62f7.webp", "tp-19-8740-1b0ef13d16.webp", "tp-20-8766-cbf11d3a82.webp", "tp-21-5646-8221ceafc1.webp", "tp-22-8776-a15f74b24c.webp", "tp-23-5648-b898d38af8.webp", "tp-24-5650-69dd8499a9.webp", "tp-25-8344-e9b1b1ef39.webp", "tp-26-8387-65b82de74f.webp", "tp-27-5622-2a70df161e.webp", "tp-28-5619-de4aed8c35.webp", "tp-29-5625-5d63df88a0.webp", "tp-30-5624-183829b51c.webp", "tp-31-5618-f4bd18e9ef.webp", "tp-32-5591-b6a0e7c9e2.webp", "tp-33-5612-a7824505d2.webp", "tp-34-5634-b32653c61c.webp", "tp-35-7253-43c9fe9ac4.webp", "tp-36-7254-e03a91e5f6.webp", "tp-37-7258-85842fe20a.webp", "tp-38-7259-24190dbe8e.webp", "tp-39-7263-2d6317d1a8.webp", "tp-40-7234-97f01bce31.webp", "tp-41-7235-91036a12d1.webp", "tp-42-7251-8589c5731a.webp", "tp-43-7229-5f4018e140.webp", "tp-44-7216-1e34627ac5.webp", "tp-45-7213-d3de6bb5ae.webp", "tp-46-7230-1a79c2741f.webp", "tp-47-7212-5823c7d4f6.webp", "tp-48-7205-3bb8b0117a.webp", "tp-49-7207-bdab9e0cc0.webp", "tp-50-7220-c53344caaf.webp", "tp-51-7219-399b603fdc.webp", "tp-52-7222-a2c4a8c891.webp"];
 // ---- Program diary helpers (same code can be reused on another camp page with another list) ----
 const MAP_ICONS = {
   team: 'M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2.5 20c0-3.5 2.5-5.5 5.5-5.5s5.5 2 5.5 5.5M14.5 14.8c.5-.2 1-.3 1.5-.3 3 0 5.5 2 5.5 5.5',
@@ -851,11 +872,7 @@ const MAP_ICONS = {
   drop: 'M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11zM9 15a3 3 0 0 0 3 3',
   pair: 'M4 9h13l-3-3M20 15H7l3 3',
   crown: 'M4 19h16M3 7l2 9h14l2-9-5 4-4-7-4 7z',
-  heart: 'M12 3l2.7 5.8 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3.1 1.2-6.2L3 9.6l6.3-.8z',
-  sword: 'M14.5 3H21v6.5L10 20.5 3.5 14zM6 16l-3 3 2 2 3-3M8.5 11.5l4 4',
-  shield: 'M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5zM12 6v12M7 11h10',
-  wing: 'M3 17c4 0 8-2 10-6l8-6c-1 5-4 9-8 11M6 13c3 0 6-1 8-3M9 9c2 0 4-1 6-2',
-  medal: 'M8 2l4 7 4-7M12 22a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM12 13l1 2 2 .3-1.5 1.4.4 2.1-1.9-1-1.9 1 .4-2.1L9 15.3l2-.3z'
+  heart: 'M12 3l2.7 5.8 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3.1 1.2-6.2L3 9.6l6.3-.8z'
 };
 function mapIcon(key, color) {
   return 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="' + color + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="' + (MAP_ICONS[key] || MAP_ICONS.heart) + '"/></svg>');
@@ -872,7 +889,7 @@ function diaryLayout(n, o) {
     start: { x: pts[0].x - o.leadX, y: pts[0].y - o.leadY }, end: { x: last.x + o.leadX, y: last.y + o.leadY } });
 }
 function diarySvg(L) {
-  const ink = '#8A6400', dot = '#B8860B', hook = '#080708';
+  const ink = '#5B28B8', dot = '#7B3FE4', hook = '#080708';
   const f = (v) => Math.round(v * 10) / 10;
   const way = [L.start];
   L.pts.forEach((p, i) => {
@@ -888,7 +905,7 @@ function diarySvg(L) {
   }
   const k = 'stroke="#080708" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"';
   const deco = [
-    '<circle r="9" fill="#E0B44A" ' + k + '/><ellipse rx="16" ry="4.5" fill="none" stroke="#FDCA40" stroke-width="2.2" transform="rotate(-20)"/>',
+    '<circle r="9" fill="#9B6BFF" ' + k + '/><ellipse rx="16" ry="4.5" fill="none" stroke="#FDCA40" stroke-width="2.2" transform="rotate(-20)"/>',
     '<path d="M0-13l3.2 9.8 9.8 3.2-9.8 3.2L0 13l-3.2-9.8-9.8-3.2 9.8-3.2z" fill="#FDCA40" ' + k + '/><path d="M16-13l1.3 3.7 3.7 1.3-3.7 1.3L16-3l-1.3-3.7L11-8l3.7-1.3z" fill="#FDCA40" ' + k + '/>',
     '<path d="M-6-10v17M8-13v17M-6-10l14-3" fill="none" stroke="' + ink + '" stroke-width="2.6" stroke-linecap="round"/><circle cx="-9.5" cy="8" r="4" fill="' + ink + '"/><circle cx="4.5" cy="5" r="4" fill="' + ink + '"/>',
     '<path d="M0-16v6" fill="none" stroke="' + hook + '" stroke-width="1.5"/><circle r="10" fill="#E6E8E6" ' + k + '/><path d="M-10 0h20M-8.6-5h17.2M-8.6 5h17.2M0-10v20M-5-8.6v17.2M5-8.6v17.2" fill="none" stroke="#080708" stroke-width="1"/>',
@@ -908,7 +925,7 @@ function diarySvg(L) {
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { termsOpen: false, lb: -1, picked: 2, openFaq: 0, vidTab: 0, vidStart: 0, stop: -1, shot: 0, seen: {}, letter: -1, whyOpen: false, galI: 0, formOpen: false, formSent: false, stars: 5, allRev: 10, revOpen: {} };
+    this.state = { termsOpen: false, lb: -1, picked: 1, openFaq: 0, vidTab: 0, vidStart: 0, stop: -1, shot: 0, seen: {}, letter: -1, whyOpen: false, galI: 0, formOpen: false, formSent: false, stars: 5, allRev: 10, revOpen: {} };
   }
   renderVals() {
     const soldOut = this.props.showSoldOut ?? false;
@@ -941,11 +958,11 @@ class Component extends DCLogic {
     const tabStyle = (on) => 'border:none;border-radius:999px;padding:0 16px;min-height:40px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;' + (on ? 'background:#FFFFFF;color:#2F66F0;box-shadow:0 2px 8px -2px rgba(8,7,8,0.2);' : 'background:transparent;color:#4B5563;');
     const vidTabs = ['POV videá', 'Rozhovory s deťmi'].map((label, i) => ({ label, sel: this.state.vidTab === i ? 'true' : 'false', style: tabStyle(this.state.vidTab === i), pick: () => this.setState({ vidTab: i, vidStart: 0 }) }));
     const pov = [
-      { title: '[Iliada: vybíjaná]', sub: 'POV animátora', tag: '[0:00]' },
-      { title: '[Labyrint s minotaurom]', sub: 'POV animátora', tag: '[0:00]' },
-      { title: '[Závod božích poslov]', sub: 'POV animátora', tag: '[0:00]' },
-      { title: '[Vodné pólo v bazéne]', sub: 'POV animátora', tag: '[0:00]' },
-      { title: '[Turnaj olympských bohov]', sub: 'POV animátora', tag: '[0:00]' }
+      { title: '[Contemporary workshop]', sub: 'POV animátora', tag: '[0:00]' },
+      { title: '[Hip-hop workshop]', sub: 'POV animátora', tag: '[0:00]' },
+      { title: '[Dance battle]', sub: 'POV animátora', tag: '[0:00]' },
+      { title: '[Vodné hry]', sub: 'POV animátora', tag: '[0:00]' },
+      { title: '[Galavečer]', sub: 'POV animátora', tag: '[0:00]' }
     ];
     const interviews = [1, 2, 3, 4, 5].map((n) => ({ title: '[Rozhovor ' + n + ']', sub: '[Meno]', tag: 'Rozhovor' }));
     const vidBgs = ['#212121', '#2F66F0', '#DF2935', '#212121', '#2F66F0'];
@@ -954,10 +971,11 @@ class Component extends DCLogic {
     // Proof: reviews shown as letters in a violet envelope. Text is the real review, word for word.
     // Each letter: from + parts [text, highlighted?]. Change only this list for another camp.
     const letters = [
-      {"from": "Zuzka K., dieťa z tábora", "photo": ["olymp26-13-63f628818e.webp", "Partia v tieni pod stromom, letný športový tábor Športové Hry Olympu"], "parts": [["“Bola som prvý krát na tábore a "], ["vôbec som sa nechcela vrátiť domov", 1], [" 😄 najprv som sa trošku bála že nikoho nepoznám ale "], ["animátori boli mega a hneď som si našla kamošky", 1], [". Hrali sme kadejaké hry vonku aj v daždi sme sa nesťažovali\n\nNajlepšie bolo, ako sme v štvrtok všetci sedeli s animátormi pri ohni a opekali špekačky. …\n\nUrčite by mal prísť, lebo fakt nevie, čo ho môže čakať.”"]]},
-      {"from": "Marta A., rodič", "photo": ["olymp26-29-bf47220269.webp", "Večer pri ohni, letný športový tábor Športové Hry Olympu"], "parts": [["“Dcéra sa každoročne vracia z tábora "], ["nabitá energiou, s kopou zážitkov", 1], [", o ktorých nám ešte dlho rozpráva a v neposlednom rade spozná nových ľudí a vznikajú tam priateľstvá, ktoré pretrvávajú. Program táborov je podľa detí zaujímavý, zábavný a nápaditý. Podporuje ich kreativitu a "], ["dokáže ich odlepiť od obrazoviek", 1], [". …\n\nDokážu deti skvele začleniť do kolektívu a aj keď sú deti na začiatku nesmelé, "], ["pri odchode nás žiadajú, aby sme prišli čo najneskôr", 1], [", nech si tábor užijú do poslednej minúty.”"]]},
-      {"from": "Alexandra B., rodič", "photo": ["olymp26-07-12013e8664.webp", "Víťazi na stupňoch víťazov, letný športový tábor Športové Hry Olympu"], "parts": [["“Dcérka bola prvý krat v tábore a "], ["vrátila sa úplne nadšená", 1], [". Všetko si chválila ubytovanie, stravu, program, animátorov. "], ["O rok chce isť určite znova", 1], [".”"]]}
+      {"from": "Michaela B., dieťa z tábora", "photo": ["tp-35-7253-43c9fe9ac4.webp", "Galavečer choreografia, letný tanečný tábor Tanečná planéta"], "parts": [["“Veľmi sa mi páčilo. Bol to skvelý týždeň , mali sme "], ["tri brutálne workshopy", 1], [", kopu srandy a "], ["v piatok krásny galavečer", 1], [".\n\nPiatkový galavečer plní tanca.”"]]},
+      {"from": "Miroslava M., rodič dieťaťa", "photo": ["tp-49-7207-bdab9e0cc0.webp", "Kamošky po vystúpení, letný tanečný tábor Tanečná planéta"], "parts": [["“Prvý tábor minulý rok bol Babinec, tento rok Tanečná planéta. “"], ["Zostala by som tu aj ďalší týždeň", 1], [" 😃 o rok ideme znova, "], ["s babami sme sa dohodli, že pôjdeme spolu", 1], [".” Myslím, že to je najlepšia a najuprimnejšia recenzia, akú Vám dokáže dať iba spokojné dieťa.”"]]},
+      {"from": "Tatiana M., dieťa z tábora", "photo": ["tp-48-7205-3bb8b0117a.webp", "Kamošky po vystúpení, letný tanečný tábor Tanečná planéta"], "parts": [["“Bolo to úplne užasné. "], ["Naučila som sa veľa nového", 1], [" spoznala nových ľudí a "], ["našla si veľa nových kamarátiek", 1], [". Veľmi sa mi tam páčilo. Určite sa do bombova s kamaratkou chceme vrátit ďalší rok.\n\nPiatkový galavečer a všetky aktivity\n\nAby išiel na tanečnú planétu veľmi si to užije a určite sa naučí aj niečo nové”"]]}
     ];
+    // Temporary: board background options for Matej to compare.
     const letterI = this.state.letter, letterNow = letters[Math.max(0, letterI)];
     let hlN = 0;
     const letterParts = letterNow.parts.map((p) => ({ t: p[0], cls: p[1] ? 'lt-hl' : '', style: p[1] ? 'animation-delay:' + (0.55 + 0.45 * hlN++) + 's;' : '' }));
@@ -965,16 +983,16 @@ class Component extends DCLogic {
     // icon: key from MAP_ICONS. photos: [blob id, alt]; the first one is shown on the polaroid. No photos = placeholders.
     // more: smaller things that belong to this stop (shown as chips in the card). locked: true = secret stop.
     const stops = [
-      {"name": "Zoznamovanie", "icon": "team", "tint": "#FFF6DC", "text": "Na začiatku nikoho nepoznáš, a to je úplne v poriadku. Celý prvý deň patrí zoznamovaniu. Vymyslíš si svoje mystické meno a spoznáš svoj nový tím.", "photos": [["olymp26-10-e6eaac3f36.webp", "Zoznamovacia hra v kruhu, letný športový tábor Športové Hry Olympu"], ["olymp26-11-9c5e4dbfdf.webp", "Tímy so svojimi vlajkami, letný športový tábor Športové Hry Olympu"], ["olymp26-12-ee6de398fd.webp", "Tím s vlajkou, letný športový tábor Športové Hry Olympu"], ["olymp26-13-63f628818e.webp", "Partia v tieni pod stromom, letný športový tábor Športové Hry Olympu"], ["olymp26-04-5297ef92a6.webp", "Partia na tráve, letný športový tábor Športové Hry Olympu"]]},
-      {"name": "Gladiátorské hry", "icon": "sword", "tint": "#FFF4D6", "text": "Ráno hráš vybíjanú ako bitku o Tróju a poobede si namaľuješ vlastný drevený meč. Potom si to s ostatnými rozdáš v gladiátorských súbojoch s penovými mečmi.", "photos": [["olymp26-03-cbd0f1084a.webp", "Súboj s penovými mečmi, letný športový tábor Športové Hry Olympu"], ["olymp26-06-027931a8ef.webp", "Gladiátorský súboj, letný športový tábor Športové Hry Olympu"], ["olymp26-14-655d313bd1.webp", "Gladiátori na trávniku, letný športový tábor Športové Hry Olympu"], ["olymp26-15-58a7c2a465.webp", "Súboj v aréne, letný športový tábor Športové Hry Olympu"], ["olymp26-16-1f5865bc33.webp", "Gladiátorská bitka, letný športový tábor Športové Hry Olympu"]]},
-      {"name": "Labyrint s minotaurom", "icon": "shield", "tint": "#E8EFFF", "text": "So zaviazanými očami prejdeš labyrintom, v ktorom číha minotaurus. Von ťa dostane len kamarát, ktorý ťa vedie.", "photos": [["olymp26-17-88b6d3183e.webp", "Labyrint so zaviazanými očami, letný športový tábor Športové Hry Olympu"], ["olymp26-18-e3c6795923.webp", "Kamarát vedie cez labyrint, letný športový tábor Športové Hry Olympu"], ["olymp26-19-00a6bc94a8.webp", "Zaviazané oči pred labyrintom, letný športový tábor Športové Hry Olympu"], ["olymp26-20-6a73cb8a6f.webp", "Minotaurus číha, letný športový tábor Športové Hry Olympu"]]},
-      {"name": "Závod božích poslov", "icon": "wing", "tint": "#FFF6DC", "text": "S tímom bežíte od stanovišťa k stanovišťu, lúštite tajné správy a nesiete odkaz, ktorý nesmiete stratiť. Rýchle nohy pomôžu, ale bez dobrého nápadu nevyhráte.", "photos": [["olymp26-21-83ff0c2052.webp", "Závod božích poslov, letný športový tábor Športové Hry Olympu"], ["olymp26-22-faa6e480a2.webp", "Beh na ihrisku, letný športový tábor Športové Hry Olympu"], ["olymp26-09-49c8986bef.webp", "Tímová hra s loptou, letný športový tábor Športové Hry Olympu"], ["olymp26-08-d1440a0a68.webp", "Beh s loptou na ihrisku, letný športový tábor Športové Hry Olympu"], ["olymp26-23-2b49924e8c.webp", "Plnenie úlohy na stanovišti, letný športový tábor Športové Hry Olympu"], ["olymp26-24-5458a1a323.webp", "Hľadanie indícií na lúke, letný športový tábor Športové Hry Olympu"]]},
-      {"name": "Vodný deň", "icon": "drop", "tint": "#E8EFFF", "text": "Tento deň patrí Poseidonovi, bohu morí, a teda aj vode. V bazéne si zahráš vodné pólo a večer sa celý tábor stretne pri ohni na opekačke.", "photos": [["olymp26-02-0ffd1f9089.webp", "Celý tím v bazéne, letný športový tábor Športové Hry Olympu"], ["olymp26-05-b5154fd5e8.webp", "Vodné pólo v bazéne, letný športový tábor Športové Hry Olympu"], ["olymp26-25-b3031e2b1e.webp", "Hra v bazéne, letný športový tábor Športové Hry Olympu"], ["olymp26-26-8b525dee1d.webp", "Skok do vody, letný športový tábor Športové Hry Olympu"], ["olymp26-27-f1f57875d9.webp", "Plavec pri okraji bazéna, letný športový tábor Športové Hry Olympu"], ["olymp26-28-5fa23a50bb.webp", "Vodné pólo, letný športový tábor Športové Hry Olympu"], ["olymp26-29-bf47220269.webp", "Večer pri ohni, letný športový tábor Športové Hry Olympu"]]},
-      {"name": "Turnaj olympských bohov", "icon": "medal", "tint": "#FFF4D6", "text": "Zapáli sa olympijský oheň a tvoj tím súťaží v hode diskom, skoku do diaľky, preťahovaní lanom a v lukostreľbe. Na konci si domov odnesieš vlastnú medailu a diplom.", "photos": [["olymp26-07-12013e8664.webp", "Víťazi na stupňoch víťazov, letný športový tábor Športové Hry Olympu"], ["olymp26-30-256e72db7c.webp", "S vedúcim na ihrisku, letný športový tábor Športové Hry Olympu"], ["olymp26-31-ffbcece62e.webp", "Kopanie lopty, letný športový tábor Športové Hry Olympu"], ["olymp26-32-d750e38087.webp", "Súťaž na ihrisku, letný športový tábor Športové Hry Olympu"], ["olymp26-33-7ec5aa24df.webp", "Stojka pred hotelom, letný športový tábor Športové Hry Olympu"]]}
+      {"name": "Zoznamovanie", "icon": "team", "tint": "#FFF6DC", "text": "Bojíš sa, že nikoho nepoznáš alebo že ostatní tancujú lepšie? Preto hneď v nedeľu dostaneš svoj tím. Spolu si vymyslíte prezývky, názov vlastnej planétky aj pokrik. Od prvého večera tak máš partiu, s ktorou budeš celý týždeň tancovať aj súťažiť.", "photos": [["tp-25-8344-e9b1b1ef39.webp", "Partia vonku, letný tanečný tábor Tanečná planéta"], ["tp-04-8342-e52ea5fee2.webp", "Partia na schodoch, letný tanečný tábor Tanečná planéta"], ["tp-24-5650-69dd8499a9.webp", "Partia v sále, letný tanečný tábor Tanečná planéta"], ["tp-27-5622-2a70df161e.webp", "Maľovanie planétok, letný tanečný tábor Tanečná planéta"]]},
+      {"name": "Contemporary", "icon": "note", "tint": "#EFE7FF", "text": "V pondelok dopoludnia príde prvá lektorka a naučí ťa contemporary. Je to moderný tanec, pri ktorom nejde o silu ani o rýchlosť, ale o to, ako pohybom vyjadríš pesničku. Dve hodiny tancuješ s celým táborom a odnesieš si kroky, ktoré sa ti zídu aj do tímovej choreografie.", "photos": [["tp-18-8722-4323ff62f7.webp", "Contemporary, letný tanečný tábor Tanečná planéta"], ["tp-06-8731-9b00cfb017.webp", "Contemporary skoky, letný tanečný tábor Tanečná planéta"], ["tp-20-8766-cbf11d3a82.webp", "Contemporary, letný tanečný tábor Tanečná planéta"], ["tp-19-8740-1b0ef13d16.webp", "Rozcvička, letný tanečný tábor Tanečná planéta"]]},
+      {"name": "Hip-hop", "icon": "bolt", "tint": "#E8EFFF", "text": "Utorok patrí hip-hopu. Hlasná hudba, poriadny rytmus a kroky, ktoré poznáš z videí. Lektor ti ukáže základy a spojí ich do zostavy, pri ktorej sa zadýchaš. Čo sa naučíš, môžeš použiť ešte v ten deň poobede, keď s tímom vymýšľate vlastnú choreografiu.", "photos": [["tp-10-8811-cdb212349a.webp", "Hip-hop workshop, letný tanečný tábor Tanečná planéta"], ["tp-01-8849-f2430e6e63.webp", "Hip-hop, vlasy v pohybe, letný tanečný tábor Tanečná planéta"], ["tp-11-8824-ab328ba743.webp", "Hip-hop workshop, letný tanečný tábor Tanečná planéta"], ["tp-07-5651-9366ca265a.webp", "Hip-hop vonku, break, letný tanečný tábor Tanečná planéta"]]},
+      {"name": "Spoločenské tance", "icon": "pair", "tint": "#EFE7FF", "text": "Vo štvrtok príde na rad štandard a latina. Tancuje sa v páre, takže si vyskúšaš, aké to je viesť alebo sa nechať viesť. Lektorka ťa naučí základné kroky, ktoré sa ti raz zídu na stužkovej aj na každej svadbe.", "photos": [["tp-55-fest-73da6bccbb.webp", "Tanec v páre v sukniach, letný tanečný tábor Tanečná planéta"], ["tp-53-1227-d474ab6d56.webp", "Tanec v pároch, letný tanečný tábor Tanečná planéta"], ["tp-54-1230-c787daba71.webp", "Spoločenský tanec v pároch, letný tanečný tábor Tanečná planéta"], ["tp-46-7230-1a79c2741f.webp", "Tanec v páre (lektori), letný tanečný tábor Tanečná planéta"]]},
+      {"name": "Dance battle", "icon": "bolt", "tint": "#FFF6DC", "text": "Vo štvrtok poobede sa tímy postavia proti sebe. Za každý tím vyjde do stredu jeden z vás a tancom sa snaží prekonať súpera. Ostatní fandia a tlieskajú do rytmu. Nemusíš byť najlepší tanečník, stačí trochu odvahy a pár krokov z workshopov.", "photos": [["tp-16-5652-37c57e3308.webp", "Hip-hop vonku, letný tanečný tábor Tanečná planéta"], ["tp-45-7213-d3de6bb5ae.webp", "Dance battle skok, letný tanečný tábor Tanečná planéta"], ["tp-17-5645-ee92e8fd48.webp", "Hip-hop vonku, letný tanečný tábor Tanečná planéta"]]},
+      {"name": "Galavečer", "icon": "crown", "tint": "#E8EFFF", "text": "Vrchol celého týždňa. Tvoj tím vyjde na pódium vo vlastných kostýmoch a zatancuje choreografiu, ktorú ste spolu vymysleli. Pozerá sa na vás celý tábor a na konci spoznáme tím, ktorý získa Hviezdnu korunu. Večer to spolu oslávime na poslednej diskotéke.", "photos": [["tp-35-7253-43c9fe9ac4.webp", "Galavečer choreografia, letný tanečný tábor Tanečná planéta"], ["tp-02-7243-f87961dfa5.webp", "Galavečer s dymom, letný tanečný tábor Tanečná planéta"], ["tp-05-7264-054e712e5c.webp", "Finále, celý tábor na pódiu, letný tanečný tábor Tanečná planéta"], ["tp-37-7258-85842fe20a.webp", "Galavečer, letný tanečný tábor Tanečná planéta"]]}
     ];
     const N = stops.length, seen = this.state.seen, openI = this.state.stop;
     const openStop = (i) => this.setState({ stop: i, shot: 0, seen: Object.assign({}, this.state.seen, { [i]: true }) });
-    const tapes = ['rgba(184,134,11,.7)', 'rgba(253,202,64,.9)', 'rgba(55,114,255,.5)'];
+    const tapes = ['rgba(123,63,228,.7)', 'rgba(253,202,64,.9)', 'rgba(55,114,255,.5)'];
     const pct = (v) => (Math.round(v * 10000) / 100) + '%';
     const diaryStops = (L) => stops.map((s, i) => {
       const p = L.pts[i], ph = (s.photos || [])[0];
@@ -988,7 +1006,7 @@ class Component extends DCLogic {
         phText: s.locked ? '' : '[FOTO]',
         label: s.locked && !seen[i] ? '???' : s.name,
         num: seen[i] ? '✓' : String(i + 1),
-        numBg: 'background:' + (seen[i] ? '#3772FF' : '#B8860B') + ';',
+        numBg: 'background:' + (seen[i] ? '#3772FF' : '#7B3FE4') + ';',
         aria: (i + 1) + '. ' + (s.locked ? 'Prekvapenie' : s.name),
         open: () => openStop(i)
       };
@@ -1018,37 +1036,35 @@ class Component extends DCLogic {
       };
     }
 
-    // Review wall: short pieces of real reviews of this camp (all 5 stars). Spelling and diacritics tidied only.
+    // Review wall: short pieces of real Tanečná planéta reviews (all 5 stars). Spelling and diacritics tidied only.
     const wallRaw = [
-      ["Zuzka K.", "Bola som prvýkrát na tábore a ", "vôbec som sa nechcela vrátiť domov", " 😄"],
-      ["Denisa T.", "Zažilo veľa krásnych spomienok, ", "našlo kopec nových kamarátov", " a už sa dohodli, že ďalší rok pôjdu opäť."],
-      ["Diana D.", "Nejdeme už skúšať iné tábory, ", "ste najlepší", " a určite odporúčame každému."],
-      ["Svetlana K.", "Dcérka odchádzala z tábora s plačom. ", "Budúci rok sa chce vrátiť", " :)"],
-      ["Paťa", "Vraciam sa sem ", "každý rok v lete a ešte aj v zime", "."],
-      ["Marta A.", "Dcéra sa každoročne vracia z tábora ", "nabitá energiou, s kopou zážitkov", "."],
-      ["Andrea D.", "Máme odskúšaných viacero táborov, ale ", "vy ste jediní, čo nás ani raz nesklamali", "."],
-      ["Marína Zara S.", "Veľmi dobre. ", "Bazén bol super", "."],
-      ["František A.", "Zaujali deti počas celého pobytu ", "(nechýbali im ani mobily)", "."],
-      ["Centro F.", "Animátori sú ", "veľmi ústretoví a veľmi nápomocní", ", vrelo odporúčam 💙"],
-      ["Alexandra B.", "Dcérka bola prvýkrát v tábore a ", "vrátila sa úplne nadšená", "."],
-      ["Lukáš Ž.", "Deti sú vždy ", "nad mieru spokojné a plné zážitkov", "."],
-      ["Zuzka K.", "Najprv som sa trošku bála, že nikoho nepoznám, ale ", "hneď som si našla kamošky", "."],
-      ["Marta A.", "Program táborov ", "dokáže ich odlepiť od obrazoviek", "."],
-      ["Diana D.", "Žiadna nuda a ", "skvelý prístup k deťom", "."],
-      ["Andrea D.", "Kamarátstva, ktoré si syn v tábore našiel, ", "trvajú aj po jeho skončení", "."],
-      ["Zuzka K.", "Najlepšie bolo, ako sme ", "všetci sedeli s animátormi pri ohni", " a opekali špekačky."],
-      ["Paťa", "", "Najlepší tábor na Slovensku", "."]
+      ["Michaela B.", "Bol to skvelý týždeň, mali sme ", "tri brutálne workshopy", ", kopu srandy a v piatok krásny galavečer."],
+      ["Kristína J.", "Tento tábor je za mňa miesto, ", "kde sa nikdy nenudím", "."],
+      ["Miroslava M.", "Zostala by som tu aj ďalší týždeň 😃 ", "o rok ideme znova", ", s babami sme sa dohodli, že pôjdeme spolu."],
+      ["Tatiana M.", "Naučila som sa veľa nového, spoznala nových ľudí a ", "našla si veľa nových kamarátiek", "."],
+      ["Natália H.", "Tento tábor bol ", "úplne top", ", hlavne bodovaná hra, kde sme behali po celom areáli a hľadali sme indície."],
+      ["Katarína Š.", "Vrátila sa ", "nadšená a spokojná", "."],
+      ["Martina S.", "Moja dcéra bola tretíkrát, ", "o ničom inom nepočúvame", ", len ako bolo super."],
+      ["Kristína J.", "Za pár dní z úplne cudzích ľudí sa stal ", "úžasný kolektív", " a vôbec sa mi nechcelo ísť domov."],
+      ["Rodič dieťaťa", "Aktivity, prístup animátorov bolo na jedničku, ", "o rok sa chce vrátiť", " ku vám do tábora, už odpočítava dni."],
+      ["Nina N.", "Dcéra bola maximálne spokojná, vraj ", "najlepší tábor na svete", ", o rok ide znova, ale na dlhší turnus."],
+      ["Jana", "Dcéra bola veľmi spokojná, ", "animátori super, program bohatý", "."],
+      ["Alexandra S.", "Dieťa maximálne spokojné, ", "čo viac si priať", "."],
+      ["Michaela B.", "Piatkový galavečer ", "plný tanca", "."],
+      ["Natália H.", "Animátori sa obliekli za rôzne postavičky, celý tábor sa smial a ", "tancovali sme, dokým nás nezavolali spať", "."],
+      ["Tatiana M.", "Určite sa do Bombova s kamarátkou ", "chceme vrátiť ďalší rok", "."],
+      ["Kristína J.", "Doporučujem prísť, sú tam super ľudia a ", "nikdy sa nebudeš nudiť", "."],
+      ["Katarína Š.", "Veľmi dobrá je aj strava, deťom chutí a ", "animátorky sú úžasné", "."],
+      ["Natália H.", "Chcem prísť aj budúci rok, ", "dúfam, že tam budú tí istí animátori", "."]
     ];
-    const avs = ['#FDCA40', '#E8EFFF', '#FFF4D6', '#FFF6DC', '#F4F4F4'];
+    const avs = ['#FDCA40', '#E8EFFF', '#EFE7FF', '#FFF6DC', '#F4F4F4'];
     const mqItems = wallRaw.map(([who, pre, hl, post], i) => ({ who, pre, hl, post, ini: who.charAt(0),
       avStyle: 'width:28px;height:28px;border-radius:999px;background:' + avs[i % avs.length] + ';display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;' }));
     const mqRows = [{ dur: 50, dir: 'L' }, { dur: 58, dir: 'R' }, { dur: 46, dir: 'L' }];
     // Highlight timing: desktop box is ~780px wide, phone box ~374px. Phone gets its own delay via the --hm variable (CSS media query below).
     const CARD = 292, CENTER = 390, LEAD = 120, CARD_M = 326, CENTER_M = 179, LEAD_M = 90;
     const wallRows = mqRows.map((cfg, r) => {
-      // Few reviews: cycle them so every row has at least 6 cards (wider than the screen, same speed as other camps).
-      const per = Math.max(6, Math.ceil(mqItems.length / 3));
-      const part = Array.from({ length: per }, (_, k) => mqItems[(r + 3 * k) % mqItems.length]);
+      const part = mqItems.filter((_, i) => i % 3 === r);
       const L = part.length * CARD, v = L / cfg.dur;
       const mod = (x, m) => ((x % m) + m) % m;
       const timed = part.map((it, k) => {
@@ -1061,18 +1077,17 @@ class Component extends DCLogic {
     });
 
     const stories = [
-      { title: '[Príbeh zo Športových Hier Olympu 1]', bg: '#FFF4D6' },
-      { title: '[Príbeh zo Športových Hier Olympu 2]', bg: '#E8EFFF' },
-      { title: '[Príbeh zo Športových Hier Olympu 3]', bg: '#FFF6DC' }
+      { title: '[Príbeh z Tanečnej planéty 1]', bg: '#EFE7FF' },
+      { title: '[Príbeh z Tanečnej planéty 2]', bg: '#E8EFFF' },
+      { title: '[Príbeh z Tanečnej planéty 3]', bg: '#FFF6DC' }
     ].map((s) => ({ ...s, href: '#top', text: '[Krátky úvod príbehu doplníme.]', time: '[0] min', img: '[FOTO]', imgStyle: 'height:170px;background:' + s.bg + ';display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:#4B5563;text-align:center;padding:12px;' }));
 
     const faqRaw = [
-      {"q": "Musí byť moje dieťa športovec?", "a": "Nie. Športy sú tímové a pravidlá vysvetlíme každému od začiatku. Body zbiera celý tím, takže sa v ňom uplatní každý. Medailu a diplom dostane na konci každé dieťa."},
-      {"q": "Čo ak moje dieťa nikoho nepozná?", "a": "Prvý deň je celý o zoznamovaní a od nedele má každé dieťa svoj tím, s ktorým je celý týždeň. Rodičia nám po tábore píšu, že si ich dieťa hneď našlo kamarátov."},
-      {"q": "Sú gladiátorské hry s mečmi bezpečné?", "a": "Áno. Bojuje sa penovými mečmi a údery do hlavy a do tváre sú zakázané. Hrá sa priateľsky, nie agresívne, a na hru celý čas dohliada animátor ako rozhodca."},
       {"q": "Je na tábore zdravotník?", "a": "Áno. Na každom tábore Bombova je vyškolený a skúsený zdravotník, ktorý je deťom k dispozícii počas celého pobytu. Na niektorých táboroch sú zdravotníci aj dvaja."},
       {"q": "Dá sa platiť cez rekreačný príspevok?", "a": "Áno, samozrejme. Po skončení tábora od nás dostanete faktúru, ktorú odovzdáte svojmu zamestnávateľovi. Na jej základe vám preplatí časť ceny tábora.\n\nKoľko vám zamestnávateľ preplatí, závisí od neho, preto si to oplatí overiť u neho vopred."},
-      {"q": "Pre aký vek je tábor?", "a": "Pre chlapcov aj dievčatá od 8 do 14 rokov."}
+      {"q": "Musím vedieť tancovať?", "a": "Nie. Na Tanečnú planétu chodia deti, ktoré tancujú roky, aj tie, ktoré tancujú len doma. Lektori ukazujú kroky postupne a v tímovej choreografii si každý nájde časť, ktorá mu sedí."},
+      {"q": "Musím vystúpiť na galavečeri?", "a": "Ak niečo naozaj nechceš robiť, nikto ťa nútiť nebude. Na pódiu ale nestojíš bez tímu, choreografiu tancujete všetci spolu. Väčšina detí je nakoniec rada, že do toho išla."},
+      {"q": "Môžu ísť na tábor aj chlapci?", "a": "Áno. Tanečná planéta je pre dievčatá aj chlapcov od 11 do 16 rokov."}
     ];
     const faq = faqRaw.map((f, i) => {
       const open = this.state.openFaq === i;
@@ -1082,8 +1097,8 @@ class Component extends DCLogic {
     const revAll = TP_REVIEWS;
     const total = revAll.length;
     // Ratings without text have a card too (name, stars, date); they come last in the list.
-    const RATING_COUNTS = { 5: 19, 4: 0, 3: 0, 2: 0, 1: 0 };
-    const ratingTotal = 19;
+    const RATING_COUNTS = { 5: 17, 4: 0, 3: 0, 2: 0, 1: 0 };
+    const ratingTotal = 17;
     const dist = [5, 4, 3, 2, 1].map((s) => { const c = RATING_COUNTS[s]; return { s, c, barStyle: 'display:block;height:100%;width:' + Math.round(c / ratingTotal * 100) + '%;background:#FDCA40;' }; });
     const revN = Math.min(this.state.allRev || 10, total);
     const revOpen = this.state.revOpen || {};
@@ -1175,7 +1190,6 @@ class Component extends DCLogic {
       letterRowCls: letterI >= 0 ? 'lt-row lt-row-open' : 'lt-row',
       letterEnvClick: () => this.setState({ letter: (this.state.letter + 1) % letters.length }),
       letterNext: () => this.setState({ letter: (this.state.letter + 1) % letters.length }),
-      boardCls: 'dy-paper dy-bg-board brd-a',
       diaryStopsD: diaryStops(layD), diaryStopsM: diaryStops(layM),
       diaryBgD: diarySvg(layD), diaryBgM: diarySvg(layM),
       diaryStartD: tagPos(layD, layD.start), diaryEndD: tagPos(layD, layD.end),
