@@ -8,7 +8,7 @@ export const metadata = {
   description: 'Detské letné tábory 2027 na Slovensku. Viac ako 26 rokov skúseností, 86 % návratnosť detí. Fantasy, športové, dobrodružné aj umelecké tábory pre deti od 6 do 17 rokov.',
 }
 import { camps as hardcodedCamps, type Camp } from '@/lib/campsData'
-import { CAMPS_2027 } from '@/lib/tabory2027/data'
+import { CAMPS_2027, oldPriceFor } from '@/lib/tabory2027/data'
 import cards2027 from '@/lib/tabory2027/cards.json'
 import CampsClient from './CampsClient'
 
@@ -112,7 +112,14 @@ function camps2027(all: Camp[]): Camp[] {
       ageRange: m ? [parseInt(m[1], 10), parseInt(m[2], 10)] : [0, 99],
       types: old?.types ?? [],
       displayTypes: old?.displayTypes ?? [],
-      price: '',
+      // "from" price: the cheapest date that already has a Profis price
+      ...(() => {
+        const priced = c.terms.filter((t) => t.price != null).sort((a, b) => (a.price as number) - (b.price as number))
+        const cheapest = priced[0]
+        return cheapest
+          ? { price: `${cheapest.price} €`, originalPrice: `${oldPriceFor(c, cheapest)} €` }
+          : { price: '' }
+      })(),
       // filter halves: day 1–15 = 1st half, 16+ = 2nd half of the start month
       dates: [...new Set(c.terms.map((t) => {
         const [d, mo] = t.od.split(".")

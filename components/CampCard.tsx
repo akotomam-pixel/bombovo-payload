@@ -29,7 +29,7 @@ interface CampCardProps {
    * + CTA. Not the same as a single termín being `vypredané`.
    */
   poSezone?: boolean
-  /** Summer 2027 camp not public yet: no price, "Pripravujeme" button to the password page */
+  /** Summer 2027 camp not public yet: price if Profis has one, "Pripravujeme" button to the password page */
   pripravujeme?: boolean
 }
 
@@ -164,6 +164,19 @@ export default function CampCard({ id, name, age, types, displayTypes, price, or
           {/* Price + CTA pinned to the bottom so cards in a row line up */}
           <div className="mt-auto pt-6">
             {pripravujeme ? (
+              <>
+              {price && (
+                <div className="mb-6 flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
+                  {discount > 0 && (
+                    <span className="text-[32px] font-black leading-none tabular-nums text-[#9AA09A] line-through decoration-2 decoration-[#9AA09A]">
+                      {originalPrice}
+                    </span>
+                  )}
+                  <span className="text-[32px] font-black leading-none tabular-nums text-bombovo-dark">
+                    {price}
+                  </span>
+                </div>
+              )}
               <Link
                 href={href}
                 aria-label={`Pripravujeme tábor ${name} na leto 2027`}
@@ -172,6 +185,7 @@ export default function CampCard({ id, name, age, types, displayTypes, price, or
               >
                 Pripravujeme
               </Link>
+              </>
             ) : poSezone ? (
               <div className="flex w-full cursor-default items-center justify-center rounded-2xl border-[3px] border-gray-300 bg-gray-100 p-4 text-lg font-bold text-gray-400">
                 Vypredané
