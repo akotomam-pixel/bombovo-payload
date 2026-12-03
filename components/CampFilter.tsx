@@ -56,10 +56,10 @@ export default function CampFilter({
 
   const dateOptions = [
     { value: 'all', label: 'Termín Tábora' },
-    { value: '1-jul', label: '1. Pol Jul 2026' },
-    { value: '2-jul', label: '2. Pol Jul 2026' },
-    { value: '1-aug', label: '1. Pol August 2026' },
-    { value: '2-aug', label: '2. Pol August 2026' },
+    { value: '1-jul', label: '1. Pol Jul 2027' },
+    { value: '2-jul', label: '2. Pol Jul 2027' },
+    { value: '1-aug', label: '1. Pol August 2027' },
+    { value: '2-aug', label: '2. Pol August 2027' },
   ]
 
   const toggleDropdown = (dropdown: string) => {

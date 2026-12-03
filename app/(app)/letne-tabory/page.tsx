@@ -4,8 +4,8 @@ import { getPayloadClient } from '@/lib/payload'
 
 export const metadata = {
   alternates: { canonical: '/letne-tabory' },
-  title: 'Detské Letné Tábory 2026 | Bombovo',
-  description: 'Detské letné tábory 2026 na Slovensku. Viac ako 26 rokov skúseností, 86 % návratnosť detí. Fantasy, športové, dobrodružné aj umelecké tábory pre deti od 6 do 17 rokov.',
+  title: 'Detské Letné Tábory 2027 | Bombovo',
+  description: 'Detské letné tábory 2027 na Slovensku. Viac ako 26 rokov skúseností, 86 % návratnosť detí. Fantasy, športové, dobrodružné aj umelecké tábory pre deti od 6 do 17 rokov.',
 }
 import { camps as hardcodedCamps, type Camp } from '@/lib/campsData'
 import { CAMPS_2027 } from '@/lib/tabory2027/data'
@@ -19,8 +19,8 @@ interface HeroData {
 }
 
 const DEFAULT_HERO: HeroData = {
-  headline: 'Letné tábory pre deti 2026',
-  body: 'Viac ako 26 rokov organizujeme detské letné tábory pre deti od 6 do 17 rokov. Naše letné tábory sa každoročne nesú v duchu zábavy, bezpečia a programu, ktorý nikde inde deti nezažijú. V ponuke máme rôzne tábory, z ktorých sa každý nesie v inej téme. Fantasy, dobrodružné, športové ale aj umelecké tábory. Každý si nájde to svoje.\nMnohé deti, ktoré k nám prídu na tábor ako malé, odchádzajú z ich posledného tábora ako 17-roční len preto, že nechcú odísť. Aj preto máme návratnosť až 86 %. Vyber si letný tábor 2026 na Slovensku, ktorý je pre teba najlepší, a príď k nám zažiť nezabudnuteľné leto.',
+  headline: 'Letné tábory pre deti 2027',
+  body: 'Viac ako 26 rokov organizujeme detské letné tábory pre deti od 6 do 17 rokov. Naše letné tábory sa každoročne nesú v duchu zábavy, bezpečia a programu, ktorý nikde inde deti nezažijú. V ponuke máme rôzne tábory, z ktorých sa každý nesie v inej téme. Fantasy, dobrodružné, športové ale aj umelecké tábory. Každý si nájde to svoje.\nMnohé deti, ktoré k nám prídu na tábor ako malé, odchádzajú z ich posledného tábora ako 17-roční len preto, že nechcú odísť. Aj preto máme návratnosť až 86 %. Vyber si letný tábor 2027 na Slovensku, ktorý je pre teba najlepší, a príď k nám zažiť nezabudnuteľné leto.',
   photos: [],
 }
 
@@ -113,7 +113,12 @@ function camps2027(all: Camp[]): Camp[] {
       types: old?.types ?? [],
       displayTypes: old?.displayTypes ?? [],
       price: '',
-      dates: [],
+      // filter halves: day 1–15 = 1st half, 16+ = 2nd half of the start month
+      dates: [...new Set(c.terms.map((t) => {
+        const [d, mo] = t.od.split(".")
+        const mon = mo === "07" ? "jul" : mo === "08" ? "aug" : null
+        return mon ? (parseInt(d, 10) <= 15 ? "1-" : "2-") + mon : null
+      }).filter((x): x is string => !!x))],
       description: card?.intro ?? '',
       image: card?.image ?? old?.image ?? '',
       pripravujeme: true,
@@ -192,7 +197,7 @@ export default async function LetneTaborePage() {
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
-    name: 'Letné tábory Bombovo 2026',
+    name: 'Letné tábory Bombovo 2027',
     itemListElement: mergedCamps.map((camp, index) => ({
       '@type': 'ListItem',
       position: index + 1,

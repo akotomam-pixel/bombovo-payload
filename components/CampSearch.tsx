@@ -84,7 +84,7 @@ export default function CampSearch() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.2 }}
                 >
-                  {['1. Pol Jul 2026', '2. Pol Jul 2026', '1. Pol August 2026', '2. Pol August 2026'].map((date) => (
+                  {['1. Pol Jul 2027', '2. Pol Jul 2027', '1. Pol August 2027', '2. Pol August 2027'].map((date) => (
                     <button
                       key={date}
                       onClick={() => {
