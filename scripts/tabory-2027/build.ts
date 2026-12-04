@@ -16,6 +16,7 @@
  *     so text and layout show before any JavaScript runs.
  */
 import fs from 'node:fs'
+import { execFileSync } from 'node:child_process'
 import crypto from 'node:crypto'
 import path from 'node:path'
 import http from 'node:http'
@@ -75,6 +76,21 @@ async function convertImages(names: Set<string>) {
       }
       imgMap.set(name, outName)
       responsive.add(outName)
+    } else if (ext === '.mp4') {
+      // Videos: re-encoded for the web (max 720 px wide, ~1.6 Mbit/s, sound kept,
+      // "faststart" so playback begins while it downloads). Done once per source
+      // file (the hash is in the name); if the result isn't smaller, the original is used.
+      const outName = name.replace(/\.mp4$/i, `-${h}.mp4`)
+      const dest = path.join(PUB, 'img', outName)
+      if (!fs.existsSync(dest)) {
+        const tmpOut = dest + '.tmp.mp4'
+        execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', src, '-vf', "scale='min(720,iw)':-2", '-c:v', 'libx264', '-preset', 'slow', '-crf', '27', '-maxrate', '1600k', '-bufsize', '3200k', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '96k', '-movflags', '+faststart', tmpOut])
+        if (fs.statSync(tmpOut).size < fs.statSync(src).size) fs.renameSync(tmpOut, dest)
+        else { fs.rmSync(tmpOut); fs.copyFileSync(src, dest) }
+        console.log(`video ${name}: ${(fs.statSync(src).size / 1048576).toFixed(1)} MB -> ${(fs.statSync(dest).size / 1048576).toFixed(1)} MB`)
+      }
+      written.add(outName)
+      imgMap.set(name, outName)
     } else {
       const outName = name.replace(/(\.[a-z0-9]+)$/i, `-${h}$1`)
       fs.copyFileSync(src, path.join(PUB, 'img', outName))
@@ -151,7 +167,7 @@ function transform(src: string, file: string): string {
   }
   s = s.replace(/<a href="#top"([^>]*)>bombovo</, '<a href="/"$1>bombovo<')
   // the canvas photo viewer → the website's LightGallery (same settings as the other camp pages)
-  const lbm = s.match(/lbSrc: 'img\/' \+ (photos|\[[^\]]*\])\[(?:lb|Math\.max\(0, this\.state\.lb\))\]/)
+  const lbm = s.match(/lbSrc: 'img\/' \+ (photos|PHOTOS|\[[^\]]*\])\[(?:lb|Math\.max\(0, this\.state\.lb\))(?: % (?:photos|PHOTOS)\.length)?\]/)
   if (!lbm) throw new Error(`${file}: no photo viewer list`)
   s = must(s, 'lbOpen: this.state.lb >= 0,', `lbOpen: (this.state.lb >= 0 && window.__t27lg) ? window.__t27lg(this, (${lbm[1]})) : this.state.lb >= 0,`, 'photo viewer', file)
   // images → WebP under /tabory-2027/img, lazy-loaded
@@ -160,6 +176,8 @@ function transform(src: string, file: string): string {
   // any other relative img/ address (built from data, e.g. src="img/{{x}}" or 'img/' + name)
   s = s.replace(/(["'(\s=])img\//g, `$1${BASE}/img/`)
   s = s.replace(/<img(?![^>]*\bloading=)/g, '<img loading="lazy" decoding="async"')
+  // self-playing clips: nothing downloads until the clip is near the screen (page script starts them)
+  s = s.replace(/<video([^>]*?)\sautoplay\b([^>]*)>/g, (_m, a, b) => `<video${(a + b).replace(/\spreload="[^"]*"/, '')} preload="none" data-t27-auto>`)
   // phones get the 700 px photo
   s = s.replace(/(<img\b[^>]*?\bsrc=")(\/tabory-2027\/img\/([A-Za-z0-9._-]+)\.webp)"/g, (m, pre, url, base) =>
     responsive.has(base + '.webp') && !m.includes('srcset=')
@@ -309,6 +327,7 @@ ${snap.styles}
 <script>window.__t27resp=${JSON.stringify([...responsive].filter((n) => s.includes(n)))};
 (function(){var P='${BASE}/lg/',ld;function load(){if(ld)return ld;['lightgallery.css','lg-zoom.css','lg-thumbnail.css'].forEach(function(c){var l=document.createElement('link');l.rel='stylesheet';l.href=P+'css/'+c;document.head.appendChild(l);});ld=['lightgallery.min.js','lg-thumbnail.min.js','lg-zoom.min.js'].reduce(function(pr,f){return pr.then(function(){return new Promise(function(ok,no){var x=document.createElement('script');x.src=P+'js/'+f;x.onload=ok;x.onerror=no;document.head.appendChild(x);});});},Promise.resolve());return ld;}
 window.__t27lg=function(c,list){var i=c.state.lb;setTimeout(function(){c.setState({lb:-1});},0);var R=window.__t27resp||[];var items=list.map(function(n){var src='${BASE}/img/'+n;var b=n.replace(/\.webp$/,'');return R.indexOf(n)>=0?{src:src,srcset:'${BASE}/img/'+b+'-850.webp 850w, '+src+' 1400w',sizes:'100vw',thumb:'${BASE}/img/'+b+'-thumb.webp'}:{src:src,thumb:src};});load().then(function(){var el=document.createElement('div');document.body.appendChild(el);var g=window.lightGallery(el,{plugins:[window.lgThumbnail,window.lgZoom],dynamic:true,dynamicEl:items,speed:500,download:false,swipeToClose:false,closeOnTap:false,mobileSettings:{swipeToClose:false,closeOnTap:false}});el.addEventListener('lgAfterClose',function(){setTimeout(function(){g.destroy();el.remove();},0);});g.openGallery(i);});return false;};})();</script>
+<script>(function(){var io=('IntersectionObserver' in window)?new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;var v=e.target;io.unobserve(v);v.muted=true;v.preload='auto';v.autoplay=true;var p=v.play();if(p&&p.catch)p.catch(function(){});});},{rootMargin:'400px 0px'}):null;function scan(){document.querySelectorAll('video[data-t27-auto]:not([data-t27-on])').forEach(function(v){v.setAttribute('data-t27-on','');if(io)io.observe(v);else{v.autoplay=true;v.play();}});}new MutationObserver(scan).observe(document.documentElement,{childList:true,subtree:true});scan();})();</script>
 <!--T27-DATA-->
 <script>window.__resources=window.__resources||{};
 fetch('${BASE}/tpl/${tplName}').then(function(r){return r.text()}).then(function(t){document.getElementById('bbh-foot').insertAdjacentHTML('beforebegin',t);var s=document.createElement('script');s.src='${BASE}/support.js';document.body.appendChild(s);});</script>
