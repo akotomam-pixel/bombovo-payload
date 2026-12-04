@@ -119,7 +119,13 @@ export async function runOrderExtras(input: OrderExtrasInput): Promise<string[]>
 
       // Ostatné informácie — same pattern as intolerance, must use child's Klient ID.
       // Build per-child string: "[childName]: ubytovať s [roomWith]" + additionalInfo if present.
-      const roomWithText = c.childName && c.roomWith ? `${c.childName}: ubytovať s ${c.roomWith}` : undefined
+      // The contract prints only the FIRST child's "Ostatné informácie", so the first
+      // child carries every child's "ubytovať s"; the others keep their own.
+      const roomText = (x: typeof c) => (x.childName && x.roomWith ? `${x.childName.trim()}: ubytovať s ${x.roomWith.trim()}` : undefined)
+      const isFirst = c === input.cestujici[0]
+      const roomWithText = isFirst
+        ? input.cestujici.map(roomText).filter(Boolean).join(', ') || undefined
+        : roomText(c)
       const gdprText = [roomWithText, input.gdprOmezeni].filter(Boolean).join(', ')
       if (c.id_KlientCestujici && gdprText) {
         try {
