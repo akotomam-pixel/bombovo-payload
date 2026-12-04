@@ -130,8 +130,8 @@ export default function CampCard({ id, name, age, types, displayTypes, price, or
           {!poSezone && discount > 0 && (
             <DiscountSeal
               amount={`-${discount} €`}
-              size={92}
-              className="pointer-events-none absolute left-3 top-3 -rotate-[9deg]"
+              size={60}
+              className="pointer-events-none absolute left-2.5 top-2.5 -rotate-[9deg]"
             />
           )}
         </Link>
