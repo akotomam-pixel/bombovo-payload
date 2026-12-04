@@ -217,7 +217,12 @@ export async function POST(req: NextRequest) {
   const ubytovaniXml = input.id_ZajezdHotel
     ? `<ns:RezervaceUbytovani>
         ${input.cestujici!.map((c, i) => {
-          const roomWithText = c.jmeno && c.roomWith ? `${c.jmeno}: ubytovať s ${c.roomWith}` : undefined
+          // The contract shows only the first child's note, so the first entry
+          // carries every child's "ubytovať s"; the others keep their own.
+          const roomOf = (x: typeof c) => (x.jmeno && x.roomWith ? `${x.jmeno.trim()}: ubytovať s ${x.roomWith.trim()}` : undefined)
+          const roomWithText = i === 0
+            ? input.cestujici!.map(roomOf).filter(Boolean).join(', ') || undefined
+            : roomOf(c)
           const poznamkaText = [roomWithText, input.additionalInfo].filter(Boolean).join(', ')
           return `<ns:RezervaceUbytovaniInputBase i:type="ns:RezervaceUbytovaniKalkulaceInput">
             ${poznamkaText ? `<ns:Poznamka>${ex(poznamkaText)}</ns:Poznamka>` : ''}
