@@ -49,67 +49,67 @@ const t = (
 
 export const CAMPS_2027: Camp2027[] = [
   {
-    slug: 'babinec', file: 'Babinec2B', name: 'Babinec', age: '10 až 16 rokov', location: LOMY, oldPrice: 450,
+    slug: 'babinec', file: 'Babinec2B', name: 'Babinec', age: '10 až 16 rokov', location: LOMY, oldPrice: 449,
     terms: [t(1140, 54, '11.07.2027', '17.07.2027', 379, 30), t(1141, 54, '25.07.2027', '31.07.2027', 379, 30), t(1142, 54, '08.08.2027', '14.08.2027', 379, 30)],
   },
   {
-    slug: 'chlapinec', file: 'Chlapinec', name: 'Chlapinec', age: '10 až 16 rokov', location: LOMY, oldPrice: 450,
+    slug: 'chlapinec', file: 'Chlapinec', name: 'Chlapinec', age: '10 až 16 rokov', location: LOMY, oldPrice: 439,
     terms: [t(1157, 61, '25.07.2027', '31.07.2027', 379, 10)],
   },
   {
-    slug: 'stastna-plutva', file: 'StastnaPlutva', name: 'Šťastná plutva', age: '6 až 10 rokov', location: MH, oldPrice: 450,
+    slug: 'stastna-plutva', file: 'StastnaPlutva', name: 'Šťastná plutva', age: '6 až 10 rokov', location: MH, oldPrice: 459,
     terms: [t(1165, 66, '18.07.2027', '24.07.2027', 389, 20, { soft: true }), t(1166, 66, '08.08.2027', '14.08.2027', 389, 20, { soft: true })],
   },
   {
-    slug: 'tanecna-planeta', file: 'TanecnaPlaneta', name: 'Tanečná planéta', age: '11 až 16 rokov', location: LOMY, oldPrice: 450,
+    slug: 'tanecna-planeta', file: 'TanecnaPlaneta', name: 'Tanečná planéta', age: '11 až 16 rokov', location: LOMY, oldPrice: 469,
     terms: [t(1155, 60, '18.07.2027', '24.07.2027', 399, 15), t(1156, 60, '15.08.2027', '21.08.2027', 399, 15)],
   },
   {
-    slug: 'woodkemp', file: 'Woodcamp', name: 'Woodcamp', age: '9 až 16 rokov', location: LOMY, oldPrice: 450,
+    slug: 'woodkemp', file: 'Woodcamp', name: 'Woodcamp', age: '9 až 16 rokov', location: LOMY, oldPrice: 439,
     terms: [t(1150, 58, '18.07.2027', '24.07.2027', 389, 40), t(1151, 58, '01.08.2027', '07.08.2027', 389, 40), t(1152, 58, '15.08.2027', '21.08.2027', 389, 40)],
   },
   {
-    slug: 'ready-player-one', file: 'ReadyPlayerOne', name: 'Ready Player One', age: '10 až 16 rokov', location: LOMY, oldPrice: 450,
+    slug: 'ready-player-one', file: 'ReadyPlayerOne', name: 'Ready Player One', age: '10 až 16 rokov', location: LOMY, oldPrice: 429,
     terms: [t(1127, 49, '18.07.2027', '24.07.2027', 379, 30), t(1128, null, '08.08.2027', '14.08.2027', 379, 30, { ready: false })],
   },
   {
-    slug: 'kazdy-den-novy-zazitok', file: 'KazdyDenNovyZazitok', name: 'Každý deň nový zážitok', age: '7 až 14 rokov', location: LOMY, oldPrice: 450,
+    slug: 'kazdy-den-novy-zazitok', file: 'KazdyDenNovyZazitok', name: 'Každý deň nový zážitok', age: '7 až 14 rokov', location: LOMY, oldPrice: 449,
     terms: [t(1133, 52, '11.07.2027', '17.07.2027', 389, 20), t(1134, 52, '25.07.2027', '31.07.2027', 389, 20), t(1135, 52, '01.08.2027', '07.08.2027', 389, 30), t(1136, 52, '15.08.2027', '21.08.2027', 389, 15)],
   },
   {
-    slug: 'fest-animator-fest', file: 'VersionO', name: 'Fest animátor fest', age: '13 až 17 rokov', location: LOMY, oldPrice: 450,
+    slug: 'fest-animator-fest', file: 'VersionO', name: 'Fest animátor fest', age: '13 až 17 rokov', location: LOMY, oldPrice: 469,
     terms: [
       t(1143, 55, '11.07.2027', '17.07.2027', 389, 50), t(1144, 55, '18.07.2027', '24.07.2027', 389, 50), t(1145, 55, '25.07.2027', '31.07.2027', 389, 50),
       t(1146, 55, '08.08.2027', '14.08.2027', 389, 60), t(1147, 56, '14.08.2027', '22.08.2027', 459, 60, { days: 9 }),
     ],
   },
   {
-    slug: 'artlantida', file: 'Artlantida', name: 'Artlantída', age: '11 až 17 rokov', location: LOMY, oldPrice: 450,
+    slug: 'artlantida', file: 'Artlantida', name: 'Artlantída', age: '11 až 17 rokov', location: LOMY, oldPrice: 449,
     terms: [t(1137, null, '11.07.2027', '17.07.2027', null, 20, { ready: false }), t(1138, null, '01.08.2027', '07.08.2027', null, 20, { ready: false }), t(1139, null, '15.08.2027', '21.08.2027', null, 20, { ready: false })],
   },
   {
-    slug: 'anglicke-leto', file: 'LetoPoAnglicky', name: 'Leto po anglicky', age: '8 až 12 rokov', location: MH, oldPrice: 450,
+    slug: 'anglicke-leto', file: 'LetoPoAnglicky', name: 'Leto po anglicky', age: '8 až 12 rokov', location: MH, oldPrice: 459,
     terms: [t(1163, 65, '18.07.2027', '24.07.2027', 399, 20, { soft: true }), t(1164, 65, '08.08.2027', '14.08.2027', 399, 20, { soft: true })],
   },
   {
-    slug: 'sportove-hry-olympu', file: 'SportoveMajstrovstvaOlympu', name: 'Športové hry Olympu', age: '8 až 14 rokov', location: LOMY, oldPrice: 450,
+    slug: 'sportove-hry-olympu', file: 'SportoveMajstrovstvaOlympu', name: 'Športové hry Olympu', age: '8 až 14 rokov', location: LOMY, oldPrice: 439,
     terms: [t(1148, 57, '11.07.2027', '17.07.2027', 389, 20), t(1149, 57, '01.08.2027', '07.08.2027', 389, 20)],
   },
   {
-    slug: 'ked-sa-zotmie', file: 'StrasidelnyTaborVLese', name: 'Keď sa zotmie…', age: '8 až 14 rokov', location: LOMY, oldPrice: 450,
+    slug: 'ked-sa-zotmie', file: 'StrasidelnyTaborVLese', name: 'Keď sa zotmie…', age: '8 až 14 rokov', location: LOMY, oldPrice: 429,
     // Not in Profis yet: dates from the plan, no id/price until they're entered.
     terms: [t(-1, null, '18.07.2027', '24.07.2027', null, 30, { ready: false }), t(-2, null, '01.08.2027', '07.08.2027', null, 30, { ready: false })],
   },
   {
-    slug: 'fantasticky-stredovek', file: 'FantastickyStredovek', name: 'Fantastický stredovek', age: '10 až 14 rokov', location: LOMY, oldPrice: 450,
+    slug: 'fantasticky-stredovek', file: 'FantastickyStredovek', name: 'Fantastický stredovek', age: '10 až 14 rokov', location: LOMY, oldPrice: 429,
     terms: [t(1158, 62, '11.07.2027', '17.07.2027', 379, 10), t(1159, 62, '01.08.2027', '07.08.2027', 379, 10)],
   },
   {
-    slug: 'jumanji', file: 'Jumanji', name: 'Jumanji', age: '10 až 16 rokov', location: LOMY, oldPrice: 450,
+    slug: 'jumanji', file: 'Jumanji', name: 'Jumanji', age: '10 až 16 rokov', location: LOMY, oldPrice: 439,
     terms: [t(1132, 51, '25.07.2027', '31.07.2027', 379, 20)],
   },
   {
-    slug: 'bombovoland', file: 'BombovoLand', name: 'Bombovo Land', age: '7 až 14 rokov', location: MH, oldPrice: 450,
+    slug: 'bombovoland', file: 'BombovoLand', name: 'Bombovo Land', age: '7 až 14 rokov', location: MH, oldPrice: 459,
     terms: [t(1161, 64, '18.07.2027', '24.07.2027', 399, 10, { soft: true }), t(1162, 64, '08.08.2027', '14.08.2027', 399, 10, { soft: true })],
   },
 ]
@@ -136,7 +136,9 @@ export function find2027Term(id: number): { camp: Camp2027; term: Term2027 } | n
   return null
 }
 
-// Crossed-out price for one date: never below the real price (Fest 9 days: 500 €).
+// Crossed-out price for one date: each camp has its own; Fest 9 days: 500 €;
+// never at or below the real price.
 export function oldPriceFor(camp: Camp2027, term: Term2027): number {
-  return term.price != null && term.price >= camp.oldPrice ? 500 : camp.oldPrice
+  if (term.days === 9) return 500
+  return term.price != null && term.price >= camp.oldPrice ? term.price + 60 : camp.oldPrice
 }
