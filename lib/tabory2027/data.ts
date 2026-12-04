@@ -85,7 +85,7 @@ export const CAMPS_2027: Camp2027[] = [
   },
   {
     slug: 'artlantida', file: 'Artlantida', name: 'Artlantída', age: '11 až 17 rokov', location: LOMY, oldPrice: 449,
-    terms: [t(1137, null, '11.07.2027', '17.07.2027', null, 20, { ready: false }), t(1138, null, '01.08.2027', '07.08.2027', null, 20, { ready: false }), t(1139, null, '15.08.2027', '21.08.2027', null, 20, { ready: false })],
+    terms: [t(1137, 53, '11.07.2027', '17.07.2027', 379, 20), t(1138, 53, '01.08.2027', '07.08.2027', 379, 20), t(1139, 53, '15.08.2027', '21.08.2027', 379, 20)],
   },
   {
     slug: 'anglicke-leto', file: 'LetoPoAnglicky', name: 'Leto po anglicky', age: '8 až 12 rokov', location: MH, oldPrice: 459,
@@ -97,8 +97,7 @@ export const CAMPS_2027: Camp2027[] = [
   },
   {
     slug: 'ked-sa-zotmie', file: 'StrasidelnyTaborVLese', name: 'Keď sa zotmie…', age: '8 až 14 rokov', location: LOMY, oldPrice: 429,
-    // Not in Profis yet: dates from the plan, no id/price until they're entered.
-    terms: [t(-1, null, '18.07.2027', '24.07.2027', null, 30, { ready: false }), t(-2, null, '01.08.2027', '07.08.2027', null, 30, { ready: false })],
+    terms: [t(1153, 59, '18.07.2027', '24.07.2027', 379, 30), t(1154, 59, '01.08.2027', '07.08.2027', 379, 30)],
   },
   {
     slug: 'fantasticky-stredovek', file: 'FantastickyStredovek', name: 'Fantastický stredovek', age: '10 až 14 rokov', location: LOMY, oldPrice: 429,
