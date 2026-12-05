@@ -155,7 +155,7 @@ function transform(src: string, file: string): string {
   s = must(s, /(<span class="mbar-top">[\s\S]*?<b>)\d+ €(<\/b>)/, '$1{{fromPrice}} €$2', 'phone bar price', file)
   s = s.replace(/(<span class="mbar-top"><s>)400 €(<\/s>)/, '$1{{fromOld}} €$2')
   s = s.replace(/(text-decoration-thickness: 3px;">)400 €(<\/s>)/, '$1{{fromOld}} €$2')
-  s = must(s, 'reserveHref: current.href || ', "fromPrice: (() => { const n = raw.map((x) => x.price).filter((x) => typeof x === 'number'); return n.length ? Math.min(...n) : '–'; })(),\n      fromOld: 450,\n      reserveHref: current.href || ", 'fromPrice', file)
+  s = must(s, 'reserveHref: current.href || ', "fromPrice: (() => { const n = raw.map((x) => x.price).filter((x) => typeof x === 'number'); return n.length ? Math.min(...n) : '–'; })(),\n      fromOld: (() => { const p = raw.filter((x) => typeof x.price === 'number'); if (!p.length) return 450; const m = p.reduce((a, b) => (a.price <= b.price ? a : b)); return m.old || 450; })(),\n      reserveHref: current.href || ", 'fromPrice', file)
 
   // the price box sticks below the website menu (which also sticks to the top)
   s = must(s, 'position: sticky; top: 24px', 'position: sticky; top: calc(var(--bbh-h, 0px) + 24px)', 'sticky price box', file)

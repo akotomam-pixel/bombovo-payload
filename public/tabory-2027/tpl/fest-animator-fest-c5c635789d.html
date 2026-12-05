@@ -1294,7 +1294,7 @@ class Component extends DCLogic {
       selectedSold: currentSold,
       selectedOpen: !currentSold,
       fromPrice: (() => { const n = raw.map((x) => x.price).filter((x) => typeof x === 'number'); return n.length ? Math.min(...n) : '–'; })(),
-      fromOld: 450,
+      fromOld: (() => { const p = raw.filter((x) => typeof x.price === 'number'); if (!p.length) return 450; const m = p.reduce((a, b) => (a.price <= b.price ? a : b)); return m.old || 450; })(),
       reserveHref: current.href || '#terminy',
       heroInfo,
       lbOpen: (this.state.lb >= 0 && window.__t27lg) ? window.__t27lg(this, (PHOTOS)) : this.state.lb >= 0,

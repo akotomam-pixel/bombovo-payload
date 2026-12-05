@@ -9,6 +9,9 @@ import { cookies } from 'next/headers'
 import { camp2027BySlug } from '@/lib/tabory2027/data'
 import { T27_COOKIE, isT27Unlocked, t27Launched } from '@/lib/tabory2027/gate'
 import { pageTerms } from '@/lib/tabory2027/counts'
+import cards from '@/lib/tabory2027/cards.json'
+
+const esc = (x: string) => x.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
 
 export const dynamic = 'force-dynamic'
 
@@ -25,6 +28,22 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
   const terms = await pageTerms(camp)
   const data = JSON.stringify({ terms }).replace(/</g, '\\u003c')
   html = html.replace('<!--T27-DATA-->', `<script>window.__T27=${data};</script>`)
+  // description, address and share preview (Google, Facebook, WhatsApp) from the camp card
+  const card = (cards as { slug: string; intro: string; image: string }[]).find((c) => c.slug === camp.slug)
+  if (card && !html.includes('name="description"')) {
+    const url = `https://www.bombovo.sk/letne-tabory/${camp.slug}`
+    const title = (html.match(/<title>([^<]*)<\/title>/) || [])[1] || camp.name
+    const tags = [
+      `<meta name="description" content="${esc(card.intro)}">`,
+      `<link rel="canonical" href="${url}">`,
+      `<meta property="og:type" content="website">`,
+      `<meta property="og:url" content="${url}">`,
+      `<meta property="og:title" content="${esc(title)}">`,
+      `<meta property="og:description" content="${esc(card.intro)}">`,
+      card.image ? `<meta property="og:image" content="https://www.bombovo.sk${card.image}">` : '',
+    ].join('')
+    html = html.replace(/(<\/title>)/, `$1${tags}`)
+  }
   // after the public launch Google may index the camp pages
   const live = t27Launched()
   if (live) html = html.replace('<meta name="robots" content="noindex, nofollow">', '')
