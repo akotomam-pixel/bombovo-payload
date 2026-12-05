@@ -170,6 +170,8 @@ function transform(src: string, file: string): string {
   const lbm = s.match(/lbSrc: 'img\/' \+ (photos|PHOTOS|\[[^\]]*\])\[(?:lb|Math\.max\(0, this\.state\.lb\))(?: % (?:photos|PHOTOS)\.length)?\]/)
   if (!lbm) throw new Error(`${file}: no photo viewer list`)
   s = must(s, 'lbOpen: this.state.lb >= 0,', `lbOpen: (this.state.lb >= 0 && window.__t27lg) ? window.__t27lg(this, (${lbm[1]})) : this.state.lb >= 0,`, 'photo viewer', file)
+  // per-photo CSS like img[src$="x.jpg"] → the published file is x-<hash>.webp
+  s = s.replace(/\[src\$="([A-Za-z0-9_-]+)\.(?:jpe?g|png)"\]/g, '[src*="/$1-"]')
   // images → WebP under /tabory-2027/img, lazy-loaded
   s = s.replace(/\bimg\/([A-Za-z0-9._-]+\.(?:jpe?g|png|svg|webp|gif|ttf|woff2?|mp4|webm|mov))/g, (m, n) => (imgMap.has(n) ? `${BASE}/img/${imgMap.get(n)}` : m))
   for (const [n, w] of imgMap) if (n !== w) s = s.split(`'${n}'`).join(`'${w}'`).split(`"${n}"`).join(`"${w}"`)
