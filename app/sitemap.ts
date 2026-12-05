@@ -4,6 +4,8 @@ import { isPreviewCamp } from '@/lib/campPreviewGate'
 import { getPayloadClient } from '@/lib/payload'
 import { allStrediska } from '@/data/strediska'
 import { REBUILT_STREDISKA } from '@/data/rebuiltStrediska'
+import { CAMPS_2027 } from '@/lib/tabory2027/data'
+import { t27Launched } from '@/lib/tabory2027/gate'
 
 const BASE = 'https://www.bombovo.sk'
 
@@ -49,11 +51,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     changeFrequency: 'weekly' as const,
   }))
 
+  // summer 2027 camp pages: listed only after the public launch (before it they need the password)
+  const seen = new Set(campPages.map((p) => p.url))
+  const camps2027: MetadataRoute.Sitemap = t27Launched()
+    ? CAMPS_2027.map((c) => ({ url: `${BASE}/letne-tabory/${c.slug}`, priority: 0.8, changeFrequency: 'weekly' as const })).filter((p) => !seen.has(p.url))
+    : []
+
   const strediskoPages: MetadataRoute.Sitemap = (await strediskoSlugs()).map((slug) => ({
     url: `${BASE}/skoly-v-prirode/${slug}`,
     priority: 0.8,
     changeFrequency: 'weekly' as const,
   }))
 
-  return [...staticPages, ...campPages, ...strediskoPages]
+  return [...staticPages, ...campPages, ...camps2027, ...strediskoPages]
 }

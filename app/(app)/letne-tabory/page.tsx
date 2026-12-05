@@ -9,6 +9,7 @@ export const metadata = {
 }
 import { camps as hardcodedCamps, type Camp } from '@/lib/campsData'
 import { CAMPS_2027, oldPriceFor } from '@/lib/tabory2027/data'
+import { t27Launched } from '@/lib/tabory2027/gate'
 import cards2027 from '@/lib/tabory2027/cards.json'
 import CampsClient from './CampsClient'
 
@@ -128,7 +129,8 @@ function camps2027(all: Camp[]): Camp[] {
       }).filter((x): x is string => !!x))],
       description: card?.intro ?? '',
       image: card?.image ?? old?.image ?? '',
-      pripravujeme: true,
+      // before the public launch: grey "Pripravujeme" cards; after it: normal cards
+      pripravujeme: !t27Launched(),
     }
   })
 }

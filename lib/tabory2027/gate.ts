@@ -23,7 +23,16 @@ export async function t27Token(password = t27Password()): Promise<string> {
     .join('')
 }
 
+// Public launch: from this moment the 2027 camps are open to everyone (no
+// password, no "Pripravujeme" cards, pages indexable). 6. 12. 2026 10:30 in
+// Slovakia (CET). Can be moved with the Vercel env var CAMPS_2027_LAUNCH_AT.
+export const T27_LAUNCH_AT = Date.parse(process.env.CAMPS_2027_LAUNCH_AT || '2026-12-06T10:30:00+01:00')
+export function t27Launched(now = Date.now()): boolean {
+  return now >= T27_LAUNCH_AT
+}
+
 export async function isT27Unlocked(cookieValue: string | undefined | null): Promise<boolean> {
+  if (t27Launched()) return true
   if (!cookieValue) return false
   return cookieValue === (await t27Token())
 }

@@ -10,7 +10,8 @@ import TopBar from '@/components/TopBar'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
 import { CAMPS_2027, camp2027BySlug } from '@/lib/tabory2027/data'
-import { T27_COOKIE, isT27Unlocked } from '@/lib/tabory2027/gate'
+import { redirect } from 'next/navigation'
+import { T27_COOKIE, isT27Unlocked, t27Launched } from '@/lib/tabory2027/gate'
 import UnlockForm from './UnlockForm'
 
 export const dynamic = 'force-dynamic'
@@ -20,6 +21,8 @@ const fmt = (d: string) => d.split('.').slice(0, 2).map((n) => parseInt(n, 10) +
 
 export default async function Tabory2027Page({ searchParams }: { searchParams: Promise<{ tabor?: string }> }) {
   const { tabor } = await searchParams
+  // after the public launch the password page is not needed any more
+  if (t27Launched()) redirect(tabor ? `/letne-tabory/${tabor}` : '/letne-tabory')
   const cookieStore = await cookies()
   const unlocked = await isT27Unlocked(cookieStore.get(T27_COOKIE)?.value)
   const camp = tabor ? camp2027BySlug(tabor) : undefined

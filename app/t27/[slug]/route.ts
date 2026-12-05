@@ -7,7 +7,7 @@ import fs from 'node:fs/promises'
 import path from 'node:path'
 import { cookies } from 'next/headers'
 import { camp2027BySlug } from '@/lib/tabory2027/data'
-import { T27_COOKIE, isT27Unlocked } from '@/lib/tabory2027/gate'
+import { T27_COOKIE, isT27Unlocked, t27Launched } from '@/lib/tabory2027/gate'
 import { pageTerms } from '@/lib/tabory2027/counts'
 
 export const dynamic = 'force-dynamic'
@@ -25,12 +25,15 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
   const terms = await pageTerms(camp)
   const data = JSON.stringify({ terms }).replace(/</g, '\\u003c')
   html = html.replace('<!--T27-DATA-->', `<script>window.__T27=${data};</script>`)
+  // after the public launch Google may index the camp pages
+  const live = t27Launched()
+  if (live) html = html.replace('<meta name="robots" content="noindex, nofollow">', '')
 
   return new Response(html, {
     headers: {
       'Content-Type': 'text/html; charset=utf-8',
       'Cache-Control': 'private, no-store',
-      'X-Robots-Tag': 'noindex, nofollow',
+      ...(live ? {} : { 'X-Robots-Tag': 'noindex, nofollow' }),
     },
   })
 }
