@@ -8,7 +8,8 @@
 //
 // limit = how many kids the website may sign up for that date.
 // soft  = Martinské Hole camps: the count never goes below 1 place left and
-//         the date never closes by itself (Matej, 1. 12. 2026).
+//         the date never closes by itself (Matej, 1. 12. 2026). Chlapinec
+//         works the same way since 6. 12. 2026.
 // ready = false when Profis can't take a booking for that date yet (the term
 //         is missing or not switched on for the web).
 
@@ -54,7 +55,7 @@ export const CAMPS_2027: Camp2027[] = [
   },
   {
     slug: 'chlapinec', file: 'Chlapinec', name: 'Chlapinec', age: '10 až 16 rokov', location: LOMY, oldPrice: 439,
-    terms: [t(1157, 61, '25.07.2027', '31.07.2027', 379, 10)],
+    terms: [t(1157, 61, '25.07.2027', '31.07.2027', 379, 20, { soft: true })],
   },
   {
     slug: 'stastna-plutva', file: 'StastnaPlutva', name: 'Šťastná plutva', age: '6 až 10 rokov', location: MH, oldPrice: 459,
