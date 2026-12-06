@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import Image from 'next/image'
 import posthog from 'posthog-js'
 import { REBUILT_STREDISKA } from '@/data/rebuiltStrediska'
 import UrgencyBadge from '@/components/UrgencyBadge'
@@ -88,11 +89,14 @@ export default function StrediskoCard({
       <div className={vypredane ? 'grayscale opacity-75' : ''}>
         {/* Photo */}
         <div className="relative h-64 overflow-hidden">
-          <img
+          {/* next/image: a compressed copy sized for the card instead of the full original */}
+          {image && <Image
             src={image}
             alt={`${name} – rekreačné stredisko pre školy v prírode`}
-            className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.05]"
-          />
+            fill
+            sizes="(max-width: 768px) 100vw, 420px"
+            className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.05]"
+          />}
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/25 via-black/0 to-black/0" />
 
 

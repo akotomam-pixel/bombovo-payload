@@ -1,4 +1,6 @@
-export const dynamic = 'force-dynamic'
+// Pages are cached and rebuilt at most once a minute (was: built again on
+// every single visit, which made every click wait for the server).
+export const revalidate = 60
 
 import './globals.css'
 import { getPayload } from 'payload'

@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import { headers } from 'next/headers'
 import { The_Girl_Next_Door } from 'next/font/google'
 import localFont from 'next/font/local'
 import Script from 'next/script'
@@ -48,22 +47,17 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode
 }) {
-  // advertorialsvp-1 and advertorialsvp-2 suppress the CookieYes banner (see
-  // middleware.ts) — every other route keeps it, since the header is only ever
-  // set for those two paths.
-  const headersList = await headers()
-  const suppressCookieYes = headersList.get('x-suppress-cookieyes') === '1'
+  // advertorialsvp-1 and advertorialsvp-2 don't show the CookieYes banner;
+  // every other page does. Decided in the browser (not with headers()) so the
+  // pages can be cached instead of built again on every visit. document.write
+  // keeps the CookieYes script loading first and blocking, as before.
+  const cookieYes =
+    "if(!/^\\/advertorialsvp-[12](\\/|$)/.test(location.pathname)){document.write('<script id=\"cookieyes\" type=\"text/javascript\" src=\"https://cdn-cookieyes.com/client_data/500b87a6adab5aa80a1d290c0e3a5bdb/script.js\"><\\/script>')}"
 
   return (
     <html lang="sk" className={`${theGirlNextDoor.variable} ${comicNeue.variable}`}>
       <head>
-        {!suppressCookieYes && (
-          <script
-            id="cookieyes"
-            type="text/javascript"
-            src="https://cdn-cookieyes.com/client_data/500b87a6adab5aa80a1d290c0e3a5bdb/script.js"
-          />
-        )}
+        <script dangerouslySetInnerHTML={{ __html: cookieYes }} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
