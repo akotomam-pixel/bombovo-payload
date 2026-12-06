@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { soapCall, extractTag, escapeXml } from '@/lib/profis'
 import { claimCampSlot, releaseCampSlot, markTermSoldOut } from '@/lib/campCapacity'
+import { lookupDiscountParamId } from '@/lib/profisDiscount'
+import { CODES_ONLY_2027, isCamp2027Term } from '@/lib/tabory2027/data'
 
 // Profis's ObecList is every town in Slovakia (~11 000 rows, ~1 MB) and barely ever
 // changes, so keep the parsed PSČ → id_Obec map in memory for a day instead of
@@ -69,6 +71,19 @@ export async function POST(req: NextRequest) {
   }
   if (!input.cestujici?.length) {
     return NextResponse.json({ error: 'cestujici (travelers) array is required' }, { status: 400 })
+  }
+
+  // LETO2027 (and other 2027-only codes) never apply outside the summer 2027 camps,
+  // even if someone sends the discount id by hand.
+  if (input.id_SkupinaSlevaParametr && !isCamp2027Term(input.id_Termin)) {
+    for (const kod of CODES_ONLY_2027) {
+      try {
+        if ((await lookupDiscountParamId(kod)) === input.id_SkupinaSlevaParametr) {
+          console.warn('[order] 2027-only code', kod, 'dropped for term', input.id_Termin)
+          input.id_SkupinaSlevaParametr = undefined
+        }
+      } catch {}
+    }
   }
 
   // Local capacity gate — independent of Profis. Only active for terms that have a

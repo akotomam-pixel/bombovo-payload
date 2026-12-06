@@ -322,7 +322,7 @@ export default function RegistrationClient({
       const discRes = await fetch('/api/profitour/discount', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ kod }),
+        body: JSON.stringify({ kod, id_Termin: profisTerminId }),
       });
       const discData = await discRes.json();
       if (!discRes.ok || discData.error) {
@@ -394,7 +394,7 @@ export default function RegistrationClient({
         const discRes = await fetch('/api/profitour/discount', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ kod: formData.discountCode.trim() }),
+          body: JSON.stringify({ kod: formData.discountCode.trim(), id_Termin: profisTerminId }),
         });
         const discData = await discRes.json();
         if (!discRes.ok || discData.error) {

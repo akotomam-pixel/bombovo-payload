@@ -142,3 +142,12 @@ export function oldPriceFor(camp: Camp2027, term: Term2027): number {
   if (term.days === 9) return 500
   return term.price != null && term.price >= camp.oldPrice ? term.price + 60 : camp.oldPrice
 }
+
+// Discount codes that work only for the summer 2027 camps (Matej, 6. 12. 2026:
+// LETO2027 must not work for Zimný FEST or anything else).
+export const CODES_ONLY_2027 = new Set(['LETO2027'])
+
+export function isCamp2027Term(id_Termin: number | null | undefined): boolean {
+  if (!id_Termin) return false
+  return CAMPS_2027.some((c) => c.terms.some((t) => t.id === id_Termin))
+}
