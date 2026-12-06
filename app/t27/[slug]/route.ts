@@ -15,6 +15,8 @@ const esc = (x: string) => x.replace(/&/g, '&amp;').replace(/"/g, '&quot;').repl
 
 export const dynamic = 'force-dynamic'
 
+let trackingJs: string | undefined
+
 export async function GET(_req: Request, { params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
   const camp = camp2027BySlug(slug)
@@ -28,6 +30,13 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
   const terms = await pageTerms(camp)
   const data = JSON.stringify({ terms }).replace(/</g, '\\u003c')
   html = html.replace('<!--T27-DATA-->', `<script>window.__T27=${data};</script>`)
+  // PostHog: page view, clicks, scroll, videos, sections and the path to the prihláška
+  const phKey = process.env.NEXT_PUBLIC_POSTHOG_KEY
+  if (phKey) {
+    trackingJs ??= await fs.readFile(path.join(process.cwd(), 'content/tabory-2027/_tracking.js'), 'utf8')
+    const ph = JSON.stringify({ key: phKey, camp: camp.slug }).replace(/</g, '\\u003c')
+    html = html.replace('</body>', () => `<script>window.__T27PH=${ph};</script><script>${trackingJs}</script></body>`)
+  }
   // description, address and share preview (Google, Facebook, WhatsApp) from the camp card
   const card = (cards as { slug: string; intro: string; image: string }[]).find((c) => c.slug === camp.slug)
   if (card && !html.includes('name="description"')) {

@@ -87,7 +87,27 @@ export default function CampCard({ id, name, age, types, displayTypes, price, or
   const hidden = pripravujeme && !unlocked
 
   const href = `/letne-tabory/${id}`
-  const track = () => posthog.capture('camp_viewed', { camp_name: name })
+  const track = () => {
+    try {
+      let filters: Record<string, string> = {}
+      try { filters = JSON.parse(sessionStorage.getItem('t27_list_filters') || '{}') } catch {}
+      const props = {
+        camp_name: name,
+        camp: id,
+        position: typeof index === 'number' ? index + 1 : null,
+        price: price || null,
+        original_price: originalPrice || null,
+        coming_soon: !!pripravujeme,
+        from_page: window.location.pathname,
+        age_filter: filters.age ?? 'all',
+        type_filter: filters.type ?? 'all',
+        date_filter: filters.date ?? 'all',
+      }
+      posthog.capture('camp_viewed', props)
+      // the prihláška shows where the visitor came from
+      sessionStorage.setItem('t27_entry', JSON.stringify({ ...props, at: Date.now() }))
+    } catch {}
+  }
   const discount = originalPrice ? Math.round(euros(originalPrice) - euros(price)) : 0
 
   return (

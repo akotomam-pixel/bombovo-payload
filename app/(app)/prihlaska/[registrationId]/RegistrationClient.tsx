@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import posthog from "posthog-js";
+import { usePrihlaskaTracking } from "@/lib/tabory2027/prihlaskaTracking";
 
 declare global {
   interface Window {
@@ -112,10 +113,20 @@ export default function RegistrationClient({
   }, [isSubmitted]);
   const [tshirtSizes, setTshirtSizes] = useState<{ id: number; nazev: string }[]>([]);
 
+  // PostHog: every step of this prihláška (field names only, never what is typed)
+  const tr = usePrihlaskaTracking({
+    campName, dateStart, dateEnd, price: discountedPrice, originalPrice, registrationId, profisTerminId,
+  });
+
   const [discountStatus, setDiscountStatus] = useState<'idle' | 'applying' | 'applied' | 'error'>('idle');
   const [discountMessage, setDiscountMessage] = useState<string | null>(null);
   const [appliedDiscountParamId, setAppliedDiscountParamId] = useState<number | null>(null);
   const [discountedPriceFromCode, setDiscountedPriceFromCode] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (discountStatus === 'applied' || discountStatus === 'error') tr.discount(discountStatus, discountMessage);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [discountStatus]);
 
   useEffect(() => {
     document.documentElement.style.overflowX = 'hidden';
@@ -140,6 +151,29 @@ export default function RegistrationClient({
   const [birthDateMsg, setBirthDateMsg] = useState<string | null>(null);
   const [birthDate2Msg, setBirthDate2Msg] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  useEffect(() => {
+    if (submitError && !submitError.startsWith('Niektoré povinné')) tr.error(submitError);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [submitError]);
+  useEffect(() => {
+    if (submitErrorNode) tr.error('Termín sa začína veľmi skoro, online prihlásenie nejde');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [submitErrorNode]);
+  useEffect(() => {
+    if (birthDateMsg) tr.error(birthDateMsg, ['birthDate']);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [birthDateMsg]);
+  useEffect(() => {
+    if (birthDate2Msg) tr.error(birthDate2Msg, ['birthDate2']);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [birthDate2Msg]);
+  useEffect(() => {
+    // errors that come back from Profis (wrong PSČ, phone, email); not the "please fill in" ones
+    for (const [k, m] of Object.entries(fieldErrors)) {
+      if (!/^Prosím (vyplňte|zaškrtnite|zadajte správne)/.test(m)) tr.error(m, [k]);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fieldErrors]);
 
   // Split date inputs (DD / MM / YYYY) — avoids the Mac browser date-picker confusion
   const [bd1, setBd1] = useState({ d: '', m: '', y: '' });
@@ -191,6 +225,7 @@ export default function RegistrationClient({
     else { setBirthDate2Error(false); setBirthDate2Msg(null); }
     const iso = makeDateISO(next.d, next.m, next.y);
     setFormData(prev => ({ ...prev, [fieldName]: iso }));
+    tr.touch(fieldName);
     // Auto-advance focus
     if (part === 'day' && val.length === 2) mRef.current?.focus();
     if (part === 'month' && val.length === 2) yRef.current?.focus();
@@ -210,6 +245,9 @@ export default function RegistrationClient({
   ) => {
     const { name, value, type } = e.target;
     clearFieldError(name);
+    if (type === "checkbox") tr.touch(name, (e.target as HTMLInputElement).checked);
+    else if (name === 'tshirtSize' || name === 'tshirtSize2') tr.touch(name, tshirtSizes.find(t => String(t.id) === value)?.nazev ?? value);
+    else tr.touch(name, value);
     if (type === "checkbox") {
       setFormData({ ...formData, [name]: (e.target as HTMLInputElement).checked });
     } else {
@@ -264,6 +302,7 @@ export default function RegistrationClient({
       req('tshirtSize2', formData.tshirtSize2);
     }
     if (Object.keys(errors).length > 0) {
+      tr.validationFailed(Object.keys(errors));
       setFieldErrors(errors);
       setSubmitError('Niektoré povinné polia nie sú vyplnené. Označili sme ich červenou.');
       const firstKey = Object.keys(errors)[0];
@@ -332,6 +371,7 @@ export default function RegistrationClient({
       setIsSubmitted(true);
       return;
     }
+    tr.submitClicked();
     setSubmitError(null);
     setSubmitErrorNode(null);
     setBirthDateError(false);
@@ -570,7 +610,15 @@ export default function RegistrationClient({
       // (legacy flow — useful until all camps have profisTerminId populated)
 
       posthog.identify(formData.email);
-      posthog.capture('booking_submitted');
+      posthog.capture('booking_submitted', tr.submitted({
+        second_child: !!formData.hasSecondChild,
+        children: formData.hasSecondChild ? 2 : 1,
+        insurance: !!formData.insurance,
+        discount_code_used: discountStatus === 'applied',
+        photo_consent: formData.photoConsent,
+        tshirt_size: tshirtSizes.find(t => String(t.id) === formData.tshirtSize)?.nazev ?? formData.tshirtSize,
+        food_intolerance: formData.hasIntolerance === 'ano',
+      }));
 
       // Attribution funnel — fire-and-forget, never blocks/breaks a real booking.
       fetch('/api/track', {

@@ -1,6 +1,7 @@
 'use client'
 
-import { useMemo, useState, useEffect, Suspense } from 'react'
+import { useMemo, useState, useEffect, useRef, Suspense } from 'react'
+import posthog from 'posthog-js'
 import { useSearchParams } from 'next/navigation'
 import TopBar from '@/components/TopBar'
 import Header from '@/components/Header'
@@ -37,7 +38,10 @@ function CampsContent({ camps, heroData }: Props) {
     if (date) setSelectedDate(date)
   }, [searchParams])
 
+  // PostHog: which filter was changed, to what, and how many camps were left
+  const lastFilters = useRef<{ age: string; type: string; date: string } | null>(null)
   const handleClearFilters = () => {
+    try { posthog.capture('camp_list_filters_cleared') } catch {}
     setSelectedAge('all')
     setSelectedType('all')
     setSelectedDate('all')
@@ -62,6 +66,28 @@ function CampsContent({ camps, heroData }: Props) {
       // Off-season camps sink to the bottom; order is otherwise preserved.
       .sort((a, b) => Number(a.poSezone ?? false) - Number(b.poSezone ?? false))
   }, [camps, selectedAge, selectedType, selectedDate])
+
+  useEffect(() => {
+    const now = { age: selectedAge, type: selectedType, date: selectedDate }
+    const prev = lastFilters.current
+    lastFilters.current = now
+    if (!prev) return
+    const changed = (Object.keys(now) as (keyof typeof now)[]).filter((k) => now[k] !== prev[k])
+    if (!changed.length) return
+    try {
+      for (const k of changed) {
+        posthog.capture('camp_list_filter_changed', {
+          filter: k === 'age' ? 'vek' : k === 'type' ? 'typ' : 'termín',
+          value: now[k],
+          age_filter: now.age,
+          type_filter: now.type,
+          date_filter: now.date,
+          camps_shown: filteredCamps.length,
+        })
+      }
+      sessionStorage.setItem('t27_list_filters', JSON.stringify(now))
+    } catch {}
+  }, [selectedAge, selectedType, selectedDate, filteredCamps.length])
 
   return (
     <div className="min-h-screen flex flex-col bg-white">
