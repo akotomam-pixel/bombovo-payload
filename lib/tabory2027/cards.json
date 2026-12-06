@@ -2,76 +2,91 @@
  {
   "slug": "babinec",
   "intro": "Letný tábor pre dievčatá od 10 do 16 rokov, kde sa môžeš vyhrať s módou, účesmi aj líčením. S babami v tvojom veku si užiješ beauty workshopy, módnu prehliadku aj nekonečné večerné rozhovory pod hviezdami.",
-  "image": "/tabory-2027/img/babinec26-44-337bfdda16-850.webp"
+  "image": "/tabory-2027/img/babinec26-44-337bfdda16-850.webp",
+  "image2": "/tabory-2027/img/babinec26-02-0502b56fe7-850.webp"
  },
  {
   "slug": "chlapinec",
   "intro": "Letný tábor pre chlapcov od 10 do 16 rokov, kde z cudzích chalanov za pár dní vznikne pravá partia. Zabojuješ v sumo oblekoch, prebehneš mariňácku prekážkovú dráhu a s tímom postavíš v lese vlastný dom.",
-  "image": "/tabory-2027/img/chlapinec26-hero-e1032165d9-850.webp"
+  "image": "/tabory-2027/img/chlapinec26-hero-e1032165d9-850.webp",
+  "image2": "/tabory-2027/img/chlapinec26-10-6689d4b33c-850.webp"
  },
  {
   "slug": "stastna-plutva",
   "intro": "Letný tábor pre deti od 6 do 10 rokov, ktorý prináša prvé kroky k samostatnosti zabalené do veľkého príbehu. Podložený psychologickým výskumom, náš tábor vtiahne deti do príbehu o Nemovi a Dory a rozvíja ich schopnosť tráviť čas bez mamy. Zatiaľ čo sa kúpu v bazéne a hrajú nové hry.",
-  "image": "/tabory-2027/img/plutva26-01-25e8eebac4-850.webp"
+  "image": "/tabory-2027/img/plutva26-01-25e8eebac4-850.webp",
+  "image2": "/tabory-2027/img/plutva26-02-b861a0a1cd-850.webp"
  },
  {
   "slug": "tanecna-planeta",
   "intro": "Letný tanečný tábor pre deti od 11 do 16 rokov. Na workshopoch s lektormi si vyskúšaš contemporary, hip-hop aj spoločenské tance a so svojím tímom vymyslíš vlastnú choreografiu, ktorú zatancuješ na piatkovom galavečeri.",
-  "image": "/tabory-2027/img/tp-02-7243-f87961dfa5-850.webp"
+  "image": "/tabory-2027/img/tp-02-7243-f87961dfa5-850.webp",
+  "image2": "/tabory-2027/img/tp-01-8849-f2430e6e63-850.webp"
  },
  {
   "slug": "woodkemp",
   "intro": "Letný tábor pre deti od 9 do 16 rokov. Zaži týždeň, počas ktorého sa les stane tvojím ihriskom a bunker tvojím druhým domovom!",
-  "image": "/tabory-2027/img/woodcamp26-01-6a67bfbed1-850.webp"
+  "image": "/tabory-2027/img/woodcamp26-01-6a67bfbed1-850.webp",
+  "image2": "/tabory-2027/img/woodcamp26-14-f2251a7c32-850.webp"
  },
  {
   "slug": "ready-player-one",
   "intro": "Letný tábor pre hráčov od 10 do 16 rokov, kde sa tvoje najobľúbenejšie počítačové a mobilné hry menia na veľké tímové hry vonku. So svojím tímom obsadzuješ zóny, postupuješ do vyšších levelov a zbieraš body za splnené úlohy.",
-  "image": "/tabory-2027/img/rpo26-03-a46cd54dae-850.webp"
+  "image": "/tabory-2027/img/rpo26-03-a46cd54dae-850.webp",
+  "image2": "/tabory-2027/img/rpo26-07-2a0411c4d3-850.webp"
  },
  {
   "slug": "kazdy-den-novy-zazitok",
   "intro": "Letný zážitkový tábor pre deti od 7 do 14 rokov, v ktorom každý deň zažiješ niečo nové. Vyskúšaj si, aké je to byť lovcom duchov, indiánom alebo kovbojom na Divokom západe.",
-  "image": "/tabory-2027/img/kdnz26-01-1aeaf4e3dc-850.webp"
+  "image": "/tabory-2027/img/kdnz26-01-1aeaf4e3dc-850.webp",
+  "image2": "/tabory-2027/img/kdnz26-02-44a56497b1-850.webp"
  },
  {
   "slug": "fest-animator-fest",
   "intro": "Letný tábor Bombovo pre teenagerov od 13 do 17 rokov. Týždeň originálnych táborových hier, tematických dní, diskotéky a večerov pri ohni.",
-  "image": "/tabory-2027/img/fest26-hero-5c9c66bf47-850.webp"
+  "image": "/tabory-2027/img/fest26-hero-5c9c66bf47-850.webp",
+  "image2": "/tabory-2027/img/fest26-004-8b19a086ce-850.webp"
  },
  {
   "slug": "artlantida",
   "intro": "Letný umelecký tábor pre deti od 11 do 17 rokov. Zaži týždeň plný kreativity a spoznaj rôzne druhy umenia. Naučíš sa nové techniky a vyskúšaš si ich pri vlastnej tvorbe.",
-  "image": "/tabory-2027/img/artlantida26-01-90d694feba-850.webp"
+  "image": "/tabory-2027/img/artlantida26-01-90d694feba-850.webp",
+  "image2": "/tabory-2027/img/artlantida26-02-93d84154dc-850.webp"
  },
  {
   "slug": "anglicke-leto",
   "intro": "Letný anglický tábor pre deti od 8 do 12 rokov. Celý týždeň sa hráš a súťažíš s ostatnými deťmi po anglicky a domov sa vrátiš s lepšou angličtinou.",
-  "image": "/tabory-2027/img/anglicky26-hero-5714e88989-850.webp"
+  "image": "/tabory-2027/img/anglicky26-hero-5714e88989-850.webp",
+  "image2": "/tabory-2027/img/leto26-13-09b605bde1-850.webp"
  },
  {
   "slug": "sportove-hry-olympu",
   "intro": "Letný športový tábor pre deti od 8 do 14 rokov. Zaži týždeň, počas ktorého si zašportuješ a zasúťažíš ako hrdina z gréckych bájí. Každý deň spoznáš jedného z gréckych bohov a zahráš si netradičné športové hry.",
-  "image": "/tabory-2027/img/olymp26-01-e2872e779d-850.webp"
+  "image": "/tabory-2027/img/olymp26-01-e2872e779d-850.webp",
+  "image2": "/tabory-2027/img/olymp26-02-0ffd1f9089-850.webp"
  },
  {
   "slug": "ked-sa-zotmie",
   "intro": "Letný strašidelný tábor pre deti od 8 do 14 rokov, ktoré sa radi trochu boja. S tímom lovíš duchov, hľadáš stopy v temnom lese, prežívaš zombie nákazu a každý večer o deviatej počúvaš ďalšiu časť strašidelného príbehu.",
-  "image": "/tabory-2027/img/kedsazotmie26-47-47cc1570b0-850.webp"
+  "image": "/tabory-2027/img/kedsazotmie26-47-47cc1570b0-850.webp",
+  "image2": "/tabory-2027/img/kedsazotmie26-02-739adbc943-850.webp"
  },
  {
   "slug": "fantasticky-stredovek",
   "intro": "Letný fantasy tábor pre deti od 10 do 14 rokov. Celý týždeň hráš za vlastnú postavu, s tímom lúštiš hlavolamy na zakliatych miestach, na dielňach si vyskúšaš, ako sa žilo v stredoveku, a v piatok spolu porazíte monštrum, ktoré vás naháňa celý týždeň.",
-  "image": "/tabory-2027/img/stredovek26-01-5c9ef46572-850.webp"
+  "image": "/tabory-2027/img/stredovek26-01-5c9ef46572-850.webp",
+  "image2": "/tabory-2027/img/stredovek26-12-5f9487d4a5-850.webp"
  },
  {
   "slug": "jumanji",
   "intro": "Letný dobrodružný tábor pre deti od 10 do 16 rokov. Zaži týždeň, počas ktorého sa les zmení na džungľu a ty sa ocitneš priamo vo veľkej hre!",
-  "image": "/tabory-2027/img/jumanji26-hero-e4bfc76af2-850.webp"
+  "image": "/tabory-2027/img/jumanji26-hero-e4bfc76af2-850.webp",
+  "image2": "/tabory-2027/img/jumanji26-02-0ad18088c6-850.webp"
  },
  {
   "slug": "bombovoland",
   "intro": "Letný tábor pre deti od 7 do 14 rokov, kde každý deň zažiješ niečo iné: súťaže, tvorivé dielne, bitku s farebným práškom aj bazén. Celý týždeň pritom so svojím tímom zbieraš kľúčiky a v piatok s nimi v lese hľadáte poklad.",
-  "image": "/tabory-2027/img/bombovoland26-hero-ae1917334d-850.webp"
+  "image": "/tabory-2027/img/bombovoland26-hero-ae1917334d-850.webp",
+  "image2": "/tabory-2027/img/bombovoland26-02-f51dee07f1-850.webp"
  }
 ]

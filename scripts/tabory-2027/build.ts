@@ -221,7 +221,7 @@ async function main() {
   console.log(`images: ${imgMap.size}`)
 
   const fontCss: Record<string, string> = {}
-  const cards: { slug: string; intro: string; image: string }[] = []
+  const cards: { slug: string; intro: string; image: string; image2: string }[] = []
   const tmp = path.join(PUB, '_build')
   fs.mkdirSync(tmp, { recursive: true })
   const server = await startServer(path.join(ROOT, 'public'))
@@ -296,7 +296,12 @@ async function main() {
       s = deferize(eagerize(s))
       const lcpBase = (lcp.match(/\/img\/([A-Za-z0-9._-]+)\.webp$/) || [])[1]
       snap.firstImg = lcp
-      cards.push({ slug: camp.slug, intro: snap.intro, image: lcpBase && responsive.has(lcpBase + '.webp') ? `${BASE}/img/${lcpBase}-850.webp` : lcp })
+      const cardImage = lcpBase && responsive.has(lcpBase + '.webp') ? `${BASE}/img/${lcpBase}-850.webp` : lcp
+      // second photo for the camp-list card (shown on hover): gallery photo 2 (or 3 if 2 is the card photo)
+      const galPhoto = (n: number) => { const m = snap.body.match(new RegExp('aria-label="Otvoriť fotku ' + n + '">\\s*<img[^>]*?(?:data-lsrc|src)="' + BASE + '/img/([A-Za-z0-9._-]+)\\.webp"')); return m && responsive.has(m[1] + '.webp') ? `${BASE}/img/${m[1]}-850.webp` : '' }
+      let image2 = galPhoto(2)
+      if (image2 === cardImage) image2 = galPhoto(3)
+      cards.push({ slug: camp.slug, intro: snap.intro, image: cardImage, image2 })
       ;(snap as any).preload = lcp
         ? (lcpBase && responsive.has(lcpBase + '.webp')
           ? `<link rel="preload" as="image" href="${lcp}" imagesrcset="${BASE}/img/${lcpBase}-700.webp 700w, ${BASE}/img/${lcpBase}-850.webp 850w, ${lcp} 1400w" imagesizes="(max-width: 700px) 280px, 50vw" fetchpriority="high">`

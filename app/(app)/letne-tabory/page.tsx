@@ -129,6 +129,7 @@ function camps2027(all: Camp[]): Camp[] {
       }).filter((x): x is string => !!x))],
       description: card?.intro ?? '',
       image: card?.image ?? old?.image ?? '',
+      image2: (card as { image2?: string } | undefined)?.image2 || undefined,
       // before the public launch: grey "Pripravujeme" cards; after it: normal cards
       pripravujeme: !t27Launched(),
     }

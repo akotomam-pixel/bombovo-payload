@@ -24,6 +24,8 @@ interface CampCardProps {
   index: number
   description: string
   image: string
+  /** Second photo, faded in on mouse hover (computers only). */
+  image2?: string
   /**
    * Whole camp is closed for the season — greys the card and drops the price
    * + CTA. Not the same as a single termín being `vypredané`.
@@ -44,7 +46,7 @@ function euros(value: string): number {
  * read as one site. Camp-specific bits stay: age + camp types row and the
  * short description.
  */
-export default function CampCard({ id, name, age, types, displayTypes, price, originalPrice, description, image, index, poSezone = false, pripravujeme = false }: CampCardProps) {
+export default function CampCard({ id, name, age, types, displayTypes, price, originalPrice, description, image, image2, index, poSezone = false, pripravujeme = false }: CampCardProps) {
   const getTypeIcon = (type: string) => {
     switch (type) {
       case 'Akčný':
@@ -145,6 +147,19 @@ export default function CampCard({ id, name, age, types, displayTypes, price, or
             // summer 2027 photos are already resized WebP files (public/tabory-2027)
             unoptimized={image.startsWith('/tabory-2027/')}
           />
+          {/* Hover on a computer: the second gallery photo fades in */}
+          {image2 && !poSezone && !hidden && (
+            <Image
+              src={image2}
+              alt=""
+              aria-hidden
+              fill
+              className="object-cover opacity-0 transition-[opacity,transform] duration-500 ease-out [@media(hover:hover)]:group-hover:opacity-100 group-hover:scale-[1.05]"
+              sizes="(max-width: 768px) 100vw, 33vw"
+              loading="lazy"
+              unoptimized={image2.startsWith('/tabory-2027/')}
+            />
+          )}
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/25 via-black/0 to-black/0" />
 
           {!poSezone && discount > 0 && (

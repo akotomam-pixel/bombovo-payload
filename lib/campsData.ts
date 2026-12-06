@@ -45,6 +45,7 @@ export interface Camp {
   dates: string[]
   description: string
   image: string
+  image2?: string // second photo, shown on hover (summer 2027 cards)
   /**
    * Whole camp is closed for the season (not running now, nothing on sale) —
    * distinct from a single termín being `vypredane`. Greys the whole card.
