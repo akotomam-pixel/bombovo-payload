@@ -12,6 +12,7 @@ import HomePageButtons from '@/components/HomePageButtons'
 import HeroSection from '@/components/HeroSection'
 import ReviewCarousel from '@/components/ReviewCarousel'
 import TopCampsWithSearch from '@/components/TopCampsWithSearch'
+import { randomHomeCamps } from '@/lib/tabory2027/homeCamps'
 import FourReasons from '@/components/FourReasons'
 import SkolyVPrirode from '@/components/SkolyVPrirode'
 import GiveawaySection from '@/components/GiveawaySection'
@@ -130,7 +131,7 @@ export default async function Home() {
       <div className="bg-bombovo-gray">
         <TopCampsWithSearch
           headline={hp?.featuredCampsHeadline ?? 'Naše Najpredávanejšie Tábory V Roku 2026'}
-          featuredCamps={hp?.featuredCamps ?? []}
+          featuredCamps={randomHomeCamps(3)}
         />
       </div>
 
