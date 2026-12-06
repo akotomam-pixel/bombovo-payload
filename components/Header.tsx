@@ -105,7 +105,9 @@ export default function Header() {
                     className="w-[101px] h-[101px] overflow-hidden flex items-center justify-center"
                   >
                     <Image
-                      src="/images/hat1.jpg"
+                      src="/images/bombovo-logo-202.webp"
+                      unoptimized
+                      priority
                       alt="Bombovo Logo"
                       width={101}
                       height={101}
@@ -365,7 +367,9 @@ export default function Header() {
           <Link href="/" onClick={closeMenu}>
             <div className="w-[45px] h-[45px] overflow-hidden flex items-center justify-center">
               <Image
-                src="/images/hat1.jpg"
+                src="/images/bombovo-logo-202.webp"
+                      unoptimized
+                      priority
                 alt="Bombovo Logo"
                 width={45}
                 height={45}
@@ -417,7 +421,9 @@ export default function Header() {
                 <Link href="/" onClick={closeMenu}>
                   <div className="w-[45px] h-[45px] overflow-hidden flex items-center justify-center">
                     <Image
-                      src="/images/hat1.jpg"
+                      src="/images/bombovo-logo-202.webp"
+                      unoptimized
+                      priority
                       alt="Bombovo Logo"
                       width={45}
                       height={45}
