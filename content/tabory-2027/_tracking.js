@@ -130,6 +130,17 @@
     for (var i = 0; i < terms.length; i++) if (text.indexOf(terms[i].label) === 0) return terms[i]
     return null
   }
+  // the date a button belongs to: the closest parent that mentions exactly one date
+  function termNear(el) {
+    var terms = (window.__T27 && window.__T27.terms) || []
+    for (var n = el; n && n !== document.body; n = n.parentElement) {
+      var txt = n.textContent || ''
+      var hit = terms.filter(function (t) { return txt.indexOf(t.label) >= 0 })
+      if (hit.length === 1) return hit[0]
+      if (hit.length > 1) return null
+    }
+    return null
+  }
   function termProps(t) {
     if (!t) return {}
     return {
@@ -183,6 +194,28 @@
         remember(label + ' (' + base.place + ')')
         savePath({ from_button: label, from_place: base.place, from_section: base.section, term: t2 ? t2.label : null })
         track('camp_reserve_clicked', Object.assign({}, base, termProps(t2)), true)
+      } else if (/^Rezervovať/.test(label) && !href) {
+        // "Rezervovať" buttons that open the prihláška by script (date window, phone bar)
+        var t5 = termNear(el) || lastPicked
+        if (t5 && t5.href) {
+          remember('Rezervovať (' + t5.label + ')')
+          savePath({ from_button: label, from_place: base.place, from_section: base.section, date_picker_opened_from: pickerFrom, term: t5.label })
+          track('camp_reserve_clicked', Object.assign({}, base, termProps(t5), { date_picker_opened_from: pickerFrom }), true)
+        } else {
+          base.which_button = nthOf(el, 'button, a', label)
+          pickerFrom = base.place + ' / ' + base.section + ' / tlačidlo č. ' + base.which_button
+          remember('Rezervovať → termíny (' + base.place + ')')
+          track('camp_date_picker_opened', base)
+        }
+      } else if (/^(Next slide|Previous slide|Ďalšia fotka|Predošlá fotka|Predchádzajúca fotka)$/.test(label)) {
+        track('camp_photo_swiped', Object.assign(base, { direction: /Next|Ďalšia/.test(label) ? 'next' : 'previous' }))
+      } else if (/^(Ďalšie video|Predchádzajúce video|Ďalšie videá|Predchádzajúce videá)$/.test(label)) {
+        track('camp_video_swiped', Object.assign(base, { direction: /^Ďalš/.test(label) ? 'next' : 'previous' }))
+      } else if (href && /\/letne-tabory\/[a-z-]+\/pribeh-/.test(href)) {
+        remember('príbeh: ' + href.split('/').pop())
+        track('camp_story_opened', Object.assign(base, { story: href.split('/').pop() }))
+      } else if (/^(Ďalší príbeh|Predchádzajúci príbeh)$/.test(label)) {
+        track('camp_story_swiped', Object.assign(base, { direction: /^Ďalší/.test(label) ? 'next' : 'previous' }))
       } else if (el.closest('#rezervacia') && termByLabel(label)) {
         var t3 = termByLabel(label)
         lastPicked = t3
