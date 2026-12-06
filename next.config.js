@@ -5,6 +5,7 @@ const nextConfig = {
   // Hidden summer 2027 camp pages are plain HTML files read at request time.
   outputFileTracingIncludes: {
     '/t27/[slug]': ['./content/tabory-2027/**/*'],
+    '/letne-tabory/[campId]/[pribeh]': ['./content/tabory-2027/**/*'],
   },
   async headers() {
     return [

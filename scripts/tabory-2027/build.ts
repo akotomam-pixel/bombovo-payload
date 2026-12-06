@@ -24,6 +24,7 @@ import os from 'node:os'
 import sharp from 'sharp'
 import puppeteer from 'puppeteer'
 import { CAMPS_2027 } from '../../lib/tabory2027/data'
+import { FEST_BLOGS } from './build-blog'
 
 const ROOT = process.cwd()
 const CANVAS = process.argv[2] || path.join(os.homedir(), 'Desktop/bombovo/Canvas/project')
@@ -161,6 +162,8 @@ function transform(src: string, file: string): string {
   s = must(s, 'position: sticky; top: 24px', 'position: sticky; top: calc(var(--bbh-h, 0px) + 24px)', 'sticky price box', file)
   // the canvas menu goes; the real website menu is added around the page
   s = must(s, /\s*<!-- NAV -->\s*<header[\s\S]*?<\/header>/, '', 'canvas menu', file)
+  // FEST story cards (canvas links to Blog*.dc.html) → the exported stories (build-blog.ts)
+  for (const b of FEST_BLOGS) s = s.split(`href="${b.file}.dc.html"`).join(`href="/letne-tabory/fest-animator-fest/${b.slug}"`).split(`href: '${b.file}.dc.html'`).join(`href: '/letne-tabory/fest-animator-fest/${b.slug}'`)
   // top menu → real website links
   for (const [label, href] of Object.entries(NAV)) {
     s = s.replace(new RegExp(`<a href="#top"([^>]*)>${label}</a>`), `<a href="${href}"$1>${label}</a>`)
