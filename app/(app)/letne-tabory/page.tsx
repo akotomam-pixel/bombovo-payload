@@ -11,6 +11,7 @@ import { camps as hardcodedCamps, type Camp } from '@/lib/campsData'
 import { CAMPS_2027, oldPriceFor } from '@/lib/tabory2027/data'
 import { t27Launched } from '@/lib/tabory2027/gate'
 import cards2027 from '@/lib/tabory2027/cards.json'
+import { HOVER_PHOTO_POS } from '@/lib/tabory2027/cardPhotos'
 import CampsClient from './CampsClient'
 
 interface HeroData {
@@ -130,6 +131,7 @@ function camps2027(all: Camp[]): Camp[] {
       description: card?.intro ?? '',
       image: card?.image ?? old?.image ?? '',
       image2: (card as { image2?: string } | undefined)?.image2 || undefined,
+      image2Pos: HOVER_PHOTO_POS[c.slug],
       // before the public launch: grey "Pripravujeme" cards; after it: normal cards
       pripravujeme: !t27Launched(),
     }

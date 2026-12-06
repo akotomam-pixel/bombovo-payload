@@ -26,6 +26,8 @@ interface CampCardProps {
   image: string
   /** Second photo, faded in on mouse hover (computers only). */
   image2?: string
+  /** Framing of image2 (CSS object-position), e.g. '50% 10%' */
+  image2Pos?: string
   /**
    * Whole camp is closed for the season — greys the card and drops the price
    * + CTA. Not the same as a single termín being `vypredané`.
@@ -46,7 +48,7 @@ function euros(value: string): number {
  * read as one site. Camp-specific bits stay: age + camp types row and the
  * short description.
  */
-export default function CampCard({ id, name, age, types, displayTypes, price, originalPrice, description, image, image2, index, poSezone = false, pripravujeme = false }: CampCardProps) {
+export default function CampCard({ id, name, age, types, displayTypes, price, originalPrice, description, image, image2, image2Pos, index, poSezone = false, pripravujeme = false }: CampCardProps) {
   const getTypeIcon = (type: string) => {
     switch (type) {
       case 'Akčný':
@@ -157,6 +159,7 @@ export default function CampCard({ id, name, age, types, displayTypes, price, or
               className="object-cover opacity-0 transition-[opacity,transform] duration-500 ease-out [@media(hover:hover)]:group-hover:opacity-100 group-hover:scale-[1.05]"
               sizes="(max-width: 768px) 100vw, 33vw"
               loading="lazy"
+              style={image2Pos ? { objectPosition: image2Pos } : undefined}
               unoptimized={image2.startsWith('/tabory-2027/')}
             />
           )}
