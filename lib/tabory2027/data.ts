@@ -71,7 +71,7 @@ export const CAMPS_2027: Camp2027[] = [
   },
   {
     slug: 'ready-player-one', file: 'ReadyPlayerOne', name: 'Ready Player One', age: '10 až 16 rokov', location: LOMY, oldPrice: 429,
-    terms: [t(1127, 49, '18.07.2027', '24.07.2027', 379, 30), t(1128, null, '08.08.2027', '14.08.2027', 379, 30, { ready: false })],
+    terms: [t(1127, 49, '18.07.2027', '24.07.2027', 379, 30), t(1128, 49, '08.08.2027', '14.08.2027', 379, 30)],
   },
   {
     slug: 'kazdy-den-novy-zazitok', file: 'KazdyDenNovyZazitok', name: 'Každý deň nový zážitok', age: '7 až 14 rokov', location: LOMY, oldPrice: 449,
