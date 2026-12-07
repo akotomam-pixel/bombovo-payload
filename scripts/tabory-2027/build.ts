@@ -23,7 +23,7 @@ import http from 'node:http'
 import os from 'node:os'
 import sharp from 'sharp'
 import puppeteer from 'puppeteer'
-import { CAMPS_2027 } from '../../lib/tabory2027/data'
+import { CAMPS_2027, oldPriceFor } from '../../lib/tabory2027/data'
 import { FEST_BLOGS } from './build-blog'
 
 const ROOT = process.cwd()
@@ -249,7 +249,7 @@ async function main() {
         s = s.replace(comic[0], `@font-face{font-family:'Comic Neue';font-weight:700;font-display:swap;src:url(${BASE}/fonts/comicneue-700.woff2) format('woff2')}`)
       }
       // sample data for the snapshot (every date open, no sign-ups yet)
-      const sample = camp.terms.map((t, i) => ({ id: i + 1, label: [t.od, t.do].map((d) => d.split('.').slice(0, 2).map((n) => parseInt(n, 10) + '.').join(' ')).join(' – '), days: t.days, price: t.price ?? '–', old: t.days === 9 ? 500 : camp.oldPrice, sold: false, soon: !t.ready, seats: t.limit, fresh: true, href: null }))
+      const sample = camp.terms.map((t, i) => ({ id: i + 1, label: [t.od, t.do].map((d) => d.split('.').slice(0, 2).map((n) => parseInt(n, 10) + '.').join(' ')).join(' – '), days: t.days, price: t.price ?? '–', old: oldPriceFor(camp, t), sold: false, soon: !t.ready, seats: t.limit, fresh: true, href: null }))
       const runtime = `<script>window.__resources=window.__resources||{};window.__T27=window.__T27||${JSON.stringify({ terms: sample })};</script>\n<script src="${BASE}/support.js"></script>`
       s = s.replace('<script src="./support.js"></script>', '<!--T27-HEAD-->')
       fs.writeFileSync(path.join(tmp, camp.slug + '.html'), s.replace('<!--T27-HEAD-->', runtime))

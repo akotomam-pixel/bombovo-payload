@@ -142,9 +142,12 @@ export function find2027Term(id: number): { camp: Camp2027; term: Term2027 } | n
 
 // Crossed-out price for one date: each camp has its own; Fest 9 days: 500 €;
 // never at or below the real price.
+// Crossed-out price = price + 70 € on every date of every camp, so the discount
+// is always the same "-70 €" (Matej, 7. 12. 2026). camp.oldPrice is only the
+// fallback for a date Profis has no price for yet.
+export const DISCOUNT_2027 = 70
 export function oldPriceFor(camp: Camp2027, term: Term2027): number {
-  if (term.days === 9) return 500
-  return term.price != null && term.price >= camp.oldPrice ? term.price + 60 : camp.oldPrice
+  return term.price != null ? term.price + DISCOUNT_2027 : camp.oldPrice
 }
 
 // Discount codes that work only for the summer 2027 camps (Matej, 6. 12. 2026:
