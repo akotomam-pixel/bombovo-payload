@@ -22,6 +22,8 @@ export type Term2027 = {
   price: number | null // € from Profis (CenaOd); null = not in Profis yet
   limit: number
   soft?: boolean
+  // only for camps held at two places (Bombovo Land): which hotel this date is at
+  place?: 'lomy' | 'mh'
   ready?: boolean
 }
 
@@ -37,6 +39,7 @@ export type Camp2027 = {
 
 const LOMY = 'Horský hotel Lomy'
 const MH = 'Hotel Martinské Hole'
+export const PLACE_NAME: Record<'lomy' | 'mh', string> = { lomy: LOMY, mh: MH }
 
 const t = (
   id: number,
@@ -110,7 +113,8 @@ export const CAMPS_2027: Camp2027[] = [
   },
   {
     slug: 'bombovoland', file: 'BombovoLand', name: 'Bombovo Land', age: '7 až 14 rokov', location: MH, oldPrice: 459,
-    terms: [t(1161, 64, '18.07.2027', '24.07.2027', 399, 10, { soft: true }), t(1162, 64, '08.08.2027', '14.08.2027', 399, 10, { soft: true })],
+    // July runs at both places (the page asks which one), August only at Martinské Hole
+    terms: [t(1160, 63, '18.07.2027', '24.07.2027', 399, 10, { soft: true, place: 'lomy' }), t(1161, 64, '18.07.2027', '24.07.2027', 399, 10, { soft: true, place: 'mh' }), t(1162, 64, '08.08.2027', '14.08.2027', 399, 10, { soft: true, place: 'mh' })],
   },
 ]
 

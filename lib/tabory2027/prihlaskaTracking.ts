@@ -98,7 +98,7 @@ export function usePrihlaskaTracking(info: {
 
   useEffect(() => {
     const path = read<{
-      camp?: string; from_button?: string; from_place?: string; from_section?: string; date_picker_opened_from?: string; term?: string
+      camp?: string; from_button?: string; from_place?: string; from_section?: string; date_picker_opened_from?: string; term?: string; place?: string
       trail?: string[]; seconds_on_camp_page?: number; max_scroll_pct?: number
     }>('t27_path')
     const entry = read<{ camp?: string; position?: number; from_page?: string }>('t27_entry')
@@ -120,6 +120,7 @@ export function usePrihlaskaTracking(info: {
       from_place: path?.from_place ?? null,
       from_section: path?.from_section ?? null,
       date_picker_opened_from: path?.date_picker_opened_from ?? null,
+      place: path?.place ?? null,
       camp_page: path?.camp ?? null,
       seconds_on_camp_page: path?.seconds_on_camp_page ?? null,
       camp_page_scroll_pct: path?.max_scroll_pct ?? null,

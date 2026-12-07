@@ -141,7 +141,8 @@ function transform(src: string, file: string): string {
     "if (sold) return { text: 'Vypredané', color: '#DF2935', dot: '' };\n      if (t.soon) return { text: 'Čoskoro', color: '#6B7280', dot: '' };\n      if (t.seats != null && t.seats <= 3) return { text: t.seats === 1 ? 'Posledné miesto' : 'Posledné ' + t.seats + ' miesta', color: '#DF2935', dot: '#DF2935' };",
     'seatInfo', file)
   // "Rezervovať" in the dates popup opens the sign-up form
-  s = must(s, 'pick: () => this.setState({ picked: t.id, termsOpen: false })',
+  // (pages with goReserve, e.g. Bombovo Land with its place window, open the prihláška themselves)
+  if (!s.includes('const goReserve')) s = must(s, 'pick: () => this.setState({ picked: t.id, termsOpen: false })',
     'pick: () => { if (t.href) { window.location.href = t.href; } else { this.setState({ picked: t.id, termsOpen: false }); } }', 'popup pick', file)
   s = s.replace("btnText: sold ? 'Čakacia listina' : 'Rezervovať'", "btnText: sold ? 'Čakacia listina' : (t.soon ? 'Čoskoro' : 'Rezervovať')")
   // the big "Rezervovať miesto" button opens the sign-up form for the chosen date

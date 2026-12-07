@@ -137,6 +137,8 @@
       var txt = n.textContent || ''
       var hit = terms.filter(function (t) { return txt.indexOf(t.label) >= 0 })
       if (hit.length === 1) return hit[0]
+      // one date at two places (Bombovo Land): the place window opens next
+      if (hit.length > 1 && hit.every(function (t) { return t.label === hit[0].label })) return { label: hit[0].label, multi: true }
       if (hit.length > 1) return null
     }
     return null
@@ -152,10 +154,12 @@
       sold_out: t.sold,
       coming_soon: t.soon,
       profis_term_id: t.href ? Number(t.href.split('/').pop()) : null,
+      place: t.place || null,
     }
   }
   var lastPicked = null
-  var pickerFrom = null // which "Vybrať termín" button opened the dates
+  var pickerFrom = null
+  var placeFor = null // date whose place window is open // which "Vybrať termín" button opened the dates
   var openSection = ''
   var clicks = 0
 
@@ -197,7 +201,11 @@
       } else if (/^Rezervovať/.test(label) && !href) {
         // "Rezervovať" buttons that open the prihláška by script (date window, phone bar)
         var t5 = termNear(el) || lastPicked
-        if (t5 && t5.href) {
+        if (t5 && t5.multi) {
+          placeFor = t5.label
+          remember('Rezervovať → výber miesta (' + t5.label + ')')
+          track('camp_place_window_opened', Object.assign(base, { term: t5.label }))
+        } else if (t5 && t5.href) {
           remember('Rezervovať (' + t5.label + ')')
           savePath({ from_button: label, from_place: base.place, from_section: base.section, date_picker_opened_from: pickerFrom, term: t5.label })
           track('camp_reserve_clicked', Object.assign({}, base, termProps(t5), { date_picker_opened_from: pickerFrom }), true)
@@ -207,6 +215,16 @@
           remember('Rezervovať → termíny (' + base.place + ')')
           track('camp_date_picker_opened', base)
         }
+      } else if (/^Vybrať (Lomy|Martinské Hole)$/.test(label)) {
+        // place window: the chosen place opens the prihláška
+        var key = /Lomy/.test(label) ? 'lomy' : 'mh'
+        var all = (window.__T27 && window.__T27.terms) || []
+        var t6 = null
+        for (var q = 0; q < all.length; q++) if (all[q].place === key && (!placeFor || all[q].label === placeFor)) { t6 = all[q]; break }
+        remember('miesto: ' + (key === 'lomy' ? 'Lomy' : 'Martinské Hole') + (t6 ? ' (' + t6.label + ')' : ''))
+        savePath({ from_button: label, from_place: base.place, from_section: base.section, date_picker_opened_from: pickerFrom, term: t6 ? t6.label : placeFor, place: key })
+        track('camp_place_chosen', Object.assign({}, base, termProps(t6 || {}), { place: key }))
+        if (t6) track('camp_reserve_clicked', Object.assign({}, base, termProps(t6), { place: key, date_picker_opened_from: pickerFrom }), true)
       } else if (/^(Next slide|Previous slide|Ďalšia fotka|Predošlá fotka|Predchádzajúca fotka)$/.test(label)) {
         track('camp_photo_swiped', Object.assign(base, { direction: /Next|Ďalšia/.test(label) ? 'next' : 'previous' }))
       } else if (/^(Ďalšie video|Predchádzajúce video|Ďalšie videá|Predchádzajúce videá)$/.test(label)) {

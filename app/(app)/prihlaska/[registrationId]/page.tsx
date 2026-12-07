@@ -9,7 +9,7 @@ import { getCampDetails } from "@/data/camps";
 import { camps as allCamps } from "@/lib/campsData";
 import RegistrationClient from "./RegistrationClient";
 import { TRACK_COOKIE, parseTrackCookie, logTrackEvent } from "@/lib/trackEvents";
-import { find2027Term, oldPriceFor } from "@/lib/tabory2027/data";
+import { find2027Term, oldPriceFor, PLACE_NAME } from "@/lib/tabory2027/data";
 import { T27_COOKIE, isT27Unlocked } from "@/lib/tabory2027/gate";
 
 interface MatchedData {
@@ -67,7 +67,7 @@ async function findIn2027(registrationId: string): Promise<MatchedData | null> {
   const { camp, term } = hit;
   return {
     campName: camp.name,
-    campLocation: camp.location,
+    campLocation: term.place ? PLACE_NAME[term.place] : camp.location,
     dateStart: term.od,
     dateEnd: term.do,
     originalPrice: oldPriceFor(camp, term).toFixed(2) + " €",
