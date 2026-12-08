@@ -57,3 +57,7 @@ html {
   background: #2960db;
 }
 
+
+/* Prihláška: the discount-code price strip drops in */
+@keyframes zkdrop { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .animate-\[zkdrop_\.4s_ease-out_both\] { animation: none !important; } }

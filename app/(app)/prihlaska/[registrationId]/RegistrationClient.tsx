@@ -122,6 +122,10 @@ export default function RegistrationClient({
   const [discountMessage, setDiscountMessage] = useState<string | null>(null);
   const [appliedDiscountParamId, setAppliedDiscountParamId] = useState<number | null>(null);
   const [discountedPriceFromCode, setDiscountedPriceFromCode] = useState<string | null>(null);
+  // € taken off per child by the applied code (from Profis's "Sleva" line)
+  const [codeOff, setCodeOff] = useState(0);
+  const euro = (s: string) => Number(String(s).replace(/[^0-9.,-]/g, '').replace(',', '.')) || 0;
+  const fmt = (n: number) => n.toFixed(2) + ' €';
 
   useEffect(() => {
     if (discountStatus === 'applied' || discountStatus === 'error') tr.discount(discountStatus, discountMessage);
@@ -349,10 +353,10 @@ export default function RegistrationClient({
         }),
       });
       const kalData = await kalRes.json();
-      if (kalData.kalkulace?.celkemCena) {
-        const mena = kalData.kalkulace.mena ?? '€';
-        setDiscountedPriceFromCode(`${kalData.kalkulace.celkemCena} ${mena}`);
-      }
+      const persons = Math.max(1, birthDates.length);
+      const off = Math.abs(Number(kalData.kalkulace?.sleva) || 0) / persons;
+      setCodeOff(off);
+      setDiscountedPriceFromCode(off > 0 ? fmt(euro(discountedPrice) - off) : null);
 
       setDiscountStatus('applied');
       setDiscountMessage('Zľavový kód bol úspešne uplatnený!');
@@ -729,6 +733,9 @@ export default function RegistrationClient({
   const ageErrorMsg = ageRange
     ? `Tento tábor je pre deti vo veku ${ageRange.min}–${ageRange.max} rokov, prosím skontrolujte zadaný dátum narodenia dieťaťa.`
     : 'Prosím skontrolujte zadaný dátum narodenia dieťaťa.';
+
+  const codeApplied = discountStatus === 'applied' && codeOff > 0;
+  const priceNow = euro(discountedPrice) - (codeApplied ? codeOff : 0);
 
   return (
     <div className="min-h-screen flex flex-col bg-bombovo-gray max-w-[100vw] overflow-x-hidden">
@@ -1459,6 +1466,7 @@ export default function RegistrationClient({
                         setDiscountMessage(null);
                         setAppliedDiscountParamId(null);
                         setDiscountedPriceFromCode(null);
+                        setCodeOff(0);
                       }
                     }}
                     placeholder="Zadajte zľavový kód"
@@ -1477,6 +1485,13 @@ export default function RegistrationClient({
                   <p className={`mt-2 text-sm font-medium ${discountStatus === 'applied' ? 'text-green-600' : 'text-red-600'}`}>
                     {discountMessage}
                   </p>
+                )}
+                {discountStatus === 'applied' && codeOff > 0 && (
+                  <div className="mt-3 flex flex-wrap items-center gap-3 rounded-2xl bg-gray-100 px-4 py-3 animate-[zkdrop_.4s_ease-out_both]">
+                    <span className="text-sm font-semibold text-gray-600">Cena tábora</span>
+                    <CountDown from={euro(discountedPrice)} to={euro(discountedPrice) - codeOff} decimals={0} className="text-3xl font-extrabold tabular-nums" doneClassName="text-bombovo-red" />
+                    <span className="rounded-full bg-green-600 px-3 py-1 text-sm font-extrabold text-white">−{Math.round(codeOff)} € kód</span>
+                  </div>
                 )}
               </div>
 
@@ -1571,6 +1586,45 @@ export default function RegistrationClient({
                 />
               </div>
 
+              {/* Price summary (above the send button) */}
+              <div className="mb-6 bg-white rounded-3xl border-4 border-bombovo-yellow p-6 md:p-8">
+                <h2 className="text-2xl font-bold text-bombovo-dark mb-4">Cenový prehľad</h2>
+                <div className="space-y-2">
+                  <div className="flex justify-between items-center">
+                    <span className="text-bombovo-dark">Cena tábora:</span>
+                    <span className="text-lg font-semibold text-bombovo-dark line-through">{originalPrice}</span>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span className={`text-bombovo-dark ${codeApplied ? '' : 'font-bold'}`}>Zľavnená cena:</span>
+                    <span className={codeApplied ? 'text-lg font-semibold text-gray-400 line-through decoration-bombovo-red decoration-2' : 'text-2xl font-bold text-bombovo-red'}>{discountedPrice}</span>
+                  </div>
+                  {codeApplied && (
+                    <div className="flex justify-between items-center">
+                      <span className="font-bold text-green-600">Cena s kódom „{formData.discountCode.trim().toUpperCase()}“:</span>
+                      <CountDown from={euro(discountedPrice)} to={priceNow} decimals={2} className="text-2xl font-bold text-bombovo-red tabular-nums" />
+                    </div>
+                  )}
+                  {discountStatus === 'applied' && !codeApplied && (
+                    <div className="flex justify-between items-center text-sm text-green-600 font-semibold">
+                      <span>Zľavový kód „{formData.discountCode.toUpperCase()}":</span>
+                      <span>uplatnený ✓</span>
+                    </div>
+                  )}
+                  {formData.insurance && (
+                    <>
+                      <div className="flex justify-between items-center">
+                        <span className="text-bombovo-dark">Cestovné poistenie ECP:</span>
+                        <span className="text-lg font-semibold text-bombovo-dark">+ 4.50 €</span>
+                      </div>
+                      <div className="flex justify-between items-center border-t-2 border-dashed border-gray-200 pt-3 mt-2">
+                        <span className="text-bombovo-dark font-bold">Spolu:</span>
+                        <span className="text-2xl font-bold text-bombovo-dark tabular-nums">{fmt(priceNow + 4.5)}</span>
+                      </div>
+                    </>
+                  )}
+                </div>
+              </div>
+
               {/* Submit */}
               <div className="text-center space-y-4">
                 {(submitError || submitErrorNode) && (
@@ -1589,42 +1643,31 @@ export default function RegistrationClient({
             </form>
           )}
 
-          {/* Price Summary */}
-          {!isSubmitted && (
-            <div className="mt-8 bg-white rounded-3xl border-4 border-bombovo-yellow p-6 md:p-8">
-              <h2 className="text-2xl font-bold text-bombovo-dark mb-4">Cenový prehľad</h2>
-              <div className="space-y-2">
-                <div className="flex justify-between items-center">
-                  <span className="text-bombovo-dark">Cena tábora:</span>
-                  <span className="text-lg font-semibold text-bombovo-dark line-through">
-                    {originalPrice}
-                  </span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-bombovo-dark font-bold">Zľavnená cena:</span>
-                  <span className="text-2xl font-bold text-bombovo-red">
-                    {discountStatus === 'applied' && discountedPriceFromCode ? discountedPriceFromCode : discountedPrice}
-                  </span>
-                </div>
-                {discountStatus === 'applied' && (
-                  <div className="flex justify-between items-center text-sm text-green-600 font-semibold">
-                    <span>Zľavový kód „{formData.discountCode.toUpperCase()}":</span>
-                    <span>uplatnený ✓</span>
-                  </div>
-                )}
-                {formData.insurance && (
-                  <div className="flex justify-between items-center text-sm">
-                    <span className="text-bombovo-dark">Cestovné poistenie ECP:</span>
-                    <span className="text-bombovo-dark">+ 4.50 €</span>
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
         </div>
       </main>
 
       <Footer />
     </div>
   );
+}
+
+// Number that counts down from `from` to `to` once (the discount-code price).
+function CountDown({ from, to, decimals, className, doneClassName }: { from: number; to: number; decimals: number; className?: string; doneClassName?: string }) {
+  const [v, setV] = useState(from);
+  const [done, setDone] = useState(false);
+  useEffect(() => {
+    if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setV(to); setDone(true); return; }
+    setDone(false);
+    let raf = 0;
+    const t0 = performance.now();
+    const step = (t: number) => {
+      const p = Math.min(1, (t - t0) / 1100), e = 1 - Math.pow(1 - p, 3);
+      setV(from - (from - to) * e);
+      if (p < 1) raf = requestAnimationFrame(step); else setDone(true);
+    };
+    const start = setTimeout(() => { raf = requestAnimationFrame(step); }, 250);
+    return () => { clearTimeout(start); cancelAnimationFrame(raf); };
+  }, [from, to]);
+  const shown = decimals === 0 ? Math.round(v) + ' €' : (done ? to : Math.round(v)).toFixed(decimals) + ' €';
+  return <span className={`${className ?? ''} transition-colors duration-500 ${done && doneClassName ? doneClassName : ''}`}>{shown}</span>;
 }

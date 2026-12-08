@@ -232,10 +232,19 @@ export async function POST(req: NextRequest) {
     console.log('[kalkulace] Kalkulace response:', xml.slice(0, 800))
 
     const rawKombinace = extractTag(xml, 'id_SkupinaSlevaKombinace')
+    // Profis answers with price lines: <Cena><Cena>379.00</Cena>…<Typ>ZakladniCena</Typ></Cena>,
+    // and a discount code adds <Typ>Sleva</Typ> with a negative amount. Total = sum of all lines.
+    let total = 0, sleva = 0, lines = 0
+    for (const m of xml.matchAll(/<Cena>\s*<Cena>(-?[\d.]+)<\/Cena>[\s\S]*?<Typ>(\w+)<\/Typ>/g)) {
+      const v = Number(m[1]); if (!Number.isFinite(v)) continue
+      total += v; lines++
+      if (m[2] === 'Sleva') sleva += v
+    }
 
     return NextResponse.json({
       kalkulace: {
-        celkemCena: extractTag(xml, 'CelkemCena'),
+        celkemCena: extractTag(xml, 'CelkemCena') ?? (lines ? total.toFixed(2) : null),
+        sleva: lines ? Number(sleva.toFixed(2)) : 0,
         cenaOsoba: extractTag(xml, 'CenaOsoba'),
         id_SkupinaSlevaKombinace: rawKombinace ? Number(rawKombinace) : 0,
         mena: extractTag(xml, 'Mena'),
