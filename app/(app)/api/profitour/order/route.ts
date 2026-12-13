@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { soapCall, extractTag, escapeXml } from '@/lib/profis'
 import { claimCampSlot, releaseCampSlot, markTermSoldOut } from '@/lib/campCapacity'
 import { lookupDiscountParamId } from '@/lib/profisDiscount'
-import { CODES_ONLY_2027, isCamp2027Term } from '@/lib/tabory2027/data'
+import { CODES_ONLY_2027, CODE_EXPIRED_MESSAGE, CODE_EXPIRES_AT, codeExpired, isCamp2027Term } from '@/lib/tabory2027/data'
 
 // Profis's ObecList is every town in Slovakia (~11 000 rows, ~1 MB) and barely ever
 // changes, so keep the parsed PSČ → id_Obec map in memory for a day instead of
@@ -81,6 +81,19 @@ export async function POST(req: NextRequest) {
         if ((await lookupDiscountParamId(kod)) === input.id_SkupinaSlevaParametr) {
           console.warn('[order] 2027-only code', kod, 'dropped for term', input.id_Termin)
           input.id_SkupinaSlevaParametr = undefined
+        }
+      } catch {}
+    }
+  }
+
+  // An expired code (e.g. LETO2027 after 14. 12. 2026 00:00) is refused even if the
+  // form was opened and the code applied before the deadline.
+  if (input.id_SkupinaSlevaParametr) {
+    for (const kod of Object.keys(CODE_EXPIRES_AT)) {
+      if (!codeExpired(kod)) continue
+      try {
+        if ((await lookupDiscountParamId(kod)) === input.id_SkupinaSlevaParametr) {
+          return NextResponse.json({ error: CODE_EXPIRED_MESSAGE + ' Vymažte ho, prosím, a prihlášku odošlite znova.' }, { status: 400 })
         }
       } catch {}
     }

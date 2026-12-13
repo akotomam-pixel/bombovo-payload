@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { lookupDiscountParamId } from '@/lib/profisDiscount'
-import { CODES_ONLY_2027, isCamp2027Term } from '@/lib/tabory2027/data'
+import { CODES_ONLY_2027, CODE_EXPIRED_MESSAGE, codeExpired, isCamp2027Term } from '@/lib/tabory2027/data'
 
 export async function POST(req: NextRequest) {
   let body: { kod?: string; id_Termin?: number | null }
@@ -17,6 +17,10 @@ export async function POST(req: NextRequest) {
 
   // Normalize to uppercase so "bombovo" / "Bombovo" / "BOMBOVO" all match
   const normalizedKod = kod.trim().toUpperCase()
+
+  if (codeExpired(normalizedKod)) {
+    return NextResponse.json({ error: CODE_EXPIRED_MESSAGE }, { status: 400 })
+  }
 
   // LETO2027 is only for the summer 2027 camps (not Zimný FEST etc.)
   if (CODES_ONLY_2027.has(normalizedKod) && !isCamp2027Term(Number(body.id_Termin) || null)) {

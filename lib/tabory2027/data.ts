@@ -154,6 +154,17 @@ export function oldPriceFor(camp: Camp2027, term: Term2027): number {
 // LETO2027 must not work for Zimný FEST or anything else).
 export const CODES_ONLY_2027 = new Set(['LETO2027'])
 
+// When a code stops working on the website (Matej, 13. 12. 2026: LETO2027 ends
+// Monday 14. 12. 2026 at 00:00 Bratislava time = 13. 12. 23:00 UTC).
+// Only the website refuses it; the code itself stays active in Profis.
+export const CODE_EXPIRES_AT: Record<string, string> = { LETO2027: '2026-12-13T23:00:00Z' }
+export const CODE_EXPIRED_MESSAGE = 'Platnosť tohto kódu vypršala.'
+
+export function codeExpired(kod: string, now: Date = new Date()): boolean {
+  const end = CODE_EXPIRES_AT[kod.trim().toUpperCase()]
+  return !!end && now.getTime() >= Date.parse(end)
+}
+
 export function isCamp2027Term(id_Termin: number | null | undefined): boolean {
   if (!id_Termin) return false
   return CAMPS_2027.some((c) => c.terms.some((t) => t.id === id_Termin))
