@@ -48,3 +48,10 @@ repomix-output.txt
 public/images/Deti-hallowen/
 public/images/Fest-halloween/
 public/images/Zimny-fest/
+
+# Sofia chat test conversations (personal data, never commit)
+/sofia-chats
+
+# Local tool files, not part of the website
+/.impeccable/
+/.claude/launch.json
