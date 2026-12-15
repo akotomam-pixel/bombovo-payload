@@ -7,7 +7,8 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { getCampDetails } from "@/data/camps";
 import { camps as allCamps } from "@/lib/campsData";
-import RegistrationClient from "./RegistrationClient";
+import RegistrationClient, { type CheckoutInfo } from "./RegistrationClient";
+import checkoutData from "@/lib/tabory2027/checkout.json";
 import { TRACK_COOKIE, parseTrackCookie, logTrackEvent } from "@/lib/trackEvents";
 import { find2027Term, oldPriceFor, PLACE_NAME } from "@/lib/tabory2027/data";
 import { T27_COOKIE, isT27Unlocked } from "@/lib/tabory2027/gate";
@@ -22,6 +23,7 @@ interface MatchedData {
   profisTerminId?: number | null;
   id_ZajezdHotel?: number | null;
   campAge?: string | null;
+  info?: CheckoutInfo | null;
 }
 
 // Search Payload CMS: iterate all camps and their dates arrays for a matching registrationId
@@ -65,6 +67,7 @@ async function findIn2027(registrationId: string): Promise<MatchedData | null> {
   const cookieStore = await cookies();
   if (!(await isT27Unlocked(cookieStore.get(T27_COOKIE)?.value))) return null;
   const { camp, term } = hit;
+  const c = (checkoutData as Record<string, Omit<CheckoutInfo, "nights"> & { nights: number }>)[camp.slug];
   return {
     campName: camp.name,
     campLocation: term.place ? PLACE_NAME[term.place] : camp.location,
@@ -75,6 +78,8 @@ async function findIn2027(registrationId: string): Promise<MatchedData | null> {
     profisTerminId: term.id,
     id_ZajezdHotel: term.zh,
     campAge: "Pre deti vo veku " + camp.age.replace(" až ", "-"),
+    // nights from the term itself (the 9-day Fest has 8)
+    info: c ? { ...c, nights: Math.max(1, term.days - 1) } : null,
   };
 }
 
@@ -170,6 +175,7 @@ export default async function RegistrationPage({
       profisTerminId={data.profisTerminId ?? null}
       id_ZajezdHotel={data.id_ZajezdHotel ?? null}
       campAge={data.campAge ?? null}
+      info={data.info ?? null}
     />
   );
 }

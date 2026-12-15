@@ -10,11 +10,9 @@ declare global {
     dataLayer: Record<string, unknown>[]
   }
 }
-import Image from "next/image";
 import TopBar from "@/components/TopBar";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import { FaCalendarAlt, FaMapMarkerAlt } from "react-icons/fa";
 
 interface Props {
   campName: string;
@@ -27,7 +25,19 @@ interface Props {
   profisTerminId: number | null;
   id_ZajezdHotel: number | null;
   campAge?: string | null;
+  info?: CheckoutInfo | null;
 }
+
+// What the new prihláška shows for a 2027 camp (lib/tabory2027/checkout.json + the term)
+export type CheckoutInfo = {
+  tint: string;
+  star: string | null;
+  rating: string | null;
+  photos: string[];
+  nights: number;
+  pool: boolean;
+  reviews: { name: string; text: string }[];
+};
 
 export default function RegistrationClient({
   campName,
@@ -40,6 +50,7 @@ export default function RegistrationClient({
   profisTerminId,
   id_ZajezdHotel,
   campAge,
+  info,
 }: Props) {
   const [formData, setFormData] = useState({
     // Informácie zákonného zástupcu
@@ -737,64 +748,148 @@ export default function RegistrationClient({
   const codeApplied = discountStatus === 'applied' && codeOff > 0;
   const priceNow = euro(discountedPrice) - (codeApplied ? codeOff : 0);
 
+  // Free extras shown in the price summary (same for every camp, Matej 15. 12. 2026)
+  const TSHIRT = 20, TRIP = 50;
+  const orig = euro(originalPrice), disc = euro(discountedPrice);
+  const saved = Math.max(0, orig - disc) + TSHIRT + TRIP + (codeApplied ? codeOff : 0);
+  const r0 = (n: number) => Math.round(n) + ' €';
+  const nights = info?.nights ?? 6;
+  const rating = info?.rating ?? '5,0';
+
+  type K = keyof typeof formData;
+  const lab = (k: string, extraBad = false) => `ck-lab${fieldErrors[k] || extraBad ? ' ck-err' : ''}`;
+  const bad = (k: string, extraBad = false) => (fieldErrors[k] || extraBad ? 'ck-bad' : '');
+  const msg = (k: string) => fieldErrors[k] ? <p className="ck-msg">{fieldErrors[k]}</p> : null;
+
+  const txt = (name: K, label: string, o: { type?: string; placeholder?: string } = {}) => (
+    <div id={`field-${name}`} className="ck-fld">
+      <label className={lab(name)} htmlFor={`ck-${name}`}>{label}</label>
+      <input id={`ck-${name}`} type={o.type ?? 'text'} name={name} value={formData[name] as string} onChange={handleInputChange} placeholder={o.placeholder} className={bad(name)} />
+      {msg(name)}
+    </div>
+  );
+
+  const dateBlock = (two: boolean) => {
+    const p = two ? bd2 : bd1, set = two ? setBd2 : setBd1;
+    const f = (two ? 'birthDate2' : 'birthDate') as 'birthDate' | 'birthDate2';
+    const dR = two ? d2Ref : d1Ref, mR = two ? m2Ref : m1Ref, yR = two ? y2Ref : y1Ref;
+    const ageBad = two ? birthDate2Error : birthDateError;
+    const ageMsg = two ? birthDate2Msg : birthDateMsg;
+    const c = bad(f, ageBad);
+    return (
+      <div id={`field-${f}`} className="ck-fld">
+        <label className={lab(f, ageBad)} htmlFor={f}>Dátum Narodenia *</label>
+        <div className="ck-date">
+          <input ref={dR} id={f} type="text" inputMode="numeric" placeholder="DD" maxLength={2} value={p.d} className={c}
+            onChange={e => handleDatePart('day', e.target.value, p, set, f, dR, mR, yR)} />
+          <span>/</span>
+          <input ref={mR} type="text" inputMode="numeric" placeholder="MM" maxLength={2} value={p.m} className={c}
+            onChange={e => handleDatePart('month', e.target.value, p, set, f, dR, mR, yR)}
+            onKeyDown={e => e.key === 'Backspace' && p.m === '' && dR.current?.focus()} />
+          <span>/</span>
+          <input ref={yR} type="text" inputMode="numeric" placeholder="YYYY" maxLength={4} value={p.y} className={`ck-y ${c}`}
+            onChange={e => handleDatePart('year', e.target.value, p, set, f, dR, mR, yR)}
+            onKeyDown={e => e.key === 'Backspace' && p.y === '' && mR.current?.focus()} />
+        </div>
+        {fieldErrors[f] && !ageBad && <p className="ck-msg">{fieldErrors[f]}</p>}
+        {ageBad && <p className="ck-msg">{ageMsg ?? ageErrorMsg}</p>}
+      </div>
+    );
+  };
+
+  const intol = (two: boolean) => {
+    const k = (two ? 'hasIntolerance2' : 'hasIntolerance') as K;
+    const d = (two ? 'intoleranceDetails2' : 'intoleranceDetails') as K;
+    return (
+      <div className="ck-fld">
+        <span className="ck-lab">Intolerancie v stravovaní *</span>
+        <div className="ck-opts">
+          <label className="ck-opt"><input type="radio" name={k} value="ano" checked={formData[k] === 'ano'} onChange={handleInputChange} /> Áno, má intoleranciu / špeciálnu stravu</label>
+          <label className="ck-opt"><input type="radio" name={k} value="nie" checked={formData[k] === 'nie'} onChange={handleInputChange} /> Nie, nemá žiadnu intoleranciu</label>
+        </div>
+        {formData[k] === 'ano' && (
+          <div id={`field-${d}`} className="ck-fld" style={{ marginTop: 12 }}>
+            <label className={lab(d)} htmlFor={`ck-${d}`}>Prosím špecifikujte špeciálnu stravu dieťaťa *</label>
+            <textarea id={`ck-${d}`} name={d} value={formData[d] as string} onChange={handleInputChange} rows={3} className={bad(d)} />
+            {msg(d)}
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  const tshirt = (two: boolean) => {
+    const k = (two ? 'tshirtSize2' : 'tshirtSize') as K;
+    return (
+      <div id={`field-${k}`} className="ck-fld">
+        <label className={lab(k)} htmlFor={`ck-${k}`}>Vyberte veľkosť trička Bombovo *</label>
+        <select id={`ck-${k}`} name={k} value={formData[k] as string} onChange={handleInputChange} className={bad(k)}>
+          <option value="">Zvoľte veľkosť</option>
+          {tshirtSizes.length > 0
+            ? tshirtSizes.map(s => <option key={s.id} value={String(s.id)}>{s.nazev}</option>)
+            : <>
+                <option value="1">122 (7-8 rokov)</option>
+                <option value="2">136 (9-11 rokov)</option>
+                <option value="3">146 (12-14 rokov)</option>
+                <option value="4">S</option>
+                <option value="5">M</option>
+                <option value="6">L</option>
+                <option value="7">XL</option>
+              </>}
+        </select>
+        {msg(k)}
+      </div>
+    );
+  };
+
+  const childFields = (two: boolean) => {
+    const s = two ? '2' : '';
+    return (
+      <>
+        <div className="ck-two">{txt(`childFirstName${s}` as K, 'Meno Dieťaťa *')}{txt(`childLastName${s}` as K, 'Priezvisko Dieťaťa *')}</div>
+        {dateBlock(two)}
+        <div className="ck-two">{txt(`childStreet${s}` as K, 'Ulica dieťaťa *')}{txt(`childStreetNumber${s}` as K, 'Číslo domu *')}</div>
+        <div className="ck-two">{txt(`childCity${s}` as K, 'Mesto *')}{txt(`childZip${s}` as K, 'PSČ *', { placeholder: 'napr. 81101' })}</div>
+        {intol(two)}
+        {txt(`roomWith${s}` as K, 'Ubytovať s (nepovinné)', { placeholder: 'Meno kamaráta/kamarátky' })}
+        {tshirt(two)}
+      </>
+    );
+  };
+
+  const photos = info?.photos ?? [];
+
   return (
-    <div className="min-h-screen flex flex-col bg-bombovo-gray max-w-[100vw] overflow-x-hidden">
+    <div className="min-h-screen flex flex-col bg-white max-w-[100vw] overflow-x-hidden">
+      <style>{CK_CSS}</style>
       <div className="bg-bombovo-gray">
         <TopBar />
       </div>
       <Header />
 
-      <main className="flex-grow py-8 md:py-12 overflow-x-hidden">
-        {/* Header Section */}
-        <div className="mb-8 px-4">
-          <div className="flex items-center justify-center gap-4 mb-6">
-            <div className="flex-shrink-0">
-              <Image
-                src="/images/reservation-icon.png"
-                alt="Reservation Icon"
-                width={80}
-                height={80}
-                className="w-16 h-16 md:w-20 md:h-20 object-contain"
-              />
+      <main className="flex-grow overflow-x-hidden ck">
+        <section className="ck-top" style={{ background: info?.tint ?? '#EEF2DC', paddingBottom: photos.length ? undefined : 48 }}>
+          <h1>Rezervácia Tábora {campName}</h1>
+          <div className="ck-proof">
+            <div className="ck-chip">
+              <svg className="ck-ic" viewBox="0 0 24 24" fill="none" stroke="#3772FF" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3" /><path d="M3.5 10h17M8 3v4M16 3v4" /><circle cx="8.5" cy="14.5" r="1" fill="#3772FF" /><circle cx="12" cy="14.5" r="1" fill="#3772FF" /><circle cx="15.5" cy="14.5" r="1" fill="#3772FF" /></svg>
+              {dateStart} - {dateEnd}
             </div>
-            <h1 className="text-2xl md:text-5xl font-bold text-bombovo-dark relative">
-              Rezervácia Tábora {campName}
-              <svg
-                className="absolute left-0 -bottom-2 w-full"
-                viewBox="0 0 400 12"
-                preserveAspectRatio="none"
-                style={{ height: "12px" }}
-              >
-                <path
-                  d="M 0 8 Q 50 2, 100 6 T 200 6 T 300 6 T 400 8"
-                  stroke="#DF2935"
-                  strokeWidth="3"
-                  fill="none"
-                  strokeLinecap="round"
-                />
-              </svg>
-            </h1>
-          </div>
-
-          <div className="flex flex-col md:flex-row items-center justify-center gap-4 md:gap-8 text-bombovo-dark mt-8">
-            <div className="flex items-center gap-3">
-              <FaCalendarAlt className="text-bombovo-yellow text-2xl" />
-              <span className="text-lg md:text-xl font-bold">
-                {dateStart} - {dateEnd}
-              </span>
-            </div>
-            <div className="flex items-center gap-3">
-              <FaMapMarkerAlt className="text-bombovo-yellow text-2xl" />
-              <span className="text-lg md:text-xl font-bold">
-                {campLocation}
-              </span>
+            <div className="ck-chip">
+              <svg className="ck-ic" viewBox="0 0 24 24" fill="none" stroke="#3772FF" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.6" /></svg>
+              {campLocation}
             </div>
           </div>
-        </div>
+        </section>
+        {photos.length > 0 && (
+          <div className="ck-strip">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            {photos.map((src, i) => <img key={src} src={src} alt={`Deti na tábore ${campName}`} loading={i < 3 ? 'eager' : 'lazy'} />)}
+          </div>
+        )}
 
-        {/* Success box — wider than the form, outside max-w-4xl */}
-        {isSubmitted && (
-          <div className="mx-auto px-4 sm:px-6 lg:px-8" style={{maxWidth: '1064px'}}>
+        {isSubmitted ? (
+          <div className="mx-auto px-4 sm:px-6 lg:px-8" style={{ maxWidth: '1064px' }}>
             <div className="bg-white rounded-3xl border-4 border-bombovo-blue p-6 md:p-8 my-12">
               <div className="text-center py-16 space-y-6">
                 <h2 className="text-2xl md:text-4xl font-bold text-bombovo-dark mb-6 md:whitespace-nowrap">
@@ -805,851 +900,361 @@ export default function RegistrationClient({
                 </p>
                 <p className="text-base md:text-lg text-bombovo-dark leading-relaxed">
                   Ak máte nejaké ďalšie otázky, prosím neváhajte nás kontaktovať na email:{" "}
-                  <a href="mailto:bombovo@bombovo.sk" className="text-bombovo-red font-semibold hover:underline">
-                    bombovo@bombovo.sk
-                  </a>{" "}
+                  <a href="mailto:bombovo@bombovo.sk" className="text-bombovo-red font-semibold hover:underline">bombovo@bombovo.sk</a>{" "}
                   alebo na čísle{" "}
-                  <a href="tel:+421915774213" className="text-bombovo-red font-semibold hover:underline">
-                    +421 915 774 213
-                  </a>
+                  <a href="tel:+421915774213" className="text-bombovo-red font-semibold hover:underline">+421 915 774 213</a>
                 </p>
               </div>
             </div>
           </div>
-        )}
+        ) : (
+          <section className={`ck-co${photos.length ? ' ck-after-strip' : ''}`}>
+            <div className="ck-l">
+              <form className="ck-lin" onSubmit={handleSubmit} noValidate>
+                <HeldTimer />
 
-        {/* Form Container */}
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          {!isSubmitted && (
-            <form
-              onSubmit={handleSubmit}
-              noValidate
-              className="bg-white rounded-3xl border-4 border-bombovo-blue p-6 md:p-8"
-            >
-              {/* Informácie Zákonného Zástupcu */}
-              <div className="mb-8">
-                <h2 className="text-2xl font-bold text-bombovo-dark mb-6">
-                  Informácie Zákonného Zástupcu
-                </h2>
-                <div className="space-y-4">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div id="field-parentFirstName">
-                      <label className={`block font-semibold mb-2 ${fieldErrors.parentFirstName ? 'text-red-600' : 'text-bombovo-dark'}`}>
-                        Meno *
-                      </label>
-                      <input
-                        type="text"
-                        name="parentFirstName"
-                        value={formData.parentFirstName}
-                        onChange={handleInputChange}
-                        required
-                        className={`w-full px-4 py-3 border-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-bombovo-yellow ${fieldErrors.parentFirstName ? 'border-red-500' : 'border-bombovo-blue'}`}
-                      />
-                      {fieldErrors.parentFirstName && <p className="mt-1 text-sm text-red-600 font-medium">{fieldErrors.parentFirstName}</p>}
-                    </div>
-                    <div id="field-parentLastName">
-                      <label className={`block font-semibold mb-2 ${fieldErrors.parentLastName ? 'text-red-600' : 'text-bombovo-dark'}`}>
-                        Priezvisko *
-                      </label>
-                      <input
-                        type="text"
-                        name="parentLastName"
-                        value={formData.parentLastName}
-                        onChange={handleInputChange}
-                        required
-                        className={`w-full px-4 py-3 border-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-bombovo-yellow ${fieldErrors.parentLastName ? 'border-red-500' : 'border-bombovo-blue'}`}
-                      />
-                      {fieldErrors.parentLastName && <p className="mt-1 text-sm text-red-600 font-medium">{fieldErrors.parentLastName}</p>}
-                    </div>
-                  </div>
-                  <div className="grid grid-cols-[2fr_1fr] gap-4">
-                    <div id="field-street">
-                      <label className={`block font-semibold mb-2 ${fieldErrors.street ? 'text-red-600' : 'text-bombovo-dark'}`}>
-                        Ulica *
-                      </label>
-                      <input
-                        type="text"
-                        name="street"
-                        value={formData.street}
-                        onChange={handleInputChange}
-                        required
-                        className={`w-full px-4 py-3 border-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-bombovo-yellow ${fieldErrors.street ? 'border-red-500' : 'border-bombovo-blue'}`}
-                      />
-                      {fieldErrors.street && <p className="mt-1 text-sm text-red-600 font-medium">{fieldErrors.street}</p>}
-                    </div>
-                    <div id="field-streetNumber">
-                      <label className={`block font-semibold mb-2 ${fieldErrors.streetNumber ? 'text-red-600' : 'text-bombovo-dark'}`}>
-                        Číslo domu *
-                      </label>
-                      <input
-                        type="text"
-                        name="streetNumber"
-                        value={formData.streetNumber}
-                        onChange={handleInputChange}
-                        required
-                        className={`w-full px-4 py-3 border-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-bombovo-yellow ${fieldErrors.streetNumber ? 'border-red-500' : 'border-bombovo-blue'}`}
-                      />
-                      {fieldErrors.streetNumber && <p className="mt-1 text-sm text-red-600 font-medium">{fieldErrors.streetNumber}</p>}
-                    </div>
-                  </div>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div id="field-city">
-                      <label className={`block font-semibold mb-2 ${fieldErrors.city ? 'text-red-600' : 'text-bombovo-dark'}`}>
-                        Mesto *
-                      </label>
-                      <input
-                        type="text"
-                        name="city"
-                        value={formData.city}
-                        onChange={handleInputChange}
-                        required
-                        className={`w-full px-4 py-3 border-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-bombovo-yellow ${fieldErrors.city ? 'border-red-500' : 'border-bombovo-blue'}`}
-                      />
-                      {fieldErrors.city && <p className="mt-1 text-sm text-red-600 font-medium">{fieldErrors.city}</p>}
-                    </div>
-                    <div id="field-zip">
-                      <label className={`block font-semibold mb-2 ${fieldErrors.zip ? 'text-red-600' : 'text-bombovo-dark'}`}>
-                        PSČ *
-                      </label>
-                      <input
-                        type="text"
-                        name="zip"
-                        value={formData.zip}
-                        onChange={handleInputChange}
-                        required
-                        className={`w-full px-4 py-3 border-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-bombovo-yellow ${fieldErrors.zip ? 'border-red-500' : 'border-bombovo-blue'}`}
-                      />
-                      {fieldErrors.zip && <p className="mt-1 text-sm text-red-600 font-medium">{fieldErrors.zip}</p>}
-                    </div>
-                  </div>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div id="field-phone">
-                      <label className={`block font-semibold mb-2 ${fieldErrors.phone ? 'text-red-600' : 'text-bombovo-dark'}`}>
-                        Telefón *
-                      </label>
-                      <input
-                        type="tel"
-                        name="phone"
-                        value={formData.phone}
-                        onChange={handleInputChange}
-                        required
-                        className={`w-full px-4 py-3 border-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-bombovo-yellow ${fieldErrors.phone ? 'border-red-500' : 'border-bombovo-blue'}`}
-                      />
-                      {fieldErrors.phone && <p className="mt-1 text-sm text-red-600 font-medium">{fieldErrors.phone}</p>}
-                    </div>
-                    <div id="field-email">
-                      <label className={`block font-semibold mb-2 ${fieldErrors.email ? 'text-red-600' : 'text-bombovo-dark'}`}>
-                        Email *
-                      </label>
-                      <input
-                        type="email"
-                        name="email"
-                        value={formData.email}
-                        onChange={handleInputChange}
-                        required
-                        className={`w-full px-4 py-3 border-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-bombovo-yellow ${fieldErrors.email ? 'border-red-500' : 'border-bombovo-blue'}`}
-                      />
-                      {fieldErrors.email && <p className="mt-1 text-sm text-red-600 font-medium">{fieldErrors.email}</p>}
-                    </div>
-                  </div>
-                </div>
-              </div>
+                <h2>Informácie Zákonného Zástupcu</h2>
+                <div className="ck-two">{txt('parentFirstName', 'Meno *')}{txt('parentLastName', 'Priezvisko *')}</div>
+                <div className="ck-two">{txt('street', 'Ulica *')}{txt('streetNumber', 'Číslo domu *')}</div>
+                <div className="ck-two">{txt('city', 'Mesto *')}{txt('zip', 'PSČ *')}</div>
+                <div className="ck-two">{txt('phone', 'Telefón *', { type: 'tel' })}{txt('email', 'Email *', { type: 'email' })}</div>
 
-              {/* Informácie Dieťaťa */}
-              <div className="mb-8">
-                <h2 className="text-2xl font-bold text-bombovo-dark mb-6">
-                  Informácie Dieťaťa
-                </h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-                  <div id="field-childFirstName">
-                    <label className={`block font-semibold mb-2 ${fieldErrors.childFirstName ? 'text-red-600' : 'text-bombovo-dark'}`}>
-                      Meno Dieťaťa *
-                    </label>
-                    <input
-                      type="text"
-                      name="childFirstName"
-                      value={formData.childFirstName}
-                      onChange={handleInputChange}
-                      required
-                      className={`w-full px-4 py-3 border-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-bombovo-yellow ${fieldErrors.childFirstName ? 'border-red-500' : 'border-bombovo-blue'}`}
-                    />
-                    {fieldErrors.childFirstName && <p className="mt-1 text-sm text-red-600 font-medium">{fieldErrors.childFirstName}</p>}
-                  </div>
-                  <div id="field-childLastName">
-                    <label className={`block font-semibold mb-2 ${fieldErrors.childLastName ? 'text-red-600' : 'text-bombovo-dark'}`}>
-                      Priezvisko Dieťaťa *
-                    </label>
-                    <input
-                      type="text"
-                      name="childLastName"
-                      value={formData.childLastName}
-                      onChange={handleInputChange}
-                      required
-                      className={`w-full px-4 py-3 border-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-bombovo-yellow ${fieldErrors.childLastName ? 'border-red-500' : 'border-bombovo-blue'}`}
-                    />
-                    {fieldErrors.childLastName && <p className="mt-1 text-sm text-red-600 font-medium">{fieldErrors.childLastName}</p>}
-                  </div>
-                </div>
-                <div id="field-birthDate" className="mb-4">
-                  <label className={`block font-semibold mb-2 ${birthDateError || fieldErrors.birthDate ? 'text-red-600' : 'text-bombovo-dark'}`}>
-                    Dátum Narodenia *
-                  </label>
-                  <div className="flex items-center gap-2">
-                    <input
-                      ref={d1Ref}
-                      id="birthDate"
-                      type="text"
-                      inputMode="numeric"
-                      placeholder="DD"
-                      maxLength={2}
-                      value={bd1.d}
-                      onChange={e => handleDatePart('day', e.target.value, bd1, setBd1, 'birthDate', d1Ref, m1Ref, y1Ref)}
-                      className={`w-16 px-3 py-3 border-2 rounded-lg text-center focus:outline-none focus:ring-2 focus:ring-bombovo-yellow ${birthDateError || fieldErrors.birthDate ? 'border-red-500' : 'border-bombovo-blue'}`}
-                    />
-                    <span className="text-bombovo-dark font-semibold">/</span>
-                    <input
-                      ref={m1Ref}
-                      type="text"
-                      inputMode="numeric"
-                      placeholder="MM"
-                      maxLength={2}
-                      value={bd1.m}
-                      onChange={e => handleDatePart('month', e.target.value, bd1, setBd1, 'birthDate', d1Ref, m1Ref, y1Ref)}
-                      onKeyDown={e => e.key === 'Backspace' && bd1.m === '' && d1Ref.current?.focus()}
-                      className={`w-16 px-3 py-3 border-2 rounded-lg text-center focus:outline-none focus:ring-2 focus:ring-bombovo-yellow ${birthDateError || fieldErrors.birthDate ? 'border-red-500' : 'border-bombovo-blue'}`}
-                    />
-                    <span className="text-bombovo-dark font-semibold">/</span>
-                    <input
-                      ref={y1Ref}
-                      type="text"
-                      inputMode="numeric"
-                      placeholder="YYYY"
-                      maxLength={4}
-                      value={bd1.y}
-                      onChange={e => handleDatePart('year', e.target.value, bd1, setBd1, 'birthDate', d1Ref, m1Ref, y1Ref)}
-                      onKeyDown={e => e.key === 'Backspace' && bd1.y === '' && m1Ref.current?.focus()}
-                      className={`w-24 px-3 py-3 border-2 rounded-lg text-center focus:outline-none focus:ring-2 focus:ring-bombovo-yellow ${birthDateError || fieldErrors.birthDate ? 'border-red-500' : 'border-bombovo-blue'}`}
-                    />
-                  </div>
-                  {fieldErrors.birthDate && !birthDateError && (
-                    <p className="mt-2 text-sm text-red-600 font-medium">{fieldErrors.birthDate}</p>
-                  )}
-                  {birthDateError && (
-                    <p className="mt-2 text-sm text-red-600 font-medium">{birthDateMsg ?? ageErrorMsg}</p>
-                  )}
-                </div>
-                <div className="grid grid-cols-[2fr_1fr] gap-4 mb-4">
-                  <div id="field-childStreet">
-                    <label className={`block font-semibold mb-2 ${fieldErrors.childStreet ? 'text-red-600' : 'text-bombovo-dark'}`}>
-                      Ulica dieťaťa *
-                    </label>
-                    <input
-                      type="text"
-                      name="childStreet"
-                      value={formData.childStreet}
-                      onChange={handleInputChange}
-                      required
-                      className={`w-full px-4 py-3 border-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-bombovo-yellow ${fieldErrors.childStreet ? 'border-red-500' : 'border-bombovo-blue'}`}
-                    />
-                    {fieldErrors.childStreet && <p className="mt-1 text-sm text-red-600 font-medium">{fieldErrors.childStreet}</p>}
-                  </div>
-                  <div id="field-childStreetNumber">
-                    <label className={`block font-semibold mb-2 ${fieldErrors.childStreetNumber ? 'text-red-600' : 'text-bombovo-dark'}`}>
-                      Číslo domu *
-                    </label>
-                    <input
-                      type="text"
-                      name="childStreetNumber"
-                      value={formData.childStreetNumber}
-                      onChange={handleInputChange}
-                      required
-                      className={`w-full px-4 py-3 border-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-bombovo-yellow ${fieldErrors.childStreetNumber ? 'border-red-500' : 'border-bombovo-blue'}`}
-                    />
-                    {fieldErrors.childStreetNumber && <p className="mt-1 text-sm text-red-600 font-medium">{fieldErrors.childStreetNumber}</p>}
-                  </div>
-                </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div id="field-childCity">
-                    <label className={`block font-semibold mb-2 ${fieldErrors.childCity ? 'text-red-600' : 'text-bombovo-dark'}`}>
-                      Mesto *
-                    </label>
-                    <input
-                      type="text"
-                      name="childCity"
-                      value={formData.childCity}
-                      onChange={handleInputChange}
-                      required
-                      className={`w-full px-4 py-3 border-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-bombovo-yellow ${fieldErrors.childCity ? 'border-red-500' : 'border-bombovo-blue'}`}
-                    />
-                    {fieldErrors.childCity && <p className="mt-1 text-sm text-red-600 font-medium">{fieldErrors.childCity}</p>}
-                  </div>
-                  <div id="field-childZip">
-                    <label className={`block font-semibold mb-2 ${fieldErrors.childZip ? 'text-red-600' : 'text-bombovo-dark'}`}>
-                      PSČ *
-                    </label>
-                    <input
-                      type="text"
-                      name="childZip"
-                      value={formData.childZip}
-                      onChange={handleInputChange}
-                      required
-                      placeholder="napr. 81101"
-                      className={`w-full px-4 py-3 border-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-bombovo-yellow ${fieldErrors.childZip ? 'border-red-500' : 'border-bombovo-blue'}`}
-                    />
-                    {fieldErrors.childZip && <p className="mt-1 text-sm text-red-600 font-medium">{fieldErrors.childZip}</p>}
-                  </div>
-                </div>
-              </div>
+                <h2 className="ck-mt">Informácie Dieťaťa</h2>
+                {childFields(false)}
 
-              {/* Intolerancie */}
-              <div className="mb-8">
-                <label className="block text-bombovo-dark font-semibold mb-3">
-                  Intolerancie v stravovaní *
-                </label>
-                <div className="space-y-3">
-                  <label className="flex items-center gap-3 cursor-pointer">
-                    <input
-                      type="radio"
-                      name="hasIntolerance"
-                      value="ano"
-                      checked={formData.hasIntolerance === "ano"}
-                      onChange={handleInputChange}
-                      className="w-5 h-5 text-bombovo-yellow focus:ring-bombovo-yellow"
-                    />
-                    <span className="text-bombovo-dark">Áno, má intoleranciu / špeciálnu stravu</span>
-                  </label>
-                  <label className="flex items-center gap-3 cursor-pointer">
-                    <input
-                      type="radio"
-                      name="hasIntolerance"
-                      value="nie"
-                      checked={formData.hasIntolerance === "nie"}
-                      onChange={handleInputChange}
-                      className="w-5 h-5 text-bombovo-yellow focus:ring-bombovo-yellow"
-                    />
-                    <span className="text-bombovo-dark">Nie, nemá žiadnu intoleranciu</span>
+                <div className="ck-add2">
+                  <div className="ck-vt">Voliteľné</div>
+                  <label className="ck-chk">
+                    <input type="checkbox" name="hasSecondChild" checked={formData.hasSecondChild} onChange={handleInputChange} />
+                    <span className="ck-pl" aria-hidden="true">+</span> Pridať 2. dieťa (súrodenec)
                   </label>
                 </div>
-                {formData.hasIntolerance === "ano" && (
-                  <div id="field-intoleranceDetails" className="mt-4">
-                    <label className={`block font-semibold mb-2 ${fieldErrors.intoleranceDetails ? 'text-red-600' : 'text-bombovo-dark'}`}>
-                      Prosím špecifikujte špeciálnu stravu dieťaťa *
-                    </label>
-                    <textarea
-                      name="intoleranceDetails"
-                      value={formData.intoleranceDetails}
-                      onChange={handleInputChange}
-                      rows={3}
-                      className={`w-full px-4 py-3 border-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-bombovo-yellow ${fieldErrors.intoleranceDetails ? 'border-red-500' : 'border-bombovo-blue'}`}
-                    />
-                    {fieldErrors.intoleranceDetails && <p className="mt-1 text-sm text-red-600 font-medium">{fieldErrors.intoleranceDetails}</p>}
-                  </div>
-                )}
-              </div>
-
-              {/* Ubytovať s */}
-              <div className="mb-8">
-                <label className="block text-bombovo-dark font-semibold mb-2">
-                  Ubytovať s (nepovinné)
-                </label>
-                <input
-                  type="text"
-                  name="roomWith"
-                  value={formData.roomWith}
-                  onChange={handleInputChange}
-                  placeholder="Meno kamaráta/kamarátky"
-                  className="w-full px-4 py-3 border-2 border-bombovo-blue rounded-lg focus:outline-none focus:ring-2 focus:ring-bombovo-yellow"
-                />
-              </div>
-
-              {/* Veľkosť trička */}
-              <div id="field-tshirtSize" className="mb-8">
-                <label className={`block font-semibold mb-2 ${fieldErrors.tshirtSize ? 'text-red-600' : 'text-bombovo-dark'}`}>
-                  Vyberte veľkosť trička Bombovo *
-                </label>
-                <select
-                  name="tshirtSize"
-                  value={formData.tshirtSize}
-                  onChange={handleInputChange}
-                  required
-                  className={`w-full px-4 py-3 border-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-bombovo-yellow ${fieldErrors.tshirtSize ? 'border-red-500' : 'border-bombovo-blue'}`}
-                >
-                  <option value="">Zvoľte veľkosť</option>
-                  {tshirtSizes.length > 0
-                    ? tshirtSizes.map(s => <option key={s.id} value={String(s.id)}>{s.nazev}</option>)
-                    : <>
-                        <option value="1">122 (7-8 rokov)</option>
-                        <option value="2">136 (9-11 rokov)</option>
-                        <option value="3">146 (12-14 rokov)</option>
-                        <option value="4">S</option>
-                        <option value="5">M</option>
-                        <option value="6">L</option>
-                        <option value="7">XL</option>
-                      </>
-                  }
-                </select>
-                {fieldErrors.tshirtSize && <p className="mt-1 text-sm text-red-600 font-medium">{fieldErrors.tshirtSize}</p>}
-              </div>
-
-              {/* Pridať druhé dieťa */}
-              <div className="mb-8">
-                <div className="border-2 border-dashed border-bombovo-yellow rounded-xl overflow-hidden">
-                  <div className="bg-bombovo-yellow px-4 py-2 text-center">
-                    <span className="text-bombovo-dark font-semibold text-sm">Voliteľné</span>
-                  </div>
-                  <label className="flex items-center gap-3 cursor-pointer p-4 hover:bg-yellow-50 transition-colors">
-                    <input
-                      type="checkbox"
-                      name="hasSecondChild"
-                      checked={formData.hasSecondChild}
-                      onChange={handleInputChange}
-                      className="w-5 h-5 text-bombovo-yellow focus:ring-bombovo-yellow rounded"
-                    />
-                    <span className="text-bombovo-dark font-semibold text-lg flex items-center gap-2">
-                      <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-                      </svg>
-                      Pridať 2. dieťa (súrodenec)
-                    </span>
-                  </label>
-                </div>
-
                 {formData.hasSecondChild && (
-                  <div className="mt-6 p-6 bg-bombovo-gray rounded-xl space-y-6">
-                    <h3 className="text-xl font-bold text-bombovo-dark mb-4">
-                      Informácie 2. Dieťaťa
-                    </h3>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div id="field-childFirstName2">
-                        <label className={`block font-semibold mb-2 ${fieldErrors.childFirstName2 ? 'text-red-600' : 'text-bombovo-dark'}`}>
-                          Meno Dieťaťa *
-                        </label>
-                        <input
-                          type="text"
-                          name="childFirstName2"
-                          value={formData.childFirstName2}
-                          onChange={handleInputChange}
-                          required={formData.hasSecondChild}
-                          className={`w-full px-4 py-3 border-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-bombovo-yellow ${fieldErrors.childFirstName2 ? 'border-red-500' : 'border-bombovo-blue'}`}
-                        />
-                        {fieldErrors.childFirstName2 && <p className="mt-1 text-sm text-red-600 font-medium">{fieldErrors.childFirstName2}</p>}
-                      </div>
-                      <div id="field-childLastName2">
-                        <label className={`block font-semibold mb-2 ${fieldErrors.childLastName2 ? 'text-red-600' : 'text-bombovo-dark'}`}>
-                          Priezvisko Dieťaťa *
-                        </label>
-                        <input
-                          type="text"
-                          name="childLastName2"
-                          value={formData.childLastName2}
-                          onChange={handleInputChange}
-                          required={formData.hasSecondChild}
-                          className={`w-full px-4 py-3 border-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-bombovo-yellow ${fieldErrors.childLastName2 ? 'border-red-500' : 'border-bombovo-blue'}`}
-                        />
-                        {fieldErrors.childLastName2 && <p className="mt-1 text-sm text-red-600 font-medium">{fieldErrors.childLastName2}</p>}
-                      </div>
-                    </div>
-                    <div id="field-birthDate2">
-                      <label className={`block font-semibold mb-2 ${birthDate2Error || fieldErrors.birthDate2 ? 'text-red-600' : 'text-bombovo-dark'}`}>
-                        Dátum Narodenia *
-                      </label>
-                      <div className="flex items-center gap-2">
-                        <input
-                          ref={d2Ref}
-                          id="birthDate2"
-                          type="text"
-                          inputMode="numeric"
-                          placeholder="DD"
-                          maxLength={2}
-                          value={bd2.d}
-                          onChange={e => handleDatePart('day', e.target.value, bd2, setBd2, 'birthDate2', d2Ref, m2Ref, y2Ref)}
-                          className={`w-16 px-3 py-3 border-2 rounded-lg text-center focus:outline-none focus:ring-2 focus:ring-bombovo-yellow ${birthDate2Error || fieldErrors.birthDate2 ? 'border-red-500' : 'border-bombovo-blue'}`}
-                        />
-                        <span className="text-bombovo-dark font-semibold">/</span>
-                        <input
-                          ref={m2Ref}
-                          type="text"
-                          inputMode="numeric"
-                          placeholder="MM"
-                          maxLength={2}
-                          value={bd2.m}
-                          onChange={e => handleDatePart('month', e.target.value, bd2, setBd2, 'birthDate2', d2Ref, m2Ref, y2Ref)}
-                          onKeyDown={e => e.key === 'Backspace' && bd2.m === '' && d2Ref.current?.focus()}
-                          className={`w-16 px-3 py-3 border-2 rounded-lg text-center focus:outline-none focus:ring-2 focus:ring-bombovo-yellow ${birthDate2Error || fieldErrors.birthDate2 ? 'border-red-500' : 'border-bombovo-blue'}`}
-                        />
-                        <span className="text-bombovo-dark font-semibold">/</span>
-                        <input
-                          ref={y2Ref}
-                          type="text"
-                          inputMode="numeric"
-                          placeholder="YYYY"
-                          maxLength={4}
-                          value={bd2.y}
-                          onChange={e => handleDatePart('year', e.target.value, bd2, setBd2, 'birthDate2', d2Ref, m2Ref, y2Ref)}
-                          onKeyDown={e => e.key === 'Backspace' && bd2.y === '' && m2Ref.current?.focus()}
-                          className={`w-24 px-3 py-3 border-2 rounded-lg text-center focus:outline-none focus:ring-2 focus:ring-bombovo-yellow ${birthDate2Error || fieldErrors.birthDate2 ? 'border-red-500' : 'border-bombovo-blue'}`}
-                        />
-                      </div>
-                      {fieldErrors.birthDate2 && !birthDate2Error && (
-                        <p className="mt-2 text-sm text-red-600 font-medium">{fieldErrors.birthDate2}</p>
-                      )}
-                      {birthDate2Error && (
-                        <p className="mt-2 text-sm text-red-600 font-medium">{birthDate2Msg ?? ageErrorMsg}</p>
-                      )}
-                    </div>
-                    <div className="grid grid-cols-[2fr_1fr] gap-4">
-                      <div id="field-childStreet2">
-                        <label className={`block font-semibold mb-2 ${fieldErrors.childStreet2 ? 'text-red-600' : 'text-bombovo-dark'}`}>
-                          Ulica dieťaťa *
-                        </label>
-                        <input
-                          type="text"
-                          name="childStreet2"
-                          value={formData.childStreet2}
-                          onChange={handleInputChange}
-                          required={formData.hasSecondChild}
-                          className={`w-full px-4 py-3 border-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-bombovo-yellow ${fieldErrors.childStreet2 ? 'border-red-500' : 'border-bombovo-blue'}`}
-                        />
-                        {fieldErrors.childStreet2 && <p className="mt-1 text-sm text-red-600 font-medium">{fieldErrors.childStreet2}</p>}
-                      </div>
-                      <div id="field-childStreetNumber2">
-                        <label className={`block font-semibold mb-2 ${fieldErrors.childStreetNumber2 ? 'text-red-600' : 'text-bombovo-dark'}`}>
-                          Číslo domu *
-                        </label>
-                        <input
-                          type="text"
-                          name="childStreetNumber2"
-                          value={formData.childStreetNumber2}
-                          onChange={handleInputChange}
-                          required={formData.hasSecondChild}
-                          className={`w-full px-4 py-3 border-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-bombovo-yellow ${fieldErrors.childStreetNumber2 ? 'border-red-500' : 'border-bombovo-blue'}`}
-                        />
-                        {fieldErrors.childStreetNumber2 && <p className="mt-1 text-sm text-red-600 font-medium">{fieldErrors.childStreetNumber2}</p>}
-                      </div>
-                    </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div id="field-childCity2">
-                        <label className={`block font-semibold mb-2 ${fieldErrors.childCity2 ? 'text-red-600' : 'text-bombovo-dark'}`}>
-                          Mesto *
-                        </label>
-                        <input
-                          type="text"
-                          name="childCity2"
-                          value={formData.childCity2}
-                          onChange={handleInputChange}
-                          required={formData.hasSecondChild}
-                          className={`w-full px-4 py-3 border-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-bombovo-yellow ${fieldErrors.childCity2 ? 'border-red-500' : 'border-bombovo-blue'}`}
-                        />
-                        {fieldErrors.childCity2 && <p className="mt-1 text-sm text-red-600 font-medium">{fieldErrors.childCity2}</p>}
-                      </div>
-                      <div id="field-childZip2">
-                        <label className={`block font-semibold mb-2 ${fieldErrors.childZip2 ? 'text-red-600' : 'text-bombovo-dark'}`}>
-                          PSČ *
-                        </label>
-                        <input
-                          type="text"
-                          name="childZip2"
-                          value={formData.childZip2}
-                          onChange={handleInputChange}
-                          required={formData.hasSecondChild}
-                          placeholder="napr. 81101"
-                          className={`w-full px-4 py-3 border-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-bombovo-yellow ${fieldErrors.childZip2 ? 'border-red-500' : 'border-bombovo-blue'}`}
-                        />
-                        {fieldErrors.childZip2 && <p className="mt-1 text-sm text-red-600 font-medium">{fieldErrors.childZip2}</p>}
-                      </div>
-                    </div>
+                  <div className="ck-kid2">
+                    <h3>Informácie 2. Dieťaťa</h3>
+                    {childFields(true)}
+                  </div>
+                )}
 
-                    <div>
-                      <label className="block text-bombovo-dark font-semibold mb-3">
-                        Intolerancie v stravovaní *
-                      </label>
-                      <div className="space-y-3">
-                        <label className="flex items-center gap-3 cursor-pointer">
-                          <input
-                            type="radio"
-                            name="hasIntolerance2"
-                            value="ano"
-                            checked={formData.hasIntolerance2 === "ano"}
-                            onChange={handleInputChange}
-                            className="w-5 h-5 text-bombovo-yellow focus:ring-bombovo-yellow"
-                          />
-                          <span className="text-bombovo-dark">Áno, má intoleranciu / špeciálnu stravu</span>
-                        </label>
-                        <label className="flex items-center gap-3 cursor-pointer">
-                          <input
-                            type="radio"
-                            name="hasIntolerance2"
-                            value="nie"
-                            checked={formData.hasIntolerance2 === "nie"}
-                            onChange={handleInputChange}
-                            className="w-5 h-5 text-bombovo-yellow focus:ring-bombovo-yellow"
-                          />
-                          <span className="text-bombovo-dark">Nie, nemá žiadnu intoleranciu</span>
-                        </label>
-                      </div>
-                      {formData.hasIntolerance2 === "ano" && (
-                        <div id="field-intoleranceDetails2" className="mt-4">
-                          <label className={`block font-semibold mb-2 ${fieldErrors.intoleranceDetails2 ? 'text-red-600' : 'text-bombovo-dark'}`}>
-                            Prosím špecifikujte špeciálnu stravu dieťaťa *
-                          </label>
-                          <textarea
-                            name="intoleranceDetails2"
-                            value={formData.intoleranceDetails2}
-                            onChange={handleInputChange}
-                            rows={3}
-                            className={`w-full px-4 py-3 border-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-bombovo-yellow ${fieldErrors.intoleranceDetails2 ? 'border-red-500' : 'border-bombovo-blue'}`}
-                          />
-                          {fieldErrors.intoleranceDetails2 && <p className="mt-1 text-sm text-red-600 font-medium">{fieldErrors.intoleranceDetails2}</p>}
-                        </div>
-                      )}
-                    </div>
-
-                    <div>
-                      <label className="block text-bombovo-dark font-semibold mb-2">
-                        Ubytovať s (nepovinné)
-                      </label>
-                      <input
-                        type="text"
-                        name="roomWith2"
-                        value={formData.roomWith2}
-                        onChange={handleInputChange}
-                        placeholder="Meno kamaráta/kamarátky"
-                        className="w-full px-4 py-3 border-2 border-bombovo-blue rounded-lg focus:outline-none focus:ring-2 focus:ring-bombovo-yellow"
-                      />
-                    </div>
-
-                    <div id="field-tshirtSize2">
-                      <label className={`block font-semibold mb-2 ${fieldErrors.tshirtSize2 ? 'text-red-600' : 'text-bombovo-dark'}`}>
-                        Vyberte veľkosť trička Bombovo *
-                      </label>
-                      <select
-                        name="tshirtSize2"
-                        value={formData.tshirtSize2}
-                        onChange={handleInputChange}
-                        required={formData.hasSecondChild}
-                        className={`w-full px-4 py-3 border-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-bombovo-yellow ${fieldErrors.tshirtSize2 ? 'border-red-500' : 'border-bombovo-blue'}`}
-                      >
-                        <option value="">Zvoľte veľkosť</option>
-                        {tshirtSizes.length > 0
-                          ? tshirtSizes.map(s => <option key={s.id} value={String(s.id)}>{s.nazev}</option>)
-                          : <>
-                              <option value="1">122 (7-8 rokov)</option>
-                              <option value="2">136 (9-11 rokov)</option>
-                              <option value="3">146 (12-14 rokov)</option>
-                              <option value="4">S</option>
-                              <option value="5">M</option>
-                              <option value="6">L</option>
-                              <option value="7">XL</option>
-                            </>
+                <div id="field-discountCode" className={`ck-fld${discountStatus === 'applied' ? ' zk-ok' : discountStatus === 'error' ? ' zk-bad' : ''}`}>
+                  <label className="ck-lab" htmlFor="ck-discountCode">Zľavový kupón (nepovinné)</label>
+                  <div className="zk-field">
+                    <input
+                      id="ck-discountCode"
+                      type="text"
+                      name="discountCode"
+                      autoComplete="off"
+                      value={formData.discountCode}
+                      onChange={e => {
+                        handleInputChange(e);
+                        if (discountStatus !== 'idle' && e.target.value.trim().toUpperCase() !== formData.discountCode.trim().toUpperCase()) {
+                          setDiscountStatus('idle');
+                          setDiscountMessage(null);
+                          setAppliedDiscountParamId(null);
+                          setDiscountedPriceFromCode(null);
+                          setCodeOff(0);
                         }
-                      </select>
-                      {fieldErrors.tshirtSize2 && <p className="mt-1 text-sm text-red-600 font-medium">{fieldErrors.tshirtSize2}</p>}
+                      }}
+                      placeholder="Zadajte zľavový kód"
+                    />
+                    <button type="button" className="zk-btn" onClick={handleApplyDiscount} disabled={discountStatus === 'applying' || !formData.discountCode.trim()}>
+                      {discountStatus === 'applying' ? 'Overujem...' : 'Uplatniť'}
+                    </button>
+                  </div>
+                  {discountMessage && <p className="zk-msg">{discountMessage}</p>}
+                  {codeApplied && (
+                    <div className="zk-live">
+                      <span className="lbl">Cena tábora</span>
+                      <CountDown from={disc} to={disc - codeOff} decimals={0} className="zk-num" doneClassName="zk-done" />
+                      <span className="zk-chip">−{Math.round(codeOff)} € kód</span>
                     </div>
-                  </div>
-                )}
-              </div>
-
-              {/* Zľavový kupón */}
-              <div id="field-discountCode" className="mb-8">
-                <label className="block text-bombovo-dark font-semibold mb-2">
-                  Zľavový kupón (nepovinné)
-                </label>
-                <div className="flex gap-2">
-                  <input
-                    type="text"
-                    name="discountCode"
-                    value={formData.discountCode}
-                    onChange={e => {
-                      handleInputChange(e);
-                      if (discountStatus !== 'idle' && e.target.value.trim().toUpperCase() !== formData.discountCode.trim().toUpperCase()) {
-                        setDiscountStatus('idle');
-                        setDiscountMessage(null);
-                        setAppliedDiscountParamId(null);
-                        setDiscountedPriceFromCode(null);
-                        setCodeOff(0);
-                      }
-                    }}
-                    placeholder="Zadajte zľavový kód"
-                    className={`w-1/2 min-w-0 px-4 py-3 border-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-bombovo-yellow sm:flex-1 sm:w-auto ${discountStatus === 'applied' ? 'border-green-500' : discountStatus === 'error' ? 'border-red-500' : 'border-bombovo-blue'}`}
-                  />
-                  <button
-                    type="button"
-                    onClick={handleApplyDiscount}
-                    disabled={discountStatus === 'applying' || !formData.discountCode.trim()}
-                    className="w-1/2 sm:w-auto px-6 py-3 bg-bombovo-yellow border-2 border-bombovo-dark text-bombovo-dark font-bold rounded-lg disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
-                  >
-                    {discountStatus === 'applying' ? 'Overujem...' : 'Uplatniť'}
-                  </button>
+                  )}
                 </div>
-                {discountMessage && (
-                  <p className={`mt-2 text-sm font-medium ${discountStatus === 'applied' ? 'text-green-600' : 'text-red-600'}`}>
-                    {discountMessage}
-                  </p>
-                )}
-                {discountStatus === 'applied' && codeOff > 0 && (
-                  <div className="mt-3 flex flex-wrap items-center gap-3 rounded-2xl bg-gray-100 px-4 py-3 animate-[zkdrop_.4s_ease-out_both]">
-                    <span className="text-sm font-semibold text-gray-600">Cena tábora</span>
-                    <CountDown from={euro(discountedPrice)} to={euro(discountedPrice) - codeOff} decimals={0} className="text-3xl font-extrabold tabular-nums" doneClassName="text-bombovo-red" />
-                    <span className="rounded-full bg-green-600 px-3 py-1 text-sm font-extrabold text-white">−{Math.round(codeOff)} € kód</span>
-                  </div>
-                )}
-              </div>
 
-              {/* Súhlas so zverejnením fotografií */}
-              <div className="mb-8">
-                <label className="block text-bombovo-dark font-semibold mb-3">
-                  Súhlas so zverejnením fotografií *
-                </label>
-                <div className="space-y-3">
-                  <label className="flex items-center gap-3 cursor-pointer">
-                    <input
-                      type="radio"
-                      name="photoConsent"
-                      value="ano"
-                      checked={formData.photoConsent === "ano"}
-                      onChange={handleInputChange}
-                      className="w-5 h-5 text-bombovo-yellow focus:ring-bombovo-yellow"
-                    />
-                    <span className="text-bombovo-dark">Áno</span>
-                  </label>
-                  <label className="flex items-center gap-3 cursor-pointer">
-                    <input
-                      type="radio"
-                      name="photoConsent"
-                      value="nie"
-                      checked={formData.photoConsent === "nie"}
-                      onChange={handleInputChange}
-                      className="w-5 h-5 text-bombovo-yellow focus:ring-bombovo-yellow"
-                    />
-                    <span className="text-bombovo-dark">Nie</span>
-                  </label>
+                <div className="ck-fld">
+                  <span className="ck-lab">Súhlas so zverejnením fotografií *</span>
+                  <div className="ck-row2">
+                    <label className="ck-opt"><input type="radio" name="photoConsent" value="ano" checked={formData.photoConsent === 'ano'} onChange={handleInputChange} /> Áno</label>
+                    <label className="ck-opt"><input type="radio" name="photoConsent" value="nie" checked={formData.photoConsent === 'nie'} onChange={handleInputChange} /> Nie</label>
+                  </div>
+                  <p className="ck-hint">Pri voľbe &ldquo;Nie&rdquo; bude dieťa nosiť červený náramok a nebude na spoločných fotkách.</p>
                 </div>
-                <p className="text-sm text-gray-600 mt-2">
-                  Pri voľbe &ldquo;Nie&rdquo; bude dieťa nosiť červený náramok a nebude na spoločných fotkách.
-                </p>
-              </div>
 
-              {/* GDPR / newsletter súhlas */}
-              <div id="field-gdprConsent" className="mb-8">
-                <label className="flex items-start gap-3 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    name="gdprConsent"
-                    checked={formData.gdprConsent}
-                    onChange={handleInputChange}
-                    required
-                    className="w-5 h-5 mt-1 text-bombovo-yellow focus:ring-bombovo-yellow rounded"
-                  />
-                  <span className={`font-semibold ${fieldErrors.gdprConsent ? 'text-red-600' : 'text-bombovo-dark'}`}>
-                    Súhlasím so zasielaním noviniek v zmysle GDPR dokumentácie *
-                  </span>
+                <div id="field-gdprConsent">
+                  <label className="ck-chk">
+                    <input type="checkbox" name="gdprConsent" checked={formData.gdprConsent} onChange={handleInputChange} />
+                    <span className={fieldErrors.gdprConsent ? 'ck-err' : ''}>Súhlasím so zasielaním noviniek v zmysle GDPR dokumentácie *</span>
+                  </label>
+                  {msg('gdprConsent')}
+                </div>
+                <label className="ck-chk">
+                  <input type="checkbox" name="insurance" checked={formData.insurance} onChange={handleInputChange} />
+                  <span>Mám záujem o komplexné cestovné poistenie ECP (4.50 €)</span>
                 </label>
-                {fieldErrors.gdprConsent && <p className="mt-1 text-sm text-red-600 font-medium">{fieldErrors.gdprConsent}</p>}
-              </div>
 
-              {/* ECP poistenie */}
-              <div className="mb-8">
-                <label className="flex items-center gap-3 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    name="insurance"
-                    checked={formData.insurance}
-                    onChange={handleInputChange}
-                    className="w-5 h-5 text-bombovo-yellow focus:ring-bombovo-yellow rounded"
-                  />
-                  <span className="text-bombovo-dark font-semibold">
-                    Mám záujem o komplexné cestovné poistenie ECP (4.50 €)
-                  </span>
-                </label>
-              </div>
+                <h2 className="ck-mt">Platba</h2>
+                <div className="ck-pay"><i aria-hidden="true" />Zaplatím zálohu min 50 eur a zostatok doplatím najneskôr 2 týždne pred nástupom</div>
+                <div className="ck-fld" style={{ marginTop: 16 }}>
+                  <label className="ck-lab" htmlFor="ck-additionalInfo">Ostatné informácie</label>
+                  <textarea id="ck-additionalInfo" name="additionalInfo" value={formData.additionalInfo} onChange={handleInputChange} rows={3} placeholder="Tu môžete uviesť akékoľvek dodatočné informácie..." />
+                </div>
 
-              {/* Platba */}
-              <div className="mb-8">
-                <h2 className="text-2xl font-bold text-bombovo-dark mb-6">Platba</h2>
-                <p className="text-bombovo-dark">
-                  Zaplatím zálohu min 50 eur a zostatok doplatím najneskôr 2 týždne pred nástupom
-                </p>
-              </div>
-
-              {/* Ostatné informácie */}
-              <div className="mb-8">
-                <label className="block text-bombovo-dark font-semibold mb-2">
-                  Ostatné informácie
-                </label>
-                <textarea
-                  name="additionalInfo"
-                  value={formData.additionalInfo}
-                  onChange={handleInputChange}
-                  rows={4}
-                  placeholder="Tu môžete uviesť akékoľvek dodatočné informácie..."
-                  className="w-full px-4 py-3 border-2 border-bombovo-blue rounded-lg focus:outline-none focus:ring-2 focus:ring-bombovo-yellow"
-                />
-              </div>
-
-              {/* Price summary (above the send button) */}
-              <div className="mb-6 bg-white rounded-3xl border-4 border-bombovo-yellow p-6 md:p-8">
-                <h2 className="text-2xl font-bold text-bombovo-dark mb-4">Cenový prehľad</h2>
-                <div className="space-y-2">
-                  <div className="flex justify-between items-center">
-                    <span className="text-bombovo-dark">Cena tábora:</span>
-                    <span className="text-lg font-semibold text-bombovo-dark line-through">{originalPrice}</span>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <span className={`text-bombovo-dark ${codeApplied ? '' : 'font-bold'}`}>Zľavnená cena:</span>
-                    <span className={codeApplied ? 'text-lg font-semibold text-gray-400 line-through decoration-bombovo-red decoration-2' : 'text-2xl font-bold text-bombovo-red'}>{discountedPrice}</span>
+                <h2 className="ck-mt">Cenový prehľad</h2>
+                <div className="ck-sum">
+                  <div className="ck-ln"><span>Cena tábora:</span><span className="ck-strike">{fmt(orig)}</span></div>
+                  <div className="ck-ln ck-free"><span>Táborové tričko Bombovo</span><span><s>{fmt(TSHIRT)}</s><b>0.00 €</b></span></div>
+                  <div className="ck-ln ck-free"><span>Výlet</span><span><s>{fmt(TRIP)}</s><b>0.00 €</b></span></div>
+                  <div className="ck-ln ck-save"><span>Spolu ušetríte</span><span>{fmt(saved)}</span></div>
+                  <div className="ck-ln">
+                    <span style={{ fontWeight: codeApplied ? 400 : 700 }}>Zľavnená cena:</span>
+                    <span className={codeApplied ? 'zk-was' : 'zk-big'}>{fmt(disc)}</span>
                   </div>
                   {codeApplied && (
-                    <div className="flex justify-between items-center">
-                      <span className="font-bold text-green-600">Cena s kódom „{formData.discountCode.trim().toUpperCase()}“:</span>
-                      <CountDown from={euro(discountedPrice)} to={priceNow} decimals={2} className="text-2xl font-bold text-bombovo-red tabular-nums" />
+                    <div className="ck-ln zk-coderow">
+                      <span>Cena s kódom „{formData.discountCode.trim().toUpperCase()}“:</span>
+                      <CountDown from={disc} to={priceNow} decimals={2} className="zk-big" />
                     </div>
                   )}
                   {discountStatus === 'applied' && !codeApplied && (
-                    <div className="flex justify-between items-center text-sm text-green-600 font-semibold">
-                      <span>Zľavový kód „{formData.discountCode.toUpperCase()}":</span>
-                      <span>uplatnený ✓</span>
-                    </div>
+                    <div className="ck-ln zk-coderow"><span>Zľavový kód „{formData.discountCode.toUpperCase()}“:</span><span>uplatnený ✓</span></div>
                   )}
                   {formData.insurance && (
                     <>
-                      <div className="flex justify-between items-center">
-                        <span className="text-bombovo-dark">Cestovné poistenie ECP:</span>
-                        <span className="text-lg font-semibold text-bombovo-dark">+ 4.50 €</span>
-                      </div>
-                      <div className="flex justify-between items-center border-t-2 border-dashed border-gray-200 pt-3 mt-2">
-                        <span className="text-bombovo-dark font-bold">Spolu:</span>
-                        <span className="text-2xl font-bold text-bombovo-dark tabular-nums">{fmt(priceNow + 4.5)}</span>
-                      </div>
+                      <div className="ck-ln"><span>Cestovné poistenie ECP:</span><span>+ 4.50 €</span></div>
+                      <div className="ck-ln ck-tot"><span>Spolu:</span><span>{fmt(priceNow + 4.5)}</span></div>
                     </>
                   )}
                 </div>
-              </div>
 
-              {/* Submit */}
-              <div className="text-center space-y-4">
-                {(submitError || submitErrorNode) && (
-                  <div className="p-4 bg-red-50 border-2 border-red-400 rounded-xl text-red-700 font-semibold text-sm">
-                    {submitErrorNode ?? submitError}
+                {(submitError || submitErrorNode) && <div className="ck-error">{submitErrorNode ?? submitError}</div>}
+                <button className="ck-send" type="submit" disabled={isSubmitting}>{isSubmitting ? 'Odosielam...' : 'Odoslať rezerváciu'}</button>
+
+                <div className="ck-trust">
+                  {/* eslint-disable @next/next/no-img-element */}
+                  {info?.star && <div><span className="ck-ti"><img src={info.star} alt="" /></span>{rating} z 5</div>}
+                  <div><span className="ck-ti"><img src="/images/checkout/garancia-100.webp" alt="" /></span>Garancia vrátenia peňazí</div>
+                  <div><span className="ck-ti"><img src="/images/checkout/zaloha.webp" alt="" /></span>Záloha len 50 €</div>
+                </div>
+                <figure className="ck-qt">
+                  <img src="/images/checkout/recenzia-google.webp" alt="Recenzia na Google od Marty Antalkovej, 5 z 5 hviezdičiek: Dcéra sa každoročne vracia z tábora nabitá energiou, s kopou zážitkov…" loading="lazy" />
+                  {/* eslint-enable @next/next/no-img-element */}
+                </figure>
+              </form>
+            </div>
+
+            <aside className="ck-r">
+              <div className="ck-rin">
+                <div className="ck-g">
+                  <div className="ck-gt">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src="/images/checkout/garancia-100.webp" alt="Garancia vrátenia peňazí 100 %" />
+                    <h3>Garancia vrátenia peňazí</h3>
                   </div>
-                )}
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="px-12 py-4 bg-bombovo-red border-2 border-bombovo-dark text-white font-bold text-xl rounded-full hover:translate-y-0.5 transition-transform duration-150 disabled:opacity-60 disabled:cursor-not-allowed"
-                >
-                  {isSubmitting ? 'Odosielam...' : 'Odoslať rezerváciu'}
-                </button>
-              </div>
-            </form>
-          )}
+                  <p>Ak sa vášmu dieťaťu na tábore nebude páčiť, môžete si poň kedykoľvek prísť. Peniaze za zvyšné dni vám vrátime v plnej výške. Ak sa rozhodnete rezerváciu zrušiť, peniaze vám vrátime tiež.</p>
+                </div>
 
-        </div>
+                <div className="ck-incl">
+                  <h4>Čo dostane za <s className="ck-was">{r0(orig)}</s> <span className="ck-now">{r0(codeApplied ? priceNow : disc)}</span> <span className="ck-savepill">Ušetríte {Math.round(saved)} €</span></h4>
+                  <ul>
+                    <li className="ck-fr"><span>Táborové tričko Bombovo</span><span className="ck-pr"><s>{TSHIRT} €</s> <b>0 €</b></span></li>
+                    <li className="ck-fr"><span>Výlet/workshop</span><span className="ck-pr"><s>{TRIP} €</s> <b>0 €</b></span></li>
+                    <li>Vyškolení animátori a zdravotník</li>
+                    <li>Ubytovanie na {nights} {nights >= 5 ? 'nocí' : 'noci'}</li>
+                    <li>Strava 5× denne + pitný režim</li>
+                    <li>Celý program</li>
+                    {(info?.pool ?? true) && <li>Vstup do bazéna</li>}
+                    <li>Fotky od fotografov na email</li>
+                  </ul>
+                </div>
+
+                {info && info.reviews.length > 0 && (
+                  <>
+                    <div className="ck-rh">Čo hovoria rodičia a deti</div>
+                    <div className="ck-score"><b>{rating} <span>z 5</span></b><div className="ck-s" aria-label="5 hviezd">★★★★★</div></div>
+                    {info.reviews.map(r => (
+                      <div className="ck-rc" key={r.name}>
+                        <div className="ck-hd"><div className="ck-nm">{r.name}</div><span className="ck-s" aria-label="5 hviezd">★★★★★</span></div>
+                        <p>{r.text}</p>
+                      </div>
+                    ))}
+                  </>
+                )}
+              </div>
+            </aside>
+          </section>
+        )}
       </main>
 
       <Footer />
     </div>
   );
 }
+
+// „Miesto pre vás držíme ešte 10:00“: counts down on screen only (Matej: visual only is fine).
+function HeldTimer() {
+  const [s, setS] = useState(600);
+  useEffect(() => {
+    const t = setInterval(() => setS(v => (v > 0 ? v - 1 : 0)), 1000);
+    return () => clearInterval(t);
+  }, []);
+  return (
+    <div className="ck-held" role="timer">
+      <svg className="ck-hi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5" fill="none" stroke="currentColor" strokeWidth="2.2" /><path d="M12 9.5v4l2.5 2M9.5 3h5M12 3v3" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></svg>
+      <span>Miesto pre vás držíme ešte</span> <b>{Math.floor(s / 60)}:{String(s % 60).padStart(2, '0')}</b>
+    </div>
+  );
+}
+
+const CK_CSS = `
+.ck{color:#080708;line-height:1.6}
+.ck-top{padding:56px 24px 120px;text-align:center}
+.ck-top h1{margin:0;font-size:52px;line-height:1.1;letter-spacing:-.03em;font-weight:800}
+.ck-proof{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin-top:40px}
+.ck-chip{display:flex;align-items:center;gap:10px;background:#fff;border-radius:999px;padding:10px 20px 10px 14px;font-size:16px;font-weight:700;box-shadow:0 1px 0 rgba(8,7,8,.06),0 10px 24px -18px rgba(8,7,8,.45)}
+.ck-ic{width:24px;height:24px;flex:none}
+.ck-strip{display:flex;gap:16px;max-width:1240px;margin:-84px auto 0;padding:0 24px}
+.ck-strip img{flex:1;min-width:0;height:200px;object-fit:cover;border-radius:16px;border:5px solid #fff;box-shadow:0 18px 30px -20px rgba(8,7,8,.55)}
+.ck-strip img:nth-child(1){transform:rotate(-1.6deg)}
+.ck-strip img:nth-child(2){transform:rotate(1.2deg) translateY(6px)}
+.ck-strip img:nth-child(3){transform:rotate(-.8deg)}
+.ck-strip img:nth-child(4){transform:rotate(1.5deg) translateY(4px)}
+.ck-strip img:nth-child(5){transform:rotate(-1.2deg)}
+.ck-co{display:grid;grid-template-columns:53.5% 46.5%;background:linear-gradient(to right,#fff 53.5%,#F6F7F5 53.5%)}
+.ck-l{background:#fff;display:flex;justify-content:flex-end;padding:44px 56px 80px}
+.ck-r{background:#F6F7F5;padding:44px 56px 80px}
+.ck-after-strip .ck-l,.ck-after-strip .ck-r{padding-top:72px}
+.ck-lin{width:100%;max-width:580px}.ck-rin{width:100%;max-width:440px}
+.ck h2{font-size:22px;font-weight:800;letter-spacing:-.01em;margin:0 0 16px;line-height:1.3}
+.ck h2.ck-mt{margin-top:36px}
+.ck-lab{display:block;font-size:14px;font-weight:600;margin-bottom:5px;color:#33373C}
+.ck-err{color:#DF2935!important}
+.ck-msg{margin:5px 0 0;font-size:13px;font-weight:600;color:#DF2935}
+.ck-fld{margin-bottom:14px}
+.ck input[type=text],.ck input[type=email],.ck input[type=tel],.ck textarea,.ck select{width:100%;font:inherit;font-size:15px;padding:11px 13px;border:1.5px solid #D3D6D3;border-radius:10px;background:#fff;color:#080708}
+.ck input:focus,.ck textarea:focus,.ck select:focus{outline:none;border-color:#3772FF;box-shadow:0 0 0 3px rgba(55,114,255,.15)}
+.ck input.ck-bad,.ck textarea.ck-bad,.ck select.ck-bad{border-color:#DF2935}
+.ck-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ck-date{display:flex;gap:8px;align-items:center}.ck .ck-date input{width:70px;text-align:center}.ck .ck-date input.ck-y{width:96px}
+.ck-opts{display:grid;gap:8px}
+.ck-opt{display:flex;gap:10px;align-items:center;border:1.5px solid #D3D6D3;border-radius:10px;padding:10px 13px;font-size:15px;cursor:pointer}
+.ck-opt:has(input:checked){border-color:#3772FF;background:#F2F6FF}
+.ck-opt input{accent-color:#3772FF;width:17px;height:17px;margin:0}
+.ck-row2{display:flex;gap:8px}.ck-row2 .ck-opt{flex:1}
+.ck-chk{display:flex;gap:10px;align-items:flex-start;font-size:15px;cursor:pointer;margin:12px 0}
+.ck-chk input{width:18px;height:18px;margin-top:3px;accent-color:#3772FF;flex:none}
+.ck-hint{font-size:13px;color:#5B6168;margin:6px 0 0}
+.ck-pay{border:1.5px solid #3772FF;background:#F2F6FF;border-radius:10px;padding:12px 14px;font-size:15px;display:flex;gap:10px;align-items:flex-start}
+.ck-pay i{flex:none;width:18px;height:18px;border-radius:50%;border:5px solid #3772FF;background:#fff;margin-top:2px}
+.ck-held{margin:0 0 30px;background:#F8EBEB;border-radius:16px;padding:14px 18px;display:flex;align-items:center;gap:8px;font-weight:600;font-size:16px;color:#8B2323}
+.ck-hi{width:20px;height:20px;flex:none}
+.ck-held b{color:#8B2323;font-size:18px;font-weight:800;font-variant-numeric:tabular-nums}
+.ck-add2{border:2px dashed #FDCA40;border-radius:14px;overflow:hidden;margin:18px 0;background:#FFFBEA}
+.ck-vt{background:#FDCA40;text-align:center;font-size:13px;font-weight:700;padding:5px 0}
+.ck-add2 .ck-chk{margin:0;padding:13px 16px;font-weight:700;font-size:16px;align-items:center}
+.ck-add2 .ck-chk input{margin-top:0}
+.ck-pl{font-size:20px;line-height:1;font-weight:700}
+.ck-kid2{background:#F6F7F5;border:1.5px solid #E1E4E1;border-radius:16px;padding:20px 20px 22px;margin:4px 0 18px;animation:zkdrop .35s ease-out both}
+.ck-kid2 h3{margin:0 0 14px;font-size:19px;font-weight:800}
+.zk-field{display:flex;gap:8px}.zk-field input{flex:1;min-width:0}
+.zk-btn{font:inherit;font-weight:700;border:2px solid #080708;background:#FDCA40;color:#080708;border-radius:12px;padding:0 20px;cursor:pointer;white-space:nowrap;transition:transform .15s}
+.zk-btn:hover:not(:disabled){transform:translateY(-1px)}.zk-btn:active:not(:disabled){transform:translateY(1px)}
+.zk-btn:disabled{opacity:.55;cursor:default}.zk-btn:focus-visible{outline:4px solid rgba(55,114,255,.4);outline-offset:2px}
+.zk-ok input{border-color:#3E9B4F!important}.zk-bad input{border-color:#DF2935!important}
+.zk-msg{margin:8px 0 0;font-size:15px;font-weight:600;color:#2F8A3E}.zk-bad .zk-msg{color:#DF2935}
+.zk-live{margin-top:12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 18px;border-radius:14px;background:#F1F2F0;animation:zkdrop .4s ease-out both}
+.zk-live .lbl{font-size:15px;color:#5B6168;font-weight:600}
+.zk-num{font-size:32px;font-weight:800;letter-spacing:-.5px;font-variant-numeric:tabular-nums;color:#080708}
+.zk-done{color:#DF2935}
+.zk-chip{font-size:15px;font-weight:800;color:#fff;background:#2F8A3E;border-radius:999px;padding:4px 12px}
+.zk-big{font-size:26px;font-weight:800;color:#DF2935;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.zk-was{color:#9AA09A;font-weight:600;text-decoration:line-through;text-decoration-color:#DF2935;text-decoration-thickness:2px}
+.zk-coderow{color:#2F8A3E;font-weight:700;animation:zkdrop .45s ease-out both}
+@keyframes zkdrop{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.ck-sum{border:1.5px solid #D3D6D3;border-radius:14px;padding:16px 18px;margin-top:4px}
+.ck-ln{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:6px 0;font-size:16px}
+.ck-strike{text-decoration:line-through;text-decoration-thickness:2px}
+.ck-free{font-size:15px}
+.ck-free>span:first-child::before{content:"✓";color:#2F8A3E;font-weight:800;margin-right:8px}
+.ck-free s{color:#8A8F95;margin-right:10px}
+.ck-free b{color:#2F8A3E;font-weight:800}
+.ck-save{background:#2F8A3E;color:#fff;border-radius:12px;margin:10px -6px;padding:12px 14px;font-weight:800;font-size:17px;align-items:center;box-shadow:0 8px 18px -12px rgba(47,138,62,.9)}
+.ck-save>span:last-child{background:#fff;color:#2F8A3E;border-radius:999px;padding:4px 14px;white-space:nowrap;font-size:18px;font-variant-numeric:tabular-nums}
+.ck-tot{border-top:1px solid #DADDDA;margin-top:6px;padding-top:12px;font-weight:700}
+.ck-error{margin-top:18px;padding:14px 16px;background:#FDECEC;border:2px solid #F28B8B;border-radius:12px;color:#B3261E;font-weight:600;font-size:14px}
+.ck-send{display:block;width:100%;margin-top:22px;font:inherit;font-size:19px;font-weight:800;color:#fff;background:#DF2935;border:0;border-radius:14px;padding:17px;cursor:pointer;box-shadow:0 10px 22px -12px rgba(223,41,53,.8);transition:transform .15s,background-color .15s}
+.ck-send:hover:not(:disabled){background:#C9212C}.ck-send:active:not(:disabled){transform:translateY(1px)}
+.ck-send:disabled{opacity:.6;cursor:not-allowed}.ck-send:focus-visible{outline:4px solid rgba(55,114,255,.4);outline-offset:3px}
+.ck-trust{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:22px;text-align:center;font-size:15px;font-weight:700;line-height:1.3}
+.ck-trust>div{display:flex;flex-direction:column;align-items:center;gap:10px}
+.ck-ti{width:72px;height:72px;display:grid;place-items:center}
+.ck-ti img{width:72px;height:72px;object-fit:contain}
+.ck-qt{position:relative;margin:46px 0 0;background:#FFF6D9;border:2px solid #FDCA40;border-radius:18px;padding:14px}
+.ck-qt::before{content:"\\201C";position:absolute;top:-26px;left:18px;font-size:84px;line-height:1;font-weight:800;color:#3772FF}
+.ck-qt img{display:block;width:100%;border-radius:12px}
+.ck-g{background:#fff;border:2px solid #080708;border-radius:20px;padding:22px;box-shadow:6px 6px 0 #3772FF}
+.ck-gt{display:flex;gap:16px;align-items:center;margin-bottom:10px}
+.ck-gt img{width:86px;flex:none}
+.ck-g h3{margin:0;font-size:22px;line-height:1.2;letter-spacing:-.01em;font-weight:800}
+.ck-g p{margin:0;font-size:15px;color:#33373C}
+.ck-incl{margin:22px 0 0;padding:18px 20px;background:#fff;border-radius:18px}
+.ck-incl h4{margin:0 0 14px;font-size:19px;line-height:1.25;letter-spacing:-.01em;white-space:nowrap;font-weight:800}
+.ck-was{color:#9AA09A;font-weight:600;text-decoration-color:#DF2935;text-decoration-thickness:2px}
+.ck-now{color:#DF2935;font-weight:800;font-variant-numeric:tabular-nums}
+.ck-savepill{display:inline-block;vertical-align:3px;margin-left:4px;white-space:nowrap;font-size:13px;font-weight:800;color:#fff;background:#2F8A3E;border-radius:999px;padding:3px 11px}
+.ck-incl ul{margin:0;padding:0;list-style:none;display:grid;gap:7px;font-size:15px}
+.ck-incl li{display:flex;gap:9px}.ck-incl li::before{content:"✓";color:#3772FF;font-weight:800}
+.ck-incl li.ck-fr::before{color:#DF2935}
+.ck-pr{margin-left:auto;white-space:nowrap}
+.ck-pr s{color:#8A8F95;margin-right:4px}
+.ck-pr b{color:#2F8A3E;font-weight:800}
+.ck-rh{margin:30px 0 12px;font-size:20px;font-weight:800;letter-spacing:-.01em}
+.ck-score{display:flex;align-items:center;gap:16px;margin:0 0 12px;padding:18px 20px;background:#fff;border-radius:18px}
+.ck-score b{font-size:46px;font-weight:800;letter-spacing:-.03em;line-height:1}
+.ck-score b span{font-size:22px;color:#5B6168;letter-spacing:0}
+.ck-score .ck-s{font-size:28px;letter-spacing:2px;line-height:1.1}
+.ck-s{color:#F2A900}
+.ck-rc{background:#fff;border-radius:18px;padding:18px 20px;margin-bottom:12px}
+.ck-hd{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.ck-nm{font-weight:700;font-size:15px;line-height:1.2}
+.ck-rc .ck-s{letter-spacing:1px;font-size:15px;margin-left:auto}
+.ck-rc p{margin:0;font-size:15px}
+@media (max-width:900px){
+ .ck-top{padding:36px 16px 90px}
+ .ck-top h1{font-size:32px}
+ .ck-proof{gap:6px;margin-top:20px;flex-wrap:nowrap}
+ .ck-chip{font-size:12px;gap:5px;padding:6px 10px 6px 8px;white-space:nowrap}
+ .ck-ic{width:15px;height:15px}
+ .ck-strip{gap:8px;margin-top:-64px;padding:0 12px}
+ .ck-strip img{height:110px;border-width:3px;border-radius:10px}
+ .ck-strip img:nth-child(n+4){display:none}
+ .ck-co{grid-template-columns:1fr;background:#fff}
+ .ck-l,.ck-r{padding:28px 16px 40px;justify-content:center}
+ .ck-l{padding-bottom:28px}
+ .ck-r,.ck-after-strip .ck-r{padding-top:26px}
+ .ck-after-strip .ck-l{padding-top:22px}
+ .ck-two{grid-template-columns:1fr;gap:0}
+ .ck-incl{padding:16px 14px}
+ .ck-incl h4{font-size:14.5px}
+ .ck-savepill{font-size:11px;padding:2px 8px;vertical-align:2px;margin-left:2px}
+ .ck-qt{display:none}
+ .ck-trust{display:none}
+ .zk-live{flex-wrap:nowrap;gap:8px;padding:10px 14px}
+ .zk-live .lbl{font-size:13px}
+ .zk-num{font-size:24px}
+ .zk-chip{font-size:12px;padding:4px 9px;margin-left:auto;white-space:nowrap}
+ .ck-sum{padding:12px}
+ .ck-ln{font-size:13.5px;gap:8px;align-items:center}
+ .ck-ln>span:first-child{min-width:0}
+ .ck-ln>span:last-child{white-space:nowrap;flex:none}
+ .ck-free{font-size:13px}
+ .ck-free>span:first-child{white-space:nowrap}
+ .ck-free>span:first-child::before{margin-right:5px}
+ .ck-free s{margin-right:6px}
+ .zk-big{font-size:20px}
+ .ck-tot{font-size:15px}
+}
+@media (prefers-reduced-motion:reduce){.zk-live,.zk-coderow,.ck-kid2{animation:none}}
+`;
 
 // Number that counts down from `from` to `to` once (the discount-code price).
 function CountDown({ from, to, decimals, className, doneClassName }: { from: number; to: number; decimals: number; className?: string; doneClassName?: string }) {

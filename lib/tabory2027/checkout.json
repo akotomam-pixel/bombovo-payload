@@ -1,0 +1,482 @@
+{
+ "anglicke-leto": {
+  "tint": "#E3F4EB",
+  "star": "/tabory-2027/img/anglicky-ico-star-c9da5f8525.webp",
+  "rating": "4,94",
+  "photos": [
+   "/tabory-2027/img/anglicky26-hero-5714e88989.webp",
+   "/tabory-2027/img/leto26-13-09b605bde1.webp",
+   "/tabory-2027/img/leto26-49-09ff2cb7c0.webp",
+   "/tabory-2027/img/leto26-02-ee4d0adff2.webp",
+   "/tabory-2027/img/leto26-03-b07f63161f.webp"
+  ],
+  "nights": 6,
+  "pool": true,
+  "reviews": [
+   {
+    "name": "Monika K. P.",
+    "text": "„Moja dcéra po prvýkrát, aj keď to bolo občas s plačom, ale zvládla to na výbornú.“"
+   },
+   {
+    "name": "Sofi Š.",
+    "text": "„Spoznať nových ľudí, je to ako moja druhá rodina.“"
+   },
+   {
+    "name": "Klaudia K.",
+    "text": "„Ďakujeme za starostlivosť počas tábora.“"
+   },
+   {
+    "name": "Helena S.",
+    "text": "„Je to výborné, určite tam choď.“"
+   }
+  ]
+ },
+ "artlantida": {
+  "tint": "#FDEDE4",
+  "star": "/tabory-2027/img/artlantida-ico-star-3ebfecdfd6.webp",
+  "rating": "4,76",
+  "photos": [
+   "/tabory-2027/img/artlantida26-01-90d694feba.webp",
+   "/tabory-2027/img/artlantida26-02-93d84154dc.webp",
+   "/tabory-2027/img/artlantida26-03-f637d76ae2.webp",
+   "/tabory-2027/img/artlantida26-04-9eb39cc90e.webp",
+   "/tabory-2027/img/artlantida26-05-925d26e0e1.webp"
+  ],
+  "nights": 6,
+  "pool": true,
+  "reviews": [
+   {
+    "name": "Katarína H.",
+    "text": "„Najviac sa jej páčila téma surrealizmu, kreslenie vlastného portrétu. Tiež ocenila návštevu drotárov.“"
+   },
+   {
+    "name": "Klaudia T.",
+    "text": "„Môžem tu byť sama sebou, utiecť od reality, zabudnúť na čas a ešte k tomu sa brutálne zabaviť.“"
+   },
+   {
+    "name": "Alena G.",
+    "text": "„Bol to ich prvý tábor, čo som sa bála. Ale dcérka povedala, že si tam našla druhú rodinu 😁🥰“"
+   },
+   {
+    "name": "Naďa H.",
+    "text": "„Na záverečnej vernisáži je krásne vidieť tú rôznorodosť, či sa niečo podarilo, alebo nie.“"
+   }
+  ]
+ },
+ "babinec": {
+  "tint": "#FEECF3",
+  "star": "/tabory-2027/img/babinec-ico-star-56e6b44898.webp",
+  "rating": "4,78",
+  "photos": [
+   "/tabory-2027/img/babinec26-44-337bfdda16.webp",
+   "/tabory-2027/img/babinec26-02-0502b56fe7.webp",
+   "/tabory-2027/img/babinec26-03-83e915fad9.webp",
+   "/tabory-2027/img/babinec26-17-2f73783414.webp",
+   "/tabory-2027/img/babinec26-05-1fb7c1f84c.webp"
+  ],
+  "nights": 6,
+  "pool": true,
+  "reviews": [
+   {
+    "name": "Kristína K.",
+    "text": "„Bola som prvýkrát a veľmi sa mi páčilo, vrátim sa aj budúci rok a donesiem aj niekoho iného.“"
+   },
+   {
+    "name": "Linda Ž.",
+    "text": "„Nájdeš si priateľstvá, naučíš sa nové veci a budeš mať nové zážitky, na ktoré nezabudneš.“"
+   },
+   {
+    "name": "Júlia K.",
+    "text": "„Bolo to EXTRÉMNE dobré a už som aj hovorila mojej mamke, že či môžem ísť aj nabudúci rok.“"
+   },
+   {
+    "name": "Agátka M.",
+    "text": "„Animátori boli skrátka milí, starostliví a dbali na to, aby nám tam bolo čo najlepšie.“"
+   }
+  ]
+ },
+ "bombovoland": {
+  "tint": "#FFFAE0",
+  "star": "/tabory-2027/img/bl-ico-star-07aa8eedbc.webp",
+  "rating": "4,94",
+  "photos": [
+   "/tabory-2027/img/bombovoland26-hero-ae1917334d.webp",
+   "/tabory-2027/img/bombovoland26-02-f51dee07f1.webp",
+   "/tabory-2027/img/bombovoland26-03-178f98721f.webp",
+   "/tabory-2027/img/bombovoland26-04-500aa7946b.webp",
+   "/tabory-2027/img/bombovoland26-05-bf9f103afd.webp"
+  ],
+  "nights": 6,
+  "pool": true,
+  "reviews": [
+   {
+    "name": "Rodič dieťaťa",
+    "text": "„Náš syn bol prvýkrát sám bez nás, ale hneď po príchode si našiel kamarátov.“"
+   },
+   {
+    "name": "Evčina K.",
+    "text": "„Dcéra odniesla si množstvo krásnych zážitkov a nových kamarátstiev.“"
+   },
+   {
+    "name": "Zuzana K.",
+    "text": "„U nás vždy maximálna spokojnosť u oboch detí.“"
+   },
+   {
+    "name": "Erika U.",
+    "text": "„Deti sa vždy vrátia s úžasnými zážitkami.“"
+   }
+  ]
+ },
+ "chlapinec": {
+  "tint": "#EDF0E4",
+  "star": "/tabory-2027/img/chlapinec-ico-star-1c5a1edad4.webp",
+  "rating": "5,0",
+  "photos": [
+   "/tabory-2027/img/chlapinec26-hero-e1032165d9.webp",
+   "/tabory-2027/img/chlapinec26-10-6689d4b33c.webp",
+   "/tabory-2027/img/chlapinec26-03-387c3b2766.webp",
+   "/tabory-2027/img/chlapinec26-04-3163a92dc7.webp",
+   "/tabory-2027/img/chlapinec26-05-cb8b7bd3ae.webp"
+  ],
+  "nights": 6,
+  "pool": true,
+  "reviews": [
+   {
+    "name": "Miroslava M.",
+    "text": "„Moji chalani boli u vás v tábore prvý krát, boli veľmi spokojný, určite pôjdu aj budúci rok.“"
+   },
+   {
+    "name": "Pavlína J.",
+    "text": "„Synovi sa páčilo, animátori, program, strava, prostredie aj prístup, všetko super.“"
+   },
+   {
+    "name": "Iveta G.",
+    "text": "„Pred odchodom do tábora mal obavy ako to tam bude, či bude mať s kým tráviť čas.“"
+   },
+   {
+    "name": "Antonia B.",
+    "text": "„Chlapci sa vrátili domov spokojní, šťastní, plní zážitkov.“"
+   }
+  ]
+ },
+ "fantasticky-stredovek": {
+  "tint": "#F1E4E8",
+  "star": "/tabory-2027/img/stredovek-ico-star-d816751c92.webp",
+  "rating": "5,0",
+  "photos": [
+   "/tabory-2027/img/stredovek26-01-5c9ef46572.webp",
+   "/tabory-2027/img/stredovek26-12-5f9487d4a5.webp",
+   "/tabory-2027/img/stredovek26-03-d46fc37477.webp",
+   "/tabory-2027/img/stredovek26-04-f798581f70.webp",
+   "/tabory-2027/img/stredovek26-05-c24845b049.webp"
+  ],
+  "nights": 6,
+  "pool": true,
+  "reviews": [
+   {
+    "name": "Zuzka H.",
+    "text": "„A keby ste mohli ísť opäť do tábora Bombovo, ešte tieto prázdniny, šli by ste? Jednoznačná odpoveď. ÁNO!“"
+   },
+   {
+    "name": "Zoja L.",
+    "text": "„Choď tam, bolo to super zábavné a super animátori. Aktivity boli veľmi dobre vymyslené.“"
+   },
+   {
+    "name": "Margaréta K.",
+    "text": "„Milujem tábor Bombovo, chodím sem veľmi rada a určite sa vrátim aj ďalší rok.“"
+   },
+   {
+    "name": "Janka B.",
+    "text": "„Dnes sa syn vrátil z jeho 1. tábora v živote, spokojný, už teraz mu chýbate.“"
+   }
+  ]
+ },
+ "fest-animator-fest": {
+  "tint": "#E6EDFD",
+  "star": "/tabory-2027/img/fest-ico-star-dacb5fe629.webp",
+  "rating": "4,96",
+  "photos": [
+   "/tabory-2027/img/fest26-hero-5c9c66bf47.webp",
+   "/tabory-2027/img/fest26-004-8b19a086ce.webp",
+   "/tabory-2027/img/fest26-003-26678de57e.webp",
+   "/tabory-2027/img/fest26-002-e5d6f2978e.webp",
+   "/tabory-2027/img/fest26-015-ea7d01f3bc.webp"
+  ],
+  "nights": 6,
+  "pool": true,
+  "reviews": [
+   {
+    "name": "Tamara P.",
+    "text": "„Nikto tam nikdy nesedí sám s tým, že by medzi nás nezapadol a nemal sa s kým rozprávať.“"
+   },
+   {
+    "name": "Paula M.",
+    "text": "„Je to miesto, kde môžem byť naozaj sama sebou, lebo viem, že ma nikto nebude súdiť.“"
+   },
+   {
+    "name": "Laura V.",
+    "text": "„Je neuveriteľné, ako sa za jeden týždeň môžu úplne cudzí ľudia stať rodinou.“"
+   },
+   {
+    "name": "Patrícia B.",
+    "text": "„Fest pre mňa nie je len tábor, je to moja rodina, ktorá mi zmenila život.“"
+   }
+  ]
+ },
+ "jumanji": {
+  "tint": "#E2F1EE",
+  "star": "/tabory-2027/img/jumanji-ico-star-2eba0a7d66.webp",
+  "rating": "4,94",
+  "photos": [
+   "/tabory-2027/img/jumanji26-hero-e4bfc76af2.webp",
+   "/tabory-2027/img/jumanji26-02-0ad18088c6.webp",
+   "/tabory-2027/img/jumanji26-18-8fb95a86c2.webp",
+   "/tabory-2027/img/jumanji26-30-7a3e955e6e.webp",
+   "/tabory-2027/img/jumanji26-04-28fa4250d0.webp"
+  ],
+  "nights": 6,
+  "pool": true,
+  "reviews": [
+   {
+    "name": "Zuzka K.",
+    "text": "„Najprv som sa trošku bála, že nikoho nepoznám, ale animátori boli mega a hneď som si našla kamošky.“"
+   },
+   {
+    "name": "Filip U.",
+    "text": "„Najlepší moment z tábora bolo stavanie bunkra, lebo sme sa na tom všetci podieľali.“"
+   },
+   {
+    "name": "Natalia N.",
+    "text": "„Našiel nových kamarátov, je bohatší o skúsenosti a veľmi, ale že veľmi spokojný.“"
+   },
+   {
+    "name": "Paťa",
+    "text": "„Najlepší tábor na Slovensku. Vraciam sa sem každý rok v lete a ešte aj v zime.“"
+   }
+  ]
+ },
+ "kazdy-den-novy-zazitok": {
+  "tint": "#FEE1E1",
+  "star": "/tabory-2027/img/kdnz-ico-star-d7770dd61b.webp",
+  "rating": "4,85",
+  "photos": [
+   "/tabory-2027/img/kdnz26-01-1aeaf4e3dc.webp",
+   "/tabory-2027/img/kdnz26-02-44a56497b1.webp",
+   "/tabory-2027/img/kdnz26-03-4ce7940c80.webp",
+   "/tabory-2027/img/kdnz26-42-7d06eaf234.webp",
+   "/tabory-2027/img/kdnz26-05-a0b5628b68.webp"
+  ],
+  "nights": 6,
+  "pool": true,
+  "reviews": [
+   {
+    "name": "Tamara S.",
+    "text": "„Každý deň nový zážitok je moja obľúbená programovka, pretože nikdy neviem, čo ma čaká na ďalší deň.“"
+   },
+   {
+    "name": "Mia M.",
+    "text": "„Obchodovali sme s animátormi so zlatými peniazmi. Celá hra bola super, veľmi som sa zabavila.“"
+   },
+   {
+    "name": "Diana L.",
+    "text": "„Toto bol môj prvý prespávací tábor a hneď som vedela, že som na správnom mieste.“"
+   },
+   {
+    "name": "Stela Š.",
+    "text": "„Tento tábor som si vybrala kvôli tomu, aby som každý deň zažila niečo nové.“"
+   }
+  ]
+ },
+ "ked-sa-zotmie": {
+  "tint": "#EBE5F0",
+  "star": "/tabory-2027/img/strasidelny-ico-star-df8418cf3d.webp",
+  "rating": "4,94",
+  "photos": [
+   "/tabory-2027/img/kedsazotmie26-47-47cc1570b0.webp",
+   "/tabory-2027/img/kedsazotmie26-02-739adbc943.webp",
+   "/tabory-2027/img/kedsazotmie26-04-f60c74710c.webp",
+   "/tabory-2027/img/kedsazotmie26-03-a9a8a58887.webp",
+   "/tabory-2027/img/kedsazotmie26-01-280283a7cc.webp"
+  ],
+  "nights": 6,
+  "pool": true,
+  "reviews": [
+   {
+    "name": "Daniela Š.",
+    "text": "„Syn nahovoril aj svojich menších súrodencov, ktorí sú vychystaní na budúce leto ísť s ním.“"
+   },
+   {
+    "name": "Mária J. M.",
+    "text": "„Mamina, ten týždeň je veľmi krátka doba, na budúce idem na 2 týždne!“"
+   },
+   {
+    "name": "Katarína A.",
+    "text": "„Tábory v Bombove sú návykové, keď raz skúsiš, chceš ísť znova! 😄“"
+   },
+   {
+    "name": "František A.",
+    "text": "„Chlapci prišli veľmi spokojní, stále mali zaujímavé činnosti.“"
+   }
+  ]
+ },
+ "ready-player-one": {
+  "tint": "#EBE8E7",
+  "star": "/tabory-2027/img/rpo-ico-star-9fdff678a3.webp",
+  "rating": "5,0",
+  "photos": [
+   "/tabory-2027/img/rpo26-03-a46cd54dae.webp",
+   "/tabory-2027/img/rpo26-07-2a0411c4d3.webp",
+   "/tabory-2027/img/rpo26-01-5e0c2d4733.webp",
+   "/tabory-2027/img/rpo26-04-12b9b20990.webp",
+   "/tabory-2027/img/rpo26-05-5d6dfe3c3f.webp"
+  ],
+  "nights": 6,
+  "pool": true,
+  "reviews": [
+   {
+    "name": "Lucia D.",
+    "text": "„Ja ako rodič som bez obáv, lebo viem, že bude všetko v poriadku ako každý rok.“"
+   },
+   {
+    "name": "Natalia Z.",
+    "text": "„Syn si vďaka táboru našiel kopu priateľov, s ktorými je v kontakte naďalej.“"
+   },
+   {
+    "name": "Lili B.",
+    "text": "„O dieťa perfektne postarané po celý týždeň. A hlavne žiaden signál. :)“"
+   },
+   {
+    "name": "Timotej Sch.",
+    "text": "„Je to v podstate tábor, na ktorom budeme hrať video hry, ale fyzicky.“"
+   }
+  ]
+ },
+ "sportove-hry-olympu": {
+  "tint": "#F6F0E2",
+  "star": "/tabory-2027/img/olymp-ico-star-8f781065cb.webp",
+  "rating": "5,0",
+  "photos": [
+   "/tabory-2027/img/olymp26-01-e2872e779d.webp",
+   "/tabory-2027/img/olymp26-02-0ffd1f9089.webp",
+   "/tabory-2027/img/olymp26-03-cbd0f1084a.webp",
+   "/tabory-2027/img/olymp26-04-5297ef92a6.webp",
+   "/tabory-2027/img/olymp26-05-b5154fd5e8.webp"
+  ],
+  "nights": 6,
+  "pool": true,
+  "reviews": [
+   {
+    "name": "Denisa T.",
+    "text": "„Zažilo veľa krásnych spomienok, našlo kopec nových kamarátov a už sa dohodli, že ďalší rok pôjdu opäť.“"
+   },
+   {
+    "name": "Andrea D.",
+    "text": "„Máme odskúšaných viacero táborov, ale vy ste jediní, čo nás ani raz nesklamali.“"
+   },
+   {
+    "name": "Diana D.",
+    "text": "„Nejdeme už skúšať iné tábory, ste najlepší a určite odporúčame každému.“"
+   },
+   {
+    "name": "Zuzka K.",
+    "text": "„Bola som prvýkrát na tábore a vôbec som sa nechcela vrátiť domov 😄“"
+   }
+  ]
+ },
+ "stastna-plutva": {
+  "tint": "#E2F1F2",
+  "star": "/tabory-2027/img/plutva-ico-star-c329881aab.webp",
+  "rating": "5,0",
+  "photos": [
+   "/tabory-2027/img/plutva26-01-25e8eebac4.webp",
+   "/tabory-2027/img/plutva26-02-b861a0a1cd.webp",
+   "/tabory-2027/img/plutva26-03-1f68135b1f.webp",
+   "/tabory-2027/img/plutva26-04-6a1ead81cf.webp",
+   "/tabory-2027/img/plutva26-05-cb0a018bf6.webp"
+  ],
+  "nights": 6,
+  "pool": true,
+  "reviews": [
+   {
+    "name": "Katka T.",
+    "text": "„Hneď po príchode si našiel kamarátov a animátori sa oňho skvele postarali.“"
+   },
+   {
+    "name": "Miriama M.",
+    "text": "„Moja dcéra bola ako 7-ročná prvýkrát v tábore a bola veľmi spokojná.“"
+   },
+   {
+    "name": "Anna P. V.",
+    "text": "„Išiel prvý krát môj syn 7 rokov do tohto tábora. Je úplne nadšený.“"
+   },
+   {
+    "name": "Lucik W.",
+    "text": "„Moja miska sa vrátila veľmi spokojná, chce ísť aj budúci rok.“"
+   }
+  ]
+ },
+ "tanecna-planeta": {
+  "tint": "#EFE8FC",
+  "star": "/tabory-2027/img/tanecna-ico-star-814b782466.webp",
+  "rating": "5,0",
+  "photos": [
+   "/tabory-2027/img/tp-02-7243-f87961dfa5.webp",
+   "/tabory-2027/img/tp-01-8849-f2430e6e63.webp",
+   "/tabory-2027/img/tp-03-8784-32433416a0.webp",
+   "/tabory-2027/img/tp-04-8342-e52ea5fee2.webp",
+   "/tabory-2027/img/tp-05-7264-054e712e5c.webp"
+  ],
+  "nights": 6,
+  "pool": true,
+  "reviews": [
+   {
+    "name": "Rodič dieťaťa",
+    "text": "„Aktivity, prístup animátorov bolo na jedničku, o rok sa chce vrátiť ku vám do tábora, už odpočítava dni.“"
+   },
+   {
+    "name": "Natália H.",
+    "text": "„Tento tábor bol úplne top, hlavne bodovaná hra, kde sme behali po celom areáli a hľadali sme indície.“"
+   },
+   {
+    "name": "Nina N.",
+    "text": "„Dcéra bola maximálne spokojná, vraj najlepší tábor na svete, o rok ide znova, ale na dlhší turnus.“"
+   },
+   {
+    "name": "Miroslava M.",
+    "text": "„Zostala by som tu aj ďalší týždeň 😃 o rok ideme znova, s babami sme sa dohodli, že pôjdeme spolu.“"
+   }
+  ]
+ },
+ "woodkemp": {
+  "tint": "#E6EDE8",
+  "star": "/tabory-2027/img/woodcamp-ico-star-492556d717.webp",
+  "rating": "4,81",
+  "photos": [
+   "/tabory-2027/img/woodcamp26-01-6a67bfbed1.webp",
+   "/tabory-2027/img/woodcamp26-14-f2251a7c32.webp",
+   "/tabory-2027/img/woodcamp26-03-80030356c2.webp",
+   "/tabory-2027/img/woodcamp26-52-125c203a63.webp",
+   "/tabory-2027/img/woodcamp26-16-9555fdfcd7.webp"
+  ],
+  "nights": 6,
+  "pool": true,
+  "reviews": [
+   {
+    "name": "Ema Š.",
+    "text": "„Najdlhšie si budem pamätať výborné hry, stavanie bunkrov a dohadovanie aliancií s ostatnými tímami.“"
+   },
+   {
+    "name": "Pipo I.",
+    "text": "„Je to tábor, ktorý nemá chybu. Sranda, kamaráti, program, animátori a milión ďalšieho.“"
+   },
+   {
+    "name": "Jozef V.",
+    "text": "„Spoznal kopec kamarátov a už organizuje, kedy ich pôjde ponavštevovať.“"
+   },
+   {
+    "name": "Marika T.",
+    "text": "„Trávili veľa času vonku a je presne preto, prečo som ho na tábor dala.“"
+   }
+  ]
+ }
+}
