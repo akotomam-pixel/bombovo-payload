@@ -39,6 +39,14 @@ export type CheckoutInfo = {
   reviews: { name: string; text: string }[];
 };
 
+// The same 4 Google review screenshots on every camp's prihláška
+const GOOGLE_REVIEWS = [
+  { src: '/images/checkout/google-iveta-greskova.png', alt: 'Recenzia na Google od Ivety Greškovej, 5 z 5 hviezdičiek: Prvýkrát bol syn na vašom tábore a jediné slovo, ktoré vystihuje najlepšie jeho zážitky bolo ÚŽASNÝ tábor…' },
+  { src: '/images/checkout/google-lucia-davidikova.png', alt: 'Recenzia na Google od Lucie Dávidíkovej, 5 z 5 hviezdičiek: Tento tábor syn navštevuje už 7 rokov a sme nadmieru spokojní so všetkými službami…' },
+  { src: '/images/checkout/google-jozef-vysoky.png', alt: 'Recenzia na Google od Jozefa Vysokého, 5 z 5 hviezdičiek: Absolútne perfektný tábor. 13-ročný syn tam bol prvýkrát a hneď po odchode vyhlásil, že na budúci rok príde opäť…' },
+  { src: '/images/checkout/google-mariana-hudecova.png', alt: 'Recenzia na Google od Mariany Hudecovej, 5 z 5 hviezdičiek: Moja dcéra chodí do tábora ako v zime, tak aj v lete. Je veľmi spokojná a vždy sa teší do ďalšieho…' },
+];
+
 export default function RegistrationClient({
   campName,
   campLocation,
@@ -1144,15 +1152,14 @@ export default function RegistrationClient({
                   </ul>
                 </div>
 
-                {info && info.reviews.length > 0 && (
+                {info && (
                   <>
                     <div className="ck-rh">Čo hovoria rodičia a deti</div>
                     <div className="ck-score"><b>{rating} <span>z 5</span></b><div className="ck-s" aria-label="5 hviezd">★★★★★</div></div>
-                    {info.reviews.map(r => (
-                      <div className="ck-rc" key={r.name}>
-                        <div className="ck-hd"><div className="ck-nm">{r.name}</div><span className="ck-s" aria-label="5 hviezd">★★★★★</span></div>
-                        <p>{r.text}</p>
-                      </div>
+                    {GOOGLE_REVIEWS.map(r => (
+                      <figure className="ck-rc ck-gimg" key={r.src}>
+                        <img src={r.src} alt={r.alt} loading="lazy" />
+                      </figure>
                     ))}
                   </>
                 )}
@@ -1295,6 +1302,8 @@ const CK_CSS = `
 .ck-nm{font-weight:700;font-size:15px;line-height:1.2}
 .ck-rc .ck-s{letter-spacing:1px;font-size:15px;margin-left:auto}
 .ck-rc p{margin:0;font-size:15px}
+.ck-rc.ck-gimg{margin:0 0 12px;padding:8px;overflow:hidden}
+.ck-rc.ck-gimg img{display:block;width:100%;height:auto;border-radius:12px}
 @media (max-width:900px){
  .ck-top{padding:36px 16px 90px}
  .ck-top h1{font-size:32px}
