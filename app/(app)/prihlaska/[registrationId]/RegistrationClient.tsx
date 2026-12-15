@@ -945,7 +945,7 @@ export default function RegistrationClient({
       <Header />
 
       <main className="flex-grow overflow-x-hidden ck">
-        <section className="ck-top" style={{ background: info?.tint ?? '#EEF2DC', paddingBottom: photos.length ? undefined : 48 }}>
+        <section className="ck-top" style={{ background: '#F1F2F0', paddingBottom: photos.length ? undefined : 48 }}>
           <h1>Rezervácia Tábora {campName}</h1>
           <div className="ck-proof">
             <div className="ck-chip">
