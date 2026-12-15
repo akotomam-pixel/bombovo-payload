@@ -157,9 +157,9 @@ export const CODES_ONLY_2027 = new Set(['LETO2027'])
 // When a code stops working on the website (Matej, 13. 12. 2026: LETO2027 ends
 // Monday 14. 12. 2026 at 00:00 Bratislava time = 13. 12. 23:00 UTC).
 // Only the website refuses it; the code itself stays active in Profis.
-// 15. 12. 2026: Matej turned LETO2027 back on for now (no end date). To end a code
-// again, add it here, e.g. { LETO2027: '2026-12-13T23:00:00Z' }.
-export const CODE_EXPIRES_AT: Record<string, string> = {}
+// 15. 12. 2026: Matej turned LETO2027 back on, then off again the same day.
+// To turn it back on, make this map empty: {}.
+export const CODE_EXPIRES_AT: Record<string, string> = { LETO2027: '2026-12-13T23:00:00Z' }
 export const CODE_EXPIRED_MESSAGE = 'Platnosť tohto kódu vypršala.'
 
 export function codeExpired(kod: string, now: Date = new Date()): boolean {
