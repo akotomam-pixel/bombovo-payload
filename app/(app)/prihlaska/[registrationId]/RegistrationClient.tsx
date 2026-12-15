@@ -39,11 +39,14 @@ export type CheckoutInfo = {
   reviews: { name: string; text: string }[];
 };
 
-// The same 4 Google review screenshots on every camp's prihláška
+// The same 7 Google review screenshots on every camp's prihláška
 const GOOGLE_REVIEWS = [
   { src: '/images/checkout/google-iveta-greskova.png', alt: 'Recenzia na Google od Ivety Greškovej, 5 z 5 hviezdičiek: Prvýkrát bol syn na vašom tábore a jediné slovo, ktoré vystihuje najlepšie jeho zážitky bolo ÚŽASNÝ tábor…' },
+  { src: '/images/checkout/google-lubka-balogova.png', alt: 'Recenzia na Google od Lubky Balogovej, 5 z 5 hviezdičiek: Naša dcéra išla prvý krát a nechcela nakoľko sa bála co bude keďže išla sama medzi cudzie deti… Po návrate bola usmiata spokojná a nasla si množstvo nových kamarátov.' },
   { src: '/images/checkout/google-lucia-davidikova.png', alt: 'Recenzia na Google od Lucie Dávidíkovej, 5 z 5 hviezdičiek: Tento tábor syn navštevuje už 7 rokov a sme nadmieru spokojní so všetkými službami…' },
+  { src: '/images/checkout/google-michal-chrenko.png', alt: 'Recenzia na Google od Michala Chrenka, 5 z 5 hviezdičiek: Malý si tábor veľmi užil, až sa mu nechcelo s nami odísť späť…' },
   { src: '/images/checkout/google-jozef-vysoky.png', alt: 'Recenzia na Google od Jozefa Vysokého, 5 z 5 hviezdičiek: Absolútne perfektný tábor. 13-ročný syn tam bol prvýkrát a hneď po odchode vyhlásil, že na budúci rok príde opäť…' },
+  { src: '/images/checkout/google-radka-kurova.png', alt: 'Recenzia na Google od Radky Kůrovej, 5 z 5 hviezdičiek: Moje deti chodia do Bombova uz viac ako 5 rokov. Vždy sa vrátia plné zážitkov. Tábor považujem za kreatívny, spoľahlivý a absolútne bezpečný.' },
   { src: '/images/checkout/google-mariana-hudecova.png', alt: 'Recenzia na Google od Mariany Hudecovej, 5 z 5 hviezdičiek: Moja dcéra chodí do tábora ako v zime, tak aj v lete. Je veľmi spokojná a vždy sa teší do ďalšieho…' },
 ];
 
