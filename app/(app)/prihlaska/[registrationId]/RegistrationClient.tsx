@@ -139,6 +139,33 @@ export default function RegistrationClient({
       keepalive: leaving,
     }).catch(() => {});
   };
+  // Failed prihláška where the parent is told to contact us → instant alert email
+  // to bombovo@bombovo.sk (/api/prihlaska-failed). Once per camp per visit.
+  const failAlertSent = useRef(false);
+  const alertFailed = (reason: 'chyba' | 'skoro' | 'vypredany', error?: string) => {
+    if (failAlertSent.current) return;
+    failAlertSent.current = true;
+    const child = (first: string, last: string, birth: string) =>
+      [first, last].join(' ').trim() + (birth ? ` (nar. ${birth})` : '');
+    fetch('/api/prihlaska-failed', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      keepalive: true,
+      body: JSON.stringify({
+        reason,
+        error,
+        campName,
+        termin: `${dateStart} – ${dateEnd}`,
+        url: window.location.origin + window.location.pathname,
+        parentFirstName: formData.parentFirstName,
+        parentLastName: formData.parentLastName,
+        email: formData.email.trim(),
+        phone: formData.phone,
+        child1: child(formData.childFirstName, formData.childLastName, formData.birthDate),
+        child2: formData.hasSecondChild ? child(formData.childFirstName2, formData.childLastName2, formData.birthDate2) : '',
+      }),
+    }).catch(() => {});
+  };
   const saveUnfinishedRef = useRef(saveUnfinished);
   saveUnfinishedRef.current = saveUnfinished;
 
@@ -587,6 +614,7 @@ export default function RegistrationClient({
             return;
           }
           if (orderData.error === 'TERM_FULL') {
+            alertFailed('vypredany', orderData.error);
             setSubmitError(`Ľutujeme, tento termín na tábore ${campName} je práve vypredaný. Skúste prosím iný termín, alebo nás kontaktujte na bombovo@bombovo.sk.`);
             return;
           }
@@ -772,6 +800,7 @@ export default function RegistrationClient({
         // Profis rejects online bookings once a term starts very soon (a lead-time
         // cutoff on their side, unrelated to remaining capacity) — do not tell the
         // customer the camp is full, since it usually isn't.
+        alertFailed('skoro', msg);
         setSubmitErrorNode(
           <>
             Tento termín sa začína už veľmi skoro, a online prihlásenie preto nie je možné dokončiť automaticky. Prosím dokončite prihlásenie priamo s nami na{' '}
@@ -781,6 +810,7 @@ export default function RegistrationClient({
           </>
         );
       } else {
+        alertFailed('chyba', msg);
         setSubmitError(`Prihlášku na tábor ${campName} momentálne nie je možné odoslať. Prosím kontaktujte nás na emaili bombovo@bombovo.sk alebo na telefónnom čísle +421 915 774 213 a my vám s prihláškou pomôžeme.`);
       }
     } finally {
