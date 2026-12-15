@@ -38,6 +38,8 @@ export async function POST(req: NextRequest) {
     klic?: string
     email?: string
     name?: string
+    firstName?: string
+    lastName?: string
     campName?: string
     childFirstName?: string
     phone?: string
@@ -51,7 +53,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 })
   }
 
-  const { id_Objednavka, klic, email, name, campName, childFirstName, phone, eventId, eventSourceUrl, extras } = body
+  const { id_Objednavka, klic, email, name, firstName, lastName, campName, childFirstName, phone, eventId, eventSourceUrl, extras } = body
   if (!id_Objednavka || !klic) {
     return NextResponse.json({ error: 'Missing required fields: id_Objednavka, klic' }, { status: 400 })
   }
@@ -157,6 +159,20 @@ export async function POST(req: NextRequest) {
         console.error('[order/complete] ObjednavkaEmailOdeslat error (non-blocking):', emailErr)
       }
 
+      // They finished, so take them off "Nedokončené prihlášky" (list 89, filled by
+      // /api/prihlaska-unfinished while they were typing). DELETE /lists/{id}/subscriber/{email}
+      // answers 403 on our plan; /unsubscribe works (contact stays, status 2 = not active).
+      if (email && process.env.ECOMAIL_API_KEY) {
+        await fetch(
+          `https://api2.ecomailapp.cz/lists/${process.env.ECOMAIL_UNFINISHED_LIST_ID ?? '89'}/unsubscribe`,
+          {
+            method: 'DELETE',
+            headers: { 'Content-Type': 'application/json', key: process.env.ECOMAIL_API_KEY },
+            body: JSON.stringify({ email: email.trim().toLowerCase() }),
+          },
+        ).catch(err => console.error('[order/complete] Ecomail unfinished-list unsubscribe error (non-blocking):', err))
+      }
+
       // ── Ecomail sync ─────────────────────────────────────────────────────────────
       // Runs after Profis is fully finalized. Failure is silent — purchase is never blocked.
       if (email && name) {
@@ -166,7 +182,9 @@ export async function POST(req: NextRequest) {
 
           if (apiKey) {
             const cleanEmail = email.trim().toLowerCase()
-            const cleanName = name.trim()
+            // Ecomail "name" = first name only (emails greet with it), last name goes to "surname".
+            const cleanName = firstName?.trim() || name.trim().split(/\s+/)[0]
+            const cleanSurname = lastName?.trim() || name.trim().split(/\s+/).slice(1).join(' ')
             const resolvedCampName = campName || 'Letný tábor'
 
             // Fetch existing tags from list 43 so we don't overwrite them
@@ -180,6 +198,7 @@ export async function POST(req: NextRequest) {
                 subscriber_data: {
                   email: cleanEmail,
                   name: cleanName,
+                  ...(cleanSurname && { surname: cleanSurname }),
                   tags: existingTags,
                   custom_fields: { CAMP_NAME: resolvedCampName },
                 },
@@ -200,6 +219,7 @@ export async function POST(req: NextRequest) {
                 subscriber_data: {
                   email: cleanEmail,
                   name: cleanName,
+                  ...(cleanSurname && { surname: cleanSurname }),
                   custom_fields: {
                     CAMP_NAME: resolvedCampName,
                     child_name: childFirstName?.trim() ?? '',
@@ -219,6 +239,7 @@ export async function POST(req: NextRequest) {
                   subscriber_data: {
                     email: cleanEmail,
                     name: cleanName,
+                    ...(cleanSurname && { surname: cleanSurname }),
                     custom_fields: {
                       camp_name: resolvedCampName,
                       child_name: childFirstName?.trim() ?? '',

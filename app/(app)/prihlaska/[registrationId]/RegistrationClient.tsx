@@ -113,6 +113,51 @@ export default function RegistrationClient({
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  // Unfinished prihláška → Ecomail list "Nedokončené prihlášky" (/api/prihlaska-unfinished).
+  // Saved once a valid email is typed, and again with whatever else is filled
+  // in when the parent leaves the page. order/complete removes them when they finish.
+  const unfinishedSent = useRef('');
+  const saveUnfinished = (leaving = false) => {
+    const email = formData.email.trim();
+    if (isSubmitted || isSubmitting || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return;
+    const body = JSON.stringify({
+      email,
+      parentFirstName: formData.parentFirstName,
+      parentLastName: formData.parentLastName,
+      phone: formData.phone,
+      childFirstName: formData.childFirstName,
+      campName,
+      termin: `${dateStart} – ${dateEnd}`,
+      url: window.location.origin + window.location.pathname,
+    });
+    if (body === unfinishedSent.current) return;
+    unfinishedSent.current = body;
+    fetch('/api/prihlaska-unfinished', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body,
+      keepalive: leaving,
+    }).catch(() => {});
+  };
+  const saveUnfinishedRef = useRef(saveUnfinished);
+  saveUnfinishedRef.current = saveUnfinished;
+
+  useEffect(() => {
+    const t = setTimeout(() => saveUnfinishedRef.current(), 1500);
+    return () => clearTimeout(t);
+  }, [formData.email]);
+
+  useEffect(() => {
+    const onLeave = () => saveUnfinishedRef.current(true);
+    const onHidden = () => { if (document.visibilityState === 'hidden') onLeave(); };
+    window.addEventListener('pagehide', onLeave);
+    document.addEventListener('visibilitychange', onHidden);
+    return () => {
+      window.removeEventListener('pagehide', onLeave);
+      document.removeEventListener('visibilitychange', onHidden);
+    };
+  }, []);
+
   // Jump to the top only after the success box has replaced the form. Scrolling
   // before that re-render let the shrinking page cut the smooth scroll short,
   // which on tall screens left people looking at the footer.
@@ -597,6 +642,8 @@ export default function RegistrationClient({
               klic,
               email: formData.email,
               name: `${formData.parentFirstName} ${formData.parentLastName}`.trim(),
+              firstName: formData.parentFirstName,
+              lastName: formData.parentLastName,
               phone: formData.phone,
               campName,
               childFirstName: formData.childFirstName,
