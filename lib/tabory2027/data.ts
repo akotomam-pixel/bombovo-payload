@@ -160,11 +160,18 @@ export const CODES_ONLY_2027 = new Set(['LETO2027'])
 // 15. 12. 2026: Matej turned LETO2027 back on, then off again the same day.
 // To turn it back on, make this map empty: {}.
 export const CODE_EXPIRES_AT: Record<string, string> = { LETO2027: '2026-12-13T23:00:00Z' }
+// When an expired code starts working again by itself (Matej, 16. 12. 2026:
+// LETO2027 is printed in the catalogue, so it works again from Thursday
+// 17. 12. 2026 at 12:00 Bratislava time = 11:00 UTC, with no end date).
+export const CODE_BACK_AT: Record<string, string> = { LETO2027: '2026-12-17T11:00:00Z' }
 export const CODE_EXPIRED_MESSAGE = 'Platnosť tohto kódu vypršala.'
 
 export function codeExpired(kod: string, now: Date = new Date()): boolean {
-  const end = CODE_EXPIRES_AT[kod.trim().toUpperCase()]
-  return !!end && now.getTime() >= Date.parse(end)
+  const k = kod.trim().toUpperCase()
+  const end = CODE_EXPIRES_AT[k]
+  if (!end || now.getTime() < Date.parse(end)) return false
+  const back = CODE_BACK_AT[k]
+  return !back || now.getTime() < Date.parse(back)
 }
 
 export function isCamp2027Term(id_Termin: number | null | undefined): boolean {
