@@ -12,6 +12,7 @@ import checkoutData from "@/lib/tabory2027/checkout.json";
 import { TRACK_COOKIE, parseTrackCookie, logTrackEvent } from "@/lib/trackEvents";
 import { find2027Term, oldPriceFor, PLACE_NAME } from "@/lib/tabory2027/data";
 import { T27_COOKIE, isT27Unlocked } from "@/lib/tabory2027/gate";
+import { termClosed } from "@/lib/closedTerms";
 
 interface MatchedData {
   campName: string;
@@ -114,6 +115,30 @@ export default async function RegistrationPage({
   params: Promise<{ registrationId: string }>;
 }) {
   const { registrationId } = await params;
+
+  // A date closed by hand (lib/closedTerms): no form, only a Vypredané page
+  if (termClosed(registrationId)) {
+    return (
+      <div className="min-h-screen flex flex-col bg-white">
+        <TopBar />
+        <Header />
+        <main className="flex-grow flex items-center justify-center px-6 py-20">
+          <div className="text-center">
+            <h1 className="text-4xl font-bold text-bombovo-dark mb-4">
+              Tento termín je vypredaný
+            </h1>
+            <p className="text-lg text-bombovo-dark/70 mb-8">
+              Prihlášky na tento termín už neprijímame.
+            </p>
+            <Link href="/letne-tabory" className="inline-block px-8 py-4 bg-bombovo-yellow text-bombovo-dark font-bold text-lg rounded-3xl transition-transform duration-150 hover:translate-y-0.5 active:translate-y-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bombovo-blue">
+              Späť na letné tábory
+            </Link>
+          </div>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
 
   // 0. Summer 2027 (hidden pages)
   let data = await findIn2027(registrationId);

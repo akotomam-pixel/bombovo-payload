@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { soapCall, extractTag, escapeXml } from '@/lib/profis'
 import { claimCampSlot, releaseCampSlot, markTermSoldOut } from '@/lib/campCapacity'
 import { lookupDiscountParamId } from '@/lib/profisDiscount'
+import { termClosed } from '@/lib/closedTerms'
 import { CODES_ONLY_2027, CODE_EXPIRED_MESSAGE, CODE_EXPIRES_AT, codeExpired, isCamp2027Term } from '@/lib/tabory2027/data'
 
 // Profis's ObecList is every town in Slovakia (~11 000 rows, ~1 MB) and barely ever
@@ -97,6 +98,11 @@ export async function POST(req: NextRequest) {
         }
       } catch {}
     }
+  }
+
+  // A date closed by hand (lib/closedTerms) takes no orders
+  if (termClosed(input.id_Termin)) {
+    return NextResponse.json({ error: 'TERM_FULL' }, { status: 409 })
   }
 
   // Local capacity gate — independent of Profis. Only active for terms that have a

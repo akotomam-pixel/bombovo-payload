@@ -6,6 +6,7 @@ import { cookies, headers } from 'next/headers'
 import { getCampDetails } from '@/data/camps'
 import type { CampDetailData } from '@/data/camps/types'
 import CampDetailClient from './CampDetailClient'
+import { termClosed } from '@/lib/closedTerms'
 import CampPreviewGate from './CampPreviewGate'
 import { isPreviewCamp, PREVIEW_COOKIE } from '@/lib/campPreviewGate'
 import FestLastMinutePopup from '@/components/FestLastMinutePopup'
@@ -204,6 +205,12 @@ export default async function CampDetailPage({
   const { campId } = await params
 
   const campDetails = await loadCamp(campId)
+  // Dates closed by hand (lib/closedTerms) show Vypredané, whatever the CMS says
+  if (campDetails?.section5?.dates) {
+    campDetails.section5.dates = campDetails.section5.dates.map((d: any) =>
+      termClosed(d.registrationId) || termClosed(d.profisTerminId) ? { ...d, vypredane: true } : d,
+    )
+  }
 
   // Unknown camp → real HTTP 404 (friendly message lives in ./not-found.tsx)
   if (!campDetails) notFound()

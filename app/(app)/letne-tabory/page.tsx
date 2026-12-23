@@ -13,6 +13,7 @@ import { t27Launched } from '@/lib/tabory2027/gate'
 import cards2027 from '@/lib/tabory2027/cards.json'
 import { HOVER_PHOTO_POS } from '@/lib/tabory2027/cardPhotos'
 import CampsClient from './CampsClient'
+import { SOLD_OUT_CAMP_IDS } from '@/lib/closedTerms'
 
 interface HeroData {
   headline: string
@@ -86,7 +87,8 @@ function payloadDocToCamp(doc: Record<string, any>, hardcodedBySlug: Map<string,
 
 // Camps still on sale, so exempt from the off-season override. The autumn 2026
 // Halloween camps are sold out; the winter 2027 Fest is on sale.
-const ON_SALE_CAMP_IDS = new Set<string>(['zimny-fest-animator-fest'])
+// Zimný Fest sold out (23. 12. 2026): it stays at the top as a Vypredané card.
+const ON_SALE_CAMP_IDS = new Set<string>([])
 
 // Summer 2027: the camp list shows only the new camps (as "Pripravujeme"
 // cards that open the password page) plus the camps still on sale.
@@ -203,6 +205,7 @@ export default async function LetneTaborePage() {
   // The on-sale camps first, then the summer 2027 camps ("Pripravujeme").
   mergedCamps = [
     ...mergedCamps.filter((c) => ON_SALE_CAMP_IDS.has(c.id)),
+    ...mergedCamps.filter((c) => SOLD_OUT_CAMP_IDS.has(c.id)).map((c) => ({ ...c, poSezone: true })),
     ...camps2027(mergedCamps),
   ]
 

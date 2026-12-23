@@ -112,6 +112,7 @@ export default function CampCard({ id, name, age, types, displayTypes, price, or
       sessionStorage.setItem('t27_entry', JSON.stringify({ ...props, at: Date.now() }))
     } catch {}
   }
+  const PhotoWrap: any = poSezone ? "div" : Link
   const discount = originalPrice ? Math.round(euros(originalPrice) - euros(price)) : 0
 
   return (
@@ -133,11 +134,10 @@ export default function CampCard({ id, name, age, types, displayTypes, price, or
 
       <div className={`flex flex-1 flex-col ${poSezone ? 'grayscale-[60%] opacity-90' : ''}`}>
         {/* Photo */}
-        <Link
-          href={href}
+        {/* A sold-out card (Vypredané) is not a link: nobody can open it */}
+        <PhotoWrap
+          {...(poSezone ? {} : { href, onClick: track, "aria-label": `Pozri letný tábor ${name}` })}
           className="relative block h-64 overflow-hidden focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-bombovo-blue"
-          aria-label={`Pozri letný tábor ${name}`}
-          onClick={track}
         >
           <Image
             src={image}
@@ -172,7 +172,7 @@ export default function CampCard({ id, name, age, types, displayTypes, price, or
               className="pointer-events-none absolute left-2.5 top-2.5 -rotate-[9deg]"
             />
           )}
-        </Link>
+        </PhotoWrap>
 
         {/* Content */}
         <div className="flex flex-1 flex-col p-6">
