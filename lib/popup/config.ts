@@ -3,6 +3,9 @@
 /** false = nobody sees the pop-up, except browsers that opened the secret preview link. */
 export const POPUP_LIVE = false
 
+/** The e-mail with the code. Off on Matej's word (29. 12. 2026) until he approves its design and text. */
+export const CODE_EMAIL_ON: boolean = false
+
 /** The pop-up stops showing after this moment (codes already given out keep working). */
 export const POPUP_ENDS_AT = Date.parse('2027-02-01T00:00:00+01:00')
 
