@@ -11,7 +11,7 @@ const CSS=`/* One scene across the whole screen: chest on the left, text on the 
 :host{--ink:#0B1547;--sun:#FFC93A;--sun-d:#C98A06;--red:#DF2935;all:initial;position:fixed;inset:0;z-index:2147483640;display:block;font-family:Poppins,system-ui,sans-serif;color:#fff;overscroll-behavior:contain}
 *{box-sizing:border-box}
 button,input{font:inherit}
-.pop{--cx:29vw;--cy:calc(var(--vh,1vh)*72);--F:min(56vw,calc(var(--vh,1vh)*98));position:fixed;inset:0;z-index:10;overflow:hidden;background:#0A1E6B;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.pop{--cx:29vw;--cy:calc(var(--vh,1vh)*72);--F:min(56vw,calc(var(--vh,1vh)*98));position:fixed;inset:0;z-index:10;overflow:hidden;--edge:#3772FF;background-color:var(--edge);user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 .pop[hidden]{display:none}
 .scene{position:absolute;inset:0;cursor:pointer;touch-action:manipulation}
 .scene:focus-visible{outline:4px solid var(--sun);outline-offset:-10px}
@@ -25,6 +25,7 @@ button,input{font:inherit}
 .shadow{position:absolute;left:var(--cx);top:var(--cy);width:calc(.50*var(--F));height:calc(.085*var(--F));transform:translate(-50%,-62%);border-radius:50%;background:radial-gradient(closest-side,rgba(5,5,40,.62),transparent)}
 #fxb,#fxf{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #chest{position:absolute;left:var(--cx);top:var(--cy);width:var(--F);height:var(--F);margin:calc(-.79*var(--F)) 0 0 calc(-.5*var(--F));pointer-events:none;will-change:transform,filter;transform-origin:50% 79%}
+.scene::after{content:"";position:absolute;inset:0;pointer-events:none;display:none}   /* phones: the scene melts into the browser's bars */
 .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
 
 .stars{position:absolute;left:var(--cx);top:calc(var(--vh,1vh)*9);transform:translateX(-50%);display:flex;gap:14px;transition:opacity .3s}
@@ -86,10 +87,11 @@ input[type=email]:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 .copy.ok{background:#2F8A3E}
 .copy{min-width:122px;height:44px;padding:0 16px;border-radius:8px;border:0;background:var(--ink);color:#fff;font-weight:600;cursor:pointer;transition:background-color .15s,transform .1s}
 .copy:hover{background:#1E2C78}.copy:active{transform:scale(.96)}.copy:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
-.close{position:absolute;top:18px;right:18px;width:48px;height:48px;border-radius:50%;border:0;background:rgba(5,8,50,.28);color:#fff;cursor:pointer;display:grid;place-items:center;z-index:5;transition:background-color .15s,transform .15s}
-.close:hover{background:rgba(5,8,50,.5)}.close:active{transform:scale(.93)}.close:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.close{position:absolute;top:18px;right:18px;width:48px;height:48px;border-radius:50%;border:0;background:var(--sun);color:#fff;box-shadow:0 3px 0 var(--sun-d);cursor:pointer;display:grid;place-items:center;z-index:5;transition:background-color .15s,transform .15s}
+.close:hover{background:#FFD767}.close:active{transform:scale(.93)}.close:focus-visible{outline:3px solid #fff;outline-offset:3px}
 
 @media (max-width:820px){
+  .scene::after{display:block;background:linear-gradient(var(--edge),transparent 90px,transparent calc(100% - 90px),var(--edge))}
   .pop{--cx:50vw;--cy:calc(var(--vh,1vh)*68);--F:min(142vw,calc(var(--vh,1vh)*72))}
   .side{left:0;width:auto;padding:0 20px;align-items:flex-start;top:calc(var(--vh,1vh)*5);bottom:auto}
   .stars{top:calc(var(--vh,1vh)*27);gap:10px}.star{width:36px;height:36px}
@@ -148,7 +150,7 @@ const HTML=`<div class="pop" id="pop"role="dialog" aria-modal="true" aria-labell
   </div>
   <div class="flash" id="flash"></div>
   <button class="close" id="close" aria-label="Zavrieť">
-    <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+    <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg>
   </button>
 </div>`;
 
@@ -208,12 +210,20 @@ function open(opts){
   }
 
 
+  // the page colour behind the pop-up and the bar colour of older browsers follow too
+  const under=document.createElement('style'), metas=[...document.querySelectorAll('meta[name=theme-color]')], theme=document.createElement('meta');
+  theme.name='theme-color'; metas.forEach(m=>m.remove()); document.head.append(under,theme);
+  const bars=c=>{under.textContent='html,body{background:'+c+'!important}';theme.content=c};
+  const barsBack=()=>{under.remove();theme.remove();metas.forEach(m=>document.head.appendChild(m))};
+
   // ---------- state ----------
   const skies=[...root.querySelectorAll('.sky')], stars=[...root.querySelectorAll('.star')];
   const hints=['Kliknite 3× na truhlicu ↑','Ešte 2× ↑','Ešte raz! ↑'];
   let lit=0, taps, clip, t0, burstDone, opened, asked, glow, shake, parts, rings, coins, timers=[];
   const show=id=>['s1','s2','s3'].forEach(s=>{$(s).hidden=s!==id;$(s).classList.toggle('in',s===id&&id!=='s1')});
-  const sky=n=>skies.forEach((s,i)=>s.classList.toggle('on',i<=n));
+  // Safari colours its top and bottom bars by the pop-up's own background colour
+  const EDGE=['#3772FF','#064A58','#2C0A66'];
+  const sky=n=>{skies.forEach((s,i)=>s.classList.toggle('on',i<=n));pop.style.setProperty('--edge',EDGE[n]);bars(EDGE[n])};
   function reset(){
     timers.forEach(clearTimeout); timers=[]; taps=0; clip=null; burstDone=opened=asked=false; glow=0; lit=0; shake=0; parts=[]; rings=[]; coins=[];
     pop.className='pop'; pop.hidden=false; sky(0); stars.forEach(s=>s.classList.remove('on')); $('hint').textContent=hints[0]; $('em').value=''; $('err').textContent=''; $('flash').style.opacity=0; show('s1');
@@ -360,7 +370,7 @@ function open(opts){
   function close(){ if(closed)return; closed=true;
     cancelAnimationFrame(raf); timers.forEach(clearTimeout); clearTimeout(copyT);
     removeEventListener('resize',size); document.removeEventListener('keydown',onKey,true); document.removeEventListener('play',onPlay,true);
-    still.remove(); others.forEach(x=>x.inert=false); host.remove(); paused.forEach(v=>{const p=v.play();if(p)p.catch(()=>{})});
+    barsBack(); still.remove(); others.forEach(x=>x.inert=false); host.remove(); paused.forEach(v=>{const p=v.play();if(p)p.catch(()=>{})});
     drop(()=>true); if(before&&before.focus&&before!==document.body)before.focus({preventScroll:true});
     track('popup_closed',{step:code?'code':asked?'email':'chest',taps}); opts.onClose();
   }
