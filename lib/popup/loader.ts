@@ -25,7 +25,7 @@ function start(){
 if(window.__bvPopT)return;
 if(!(C.live&&Date.now()<C.end)&&!L.getItem(C.prev))return;
 var P=!!L.getItem(C.prev),WAIT=P?0:12,LOAD=P?0:6,DAY=864e5,mod=null,late=0;
-function off(){return P?false:L.getItem(C.kod)||Date.now()-(+L.getItem(C.closed)||0)<7*DAY||Date.now()-(+L.getItem(C.booked)||0)<60*DAY}
+function off(){return P?false:L.getItem(C.kod)||Date.now()-(+L.getItem(C.closed)||0)<14*DAY||Date.now()-(+L.getItem(C.booked)||0)<60*DAY}
 function here(){return /^\\/($|letne-tabory(\\/|$)|recenzie(\\/|$)|hladacik-taboru|o-nas|nasa-misia|faq|kontakt|socialne-siete)/.test(location.pathname)}
 function busy(){
 if(document.hidden||document.fullscreenElement)return true;
@@ -46,7 +46,9 @@ if(s<WAIT||!mod||!mod.load)return;
 if(!mod.ready()){if(++late===(P?60:5))mod.simple();return}
 if(busy())return;
 clearInterval(window.__bvPopT);
-mod.open({onClose:function(){if(P)again();else L.setItem(C.closed,String(Date.now()))},onCode:function(k){L.setItem(C.kod,k)}});
+// once per device: counted from the moment it shows, so a reload does not bring it back
+if(!P)L.setItem(C.closed,String(Date.now()));
+mod.open({onClose:function(){if(P)again()},onCode:function(k){L.setItem(C.kod,k)}});
 }
 function again(){
 var b=document.createElement('button');b.type='button';b.textContent='Ukázať pop-up znova';
