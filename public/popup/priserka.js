@@ -13,6 +13,7 @@ const CSS=`/* One scene across the whole screen: chest on the left, text on the 
 button,input{font:inherit}
 .pop{--cx:29vw;--cy:calc(var(--vh,1vh)*72);--F:min(56vw,calc(var(--vh,1vh)*98));position:fixed;inset:0;z-index:10;overflow:hidden;--edge:#3772FF;background-color:var(--edge);user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 .pop[hidden]{display:none}
+.edge{display:none;position:fixed;left:0;right:0;height:14px;z-index:11;pointer-events:none}.edge.t{top:0}.edge.b{bottom:0}
 .scene{position:absolute;inset:0;cursor:pointer;touch-action:manipulation}
 .scene:focus-visible{outline:4px solid var(--sun);outline-offset:-10px}
 .done .scene{cursor:default}
@@ -91,6 +92,7 @@ input[type=email]:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 .close:hover{background:#FFD767}.close:active{transform:scale(.93)}.close:focus-visible{outline:3px solid #fff;outline-offset:3px}
 
 @media (max-width:820px){
+  .edge{display:block}
   .scene::after{display:block;background:linear-gradient(var(--edge),transparent 90px,transparent calc(100% - 90px),var(--edge))}
   .pop{--cx:50vw;--cy:calc(var(--vh,1vh)*68);--F:min(142vw,calc(var(--vh,1vh)*72))}
   .side{left:0;width:auto;padding:0 20px;align-items:flex-start;top:calc(var(--vh,1vh)*5);bottom:auto}
@@ -213,8 +215,18 @@ function open(opts){
   // the page colour behind the pop-up and the bar colour of older browsers follow too
   const under=document.createElement('style'), metas=[...document.querySelectorAll('meta[name=theme-color]')], theme=document.createElement('meta');
   theme.name='theme-color'; metas.forEach(m=>m.remove()); document.head.append(under,theme);
-  const bars=c=>{under.textContent='html,body{background:'+c+'!important}';theme.content=c};
-  const barsBack=()=>{under.remove();theme.remove();metas.forEach(m=>document.head.appendChild(m))};
+  // iPhone Safari keeps the first colour it saw on anything that fills the screen, but reads a
+  // narrow strip at the edge again. So each screen gets two brand-new strips in its own colour.
+  let strips=[];
+  const bars=c=>{under.textContent='html,body{background:'+c+'!important}';theme.content=c;
+    strips.forEach(x=>x.remove());
+    strips=['t','b'].map(k=>{const e=document.createElement('div');e.className='edge '+k;e.setAttribute('aria-hidden','true');e.style.backgroundColor=c;root.appendChild(e);return e})};
+  // after a tap Safari holds on to the colour of the page's own sticky header until that header is gone for a moment
+  const heads=[...document.querySelectorAll('header')].filter(h=>/fixed|sticky/.test(getComputedStyle(h).position)).map(h=>[h,h.style.display]);
+  const at=scrollY; let headT=0;
+  const headsBack=()=>{if(!headT)return;clearTimeout(headT);headT=0;heads.forEach(([h,d])=>{h.style.display=d});if(scrollY!==at)scrollTo({top:at,behavior:'instant'})};
+  if(heads.length&&innerWidth<=820){heads.forEach(([h])=>{h.style.display='none'});headT=setTimeout(headsBack,400)}
+  const barsBack=()=>{headsBack();under.remove();theme.remove();metas.forEach(m=>document.head.appendChild(m))};
 
   // ---------- state ----------
   const skies=[...root.querySelectorAll('.sky')], stars=[...root.querySelectorAll('.star')];
