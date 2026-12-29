@@ -1,6 +1,8 @@
 // The only pop-up code that runs with every page: about 2 KB, after the page has
 // finished loading. Everything else (public/popup/priserka.js and the pictures)
 // is fetched a few seconds before the pop-up shows, and only for people who will see it.
+// With the preview link (Matej's testing) it shows at once on every page load, also
+// after closing, and a small button replays it. Visitors never get that.
 // Used by app/layout.tsx and by app/t27/[slug]/route.ts (plain HTML camp pages).
 import {
   BOOKED_STORAGE_KEY, CLOSED_STORAGE_KEY, CODE_STORAGE_KEY, POPUP_ENDS_AT, POPUP_LIVE, PREVIEW_STORAGE_KEY,
@@ -22,8 +24,8 @@ if(key!=='0')start();
 function start(){
 if(window.__bvPopT)return;
 if(!(C.live&&Date.now()<C.end)&&!L.getItem(C.prev))return;
-var WAIT=12,LOAD=6,DAY=864e5,mod=null,late=0;
-function off(){return L.getItem(C.kod)||Date.now()-(+L.getItem(C.closed)||0)<7*DAY||Date.now()-(+L.getItem(C.booked)||0)<60*DAY}
+var P=!!L.getItem(C.prev),WAIT=P?0:12,LOAD=P?0:6,DAY=864e5,mod=null,late=0;
+function off(){return P?false:L.getItem(C.kod)||Date.now()-(+L.getItem(C.closed)||0)<7*DAY||Date.now()-(+L.getItem(C.booked)||0)<60*DAY}
 function here(){return /^\\/($|letne-tabory(\\/|$)|recenzie(\\/|$)|hladacik-taboru|o-nas|nasa-misia|faq|kontakt|socialne-siete)/.test(location.pathname)}
 function busy(){
 if(document.hidden||document.fullscreenElement)return true;
@@ -34,15 +36,21 @@ var d=document.querySelectorAll('[role=dialog],[aria-modal=true],dialog[open]');
 for(i=0;i<d.length;i++){if(d[i].closest('[class*=cky-]'))continue;var r=d[i].getBoundingClientRect(),s=getComputedStyle(d[i]);if(r.width&&r.height&&s.visibility!=='hidden'&&+s.opacity>.05&&r.bottom>0&&r.right>0&&r.left<innerWidth&&r.top<innerHeight)return true}
 return false}
 if(off())return;
-window.__bvPopT=setInterval(function(){
+function run(){window.__bvPopT=setInterval(tick,P?200:1000)}
+function tick(){
 if(document.hidden||!here())return;
 if(off()){clearInterval(window.__bvPopT);return}
 var s=(+S.getItem('bombovo_popup_s')||0)+1;S.setItem('bombovo_popup_s',s);
 if(s>=LOAD&&!mod){mod=1;var e=document.createElement('script');e.src='/popup/priserka.js';e.async=true;e.onload=function(){mod=window.BombovoPriserka;mod.load()};e.onerror=function(){clearInterval(window.__bvPopT)};document.head.appendChild(e)}
 if(s<WAIT||!mod||!mod.load)return;
-if(!mod.ready()){if(++late===5)mod.simple();return}
+if(!mod.ready()){if(++late===(P?60:5))mod.simple();return}
 if(busy())return;
 clearInterval(window.__bvPopT);
-mod.open({onClose:function(){L.setItem(C.closed,String(Date.now()))},onCode:function(k){L.setItem(C.kod,k)}});
-},1000)}
+mod.open({onClose:function(){if(P)again();else L.setItem(C.closed,String(Date.now()))},onCode:function(k){L.setItem(C.kod,k)}});
+}
+function again(){
+var b=document.createElement('button');b.type='button';b.textContent='Ukázať pop-up znova';
+b.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:2147483000;padding:12px 18px;border:0;border-radius:10px;background:#080708;color:#fff;font:600 15px Poppins,sans-serif;cursor:pointer';
+b.onclick=function(){b.remove();late=0;mod.again();run()};document.body.appendChild(b)}
+run()}
 })(${cfg});`

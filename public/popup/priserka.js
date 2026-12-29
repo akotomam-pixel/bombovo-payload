@@ -372,5 +372,5 @@ function open(opts){
   $('scene').focus({preventScroll:true});
   track('popup_shown',{version:lite?'simple':'full'});
 }
-window.BombovoPriserka={load,simple,ready:()=>done,open(o){open({onClose(){gone=true;o.onClose()},onCode:o.onCode})}};
+window.BombovoPriserka={load,simple,again(){gone=done=false;load()},ready:()=>done,open(o){open({onClose(){gone=true;o.onClose()},onCode:o.onCode})}};
 })();
