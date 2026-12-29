@@ -149,7 +149,8 @@ const HTML=`<div class="pop" id="pop"role="dialog" aria-modal="true" aria-labell
 const pics={}, net=navigator.connection||{}, small=innerWidth<821;
 const pic=n=>pics[n]||(pics[n]={bmp:null});
 const drop=test=>{for(const n in pics)if(test(n)&&pics[n].bmp){if(pics[n].bmp.close)pics[n].bmp.close();pics[n].bmp=null}};
-let calm=matchMedia('(prefers-reduced-motion: reduce)').matches, lite=calm||!!net.saveData||/(^|-)[23]g$/.test(net.effectiveType||'')||(navigator.deviceMemory||8)<=2;
+// '3g' is often a wrong guess of the browser: those try the full version, and simple() steps in if it is late
+let calm=matchMedia('(prefers-reduced-motion: reduce)').matches, lite=calm||!!net.saveData||/2g$/.test(net.effectiveType||'')||(navigator.deviceMemory||8)<=2;
 let done=false, ctl=null, gone=false;
 
 const decode=blob=>window.createImageBitmap?createImageBitmap(blob).catch(()=>viaImg(blob)):viaImg(blob);
