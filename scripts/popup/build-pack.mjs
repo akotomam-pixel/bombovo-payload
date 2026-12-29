@@ -39,9 +39,14 @@ for (const [name, sizes] of Object.entries(packs)) {
       list.push([n, buf.length]); blobs.push(buf)
     }
   }
-  const head = Buffer.from(JSON.stringify(list)), len = Buffer.alloc(4)
+  // the first screen first: the pop-up opens as soon as FIRST is there (same list in priserka.js)
+  const FIRST = ['a00', 'z00', 'z01', 'a15', 'b18', 'c43', 'tn09'], ORDER = 'abzctm'
+  const rank = (n) => (FIRST.includes(n) ? FIRST.indexOf(n) : 100 + ORDER.indexOf(n[0]))
+  const order = list.map((_, i) => i).sort((x, y) => rank(list[x][0]) - rank(list[y][0]) || x - y)
+  const sorted = order.map((i) => list[i]), data = order.map((i) => blobs[i])
+  const head = Buffer.from(JSON.stringify(sorted)), len = Buffer.alloc(4)
   len.writeUInt32LE(head.length)
-  const out = Buffer.concat([len, head, ...blobs])
+  const out = Buffer.concat([len, head, ...data])
   fs.writeFileSync(path.join(OUT, `priserka-${name}.bin`), out)
   console.log(name, list.length, 'pictures', Math.round(out.length / 1024), 'KB')
 }

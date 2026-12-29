@@ -161,22 +161,36 @@ const pics={}, net=navigator.connection||{}, small=innerWidth<821;
 const pic=n=>pics[n]||(pics[n]={bmp:null});
 const drop=test=>{for(const n in pics)if(test(n)&&pics[n].bmp){if(pics[n].bmp.close)pics[n].bmp.close();pics[n].bmp=null}};
 // '3g' is often a wrong guess of the browser: those try the full version, and simple() steps in if it is late
-let calm=matchMedia('(prefers-reduced-motion: reduce)').matches, lite=calm||!!net.saveData||/2g$/.test(net.effectiveType||'')||(navigator.deviceMemory||8)<=2;
+const still0=matchMedia('(prefers-reduced-motion: reduce)').matches; let calm=still0, lite=calm||!!net.saveData||/2g$/.test(net.effectiveType||'')||(navigator.deviceMemory||8)<=2;
 let done=false, ctl=null, gone=false;
 
 const decode=blob=>window.createImageBitmap?createImageBitmap(blob).catch(()=>viaImg(blob)):viaImg(blob);
 const viaImg=blob=>new Promise((ok,no)=>{const i=new Image(),u=URL.createObjectURL(blob);i.onload=()=>{URL.revokeObjectURL(u);ok(i)};i.onerror=no;i.src=u});
+// The pack arrives as a stream. Its first pictures (FIRST) are enough to open the pop-up;
+// the rest is unpacked while the parent looks at the first screen.
+const FIRST=['a00','z00','z01','a15','b18','c43','tn09']; let want=[];
+const has=n=>!!(pics[n]&&pics[n].bmp), hasAll=re=>want.length>0&&want.every(n=>!re.test(n)||has(n));
 async function fetchPack(name){
-  const mine=ctl=new AbortController();
+  const mine=ctl=new AbortController(), ok=()=>!mine.signal.aborted&&!gone; want=[];
   const r=await fetch('/popup/priserka-'+name+'.bin',{signal:mine.signal,priority:'low'}); if(!r.ok)throw new Error('pack '+r.status);
-  const buf=await r.arrayBuffer(), n=new DataView(buf).getUint32(0,true), list=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,n)));
-  let at=4+n; const jobs=list.map(([k,len])=>{const j=[k,new Blob([new Uint8Array(buf,at,len)],{type:'image/webp'})];at+=len;return j});
-  // four at a time, so unpacking doesn't disturb the page
-  await Promise.all([0,1,2,3].map(async()=>{let j;while((j=jobs.shift())){if(mine.signal.aborted||gone)return;const b=await decode(j[1]);
-    if(mine.signal.aborted||gone){if(b.close)b.close();return} pic(j[0]).bmp=b}}));
-  if(!mine.signal.aborted&&!gone)done=true;
+  const reader=r.body.getReader(), going=new Set(); let buf=new Uint8Array(1<<20), got=0, at=0, i=0, list=null;
+  const put=async(k,blob)=>{const b=await decode(blob); if(!ok()){if(b.close)b.close();return} pic(k).bmp=b; if(name!=='lite'&&!done&&FIRST.every(has))done=true};
+  for(;;){
+    const {done:end,value}=await reader.read(); if(!ok())return; if(end)break;
+    if(got+value.length>buf.length){const more=new Uint8Array(Math.max(buf.length*2,got+value.length));more.set(buf.subarray(0,got));buf=more}
+    buf.set(value,got); got+=value.length;
+    if(!list){ if(got<4)continue; const n=new DataView(buf.buffer).getUint32(0,true); if(got<4+n)continue;
+      list=JSON.parse(new TextDecoder().decode(buf.subarray(4,4+n))); at=4+n; want=list.map(x=>x[0]) }
+    while(i<list.length&&at+list[i][1]<=got){
+      // three at a time, so unpacking doesn't disturb the page
+      while(going.size>2)await Promise.race(going); if(!ok())return;
+      const [k,len]=list[i++], job=put(k,new Blob([buf.slice(at,at+len)],{type:'image/webp'})).finally(()=>going.delete(job)); going.add(job); at+=len;
+    }
+  }
+  await Promise.all(going); if(!list||i<list.length)throw new Error('pack cut');
+  if(ok())done=true;
 }
-const load=()=>{fetchPack(lite?'lite':small?'m':'d').catch(()=>{if(!lite)simple()})};
+const load=()=>{fetchPack(lite?'lite':small?'m':'d').catch(e=>{if(!lite&&e.name!=='AbortError')simple()})};
 /** The pictures are not here in time: the version without animation (5 pictures). */
 function simple(){ if(done||lite)return; lite=true; ctl&&ctl.abort(); drop(()=>true); fetchPack('lite').catch(()=>{}) }
 
@@ -184,7 +198,7 @@ const track=(name,props)=>{try{const f=window.__bvCapture||(window.posthog&&wind
 
 function open(opts){
   if(gone||document.getElementById('bv-priserka'))return;
-  if(lite)calm=true;
+  calm=still0||lite;
   const host=document.createElement('div'); host.id='bv-priserka';
   const root=host.attachShadow({mode:'open'}); root.innerHTML='<style>'+CSS+'</style>'+HTML; document.body.appendChild(host);
   const $=id=>root.getElementById(id), pop=$('pop'), two=i=>String(i).padStart(2,'0');
@@ -231,25 +245,35 @@ function open(opts){
   // ---------- state ----------
   const skies=[...root.querySelectorAll('.sky')], stars=[...root.querySelectorAll('.star')];
   const hints=['Kliknite 3× na truhlicu ↑','Ešte 2× ↑','Ešte raz! ↑'];
-  let lit=0, taps, clip, t0, burstDone, opened, asked, glow, shake, parts, rings, coins, timers=[];
+  let waiting=0, lit=0, taps, clip, t0, burstDone, opened, asked, glow, shake, parts, rings, coins, timers=[];
   const show=id=>['s1','s2','s3'].forEach(s=>{$(s).hidden=s!==id;$(s).classList.toggle('in',s===id&&id!=='s1')});
   // Safari colours its top and bottom bars by the pop-up's own background colour
   const EDGE=['#3772FF','#064A58','#2C0A66'];
   const sky=n=>{skies.forEach((s,i)=>s.classList.toggle('on',i<=n));pop.style.setProperty('--edge',EDGE[n]);bars(EDGE[n])};
   function reset(){
-    timers.forEach(clearTimeout); timers=[]; taps=0; clip=null; burstDone=opened=asked=false; glow=0; lit=0; shake=0; parts=[]; rings=[]; coins=[];
+    timers.forEach(clearTimeout); timers=[]; taps=0; waiting=0; clip=null; burstDone=opened=asked=false; glow=0; lit=0; shake=0; parts=[]; rings=[]; coins=[];
     pop.className='pop'; pop.hidden=false; sky(0); stars.forEach(s=>s.classList.remove('on')); $('hint').textContent=hints[0]; $('em').value=''; $('err').textContent=''; $('flash').style.opacity=0; show('s1');
   }
   function tap(){
     // a fast tap cuts the running animation and goes straight to the next hit
-    if(taps<3){start();return}
+    if(taps<3){
+      // the pictures of this jump are still on their way: answer the tap, and jump the moment they are here
+      if(!calm&&!hasAll(NEED[taps])){if(!waiting){waiting=performance.now();shake=5;spray(geo(),14,.5)}return}
+      start();return}
     // still tapping during the last jump: skip to just before it opens
     if(clip==='c'&&!burstDone){const skip=performance.now()-(BURST-4)*1000/FPS; if(t0>skip)t0=skip;return}
     // tapping while the ticket flies out: ticket in place and the e-mail form at once
     if(burstDone&&!asked)land();
   }
+  const NEED=[/^a/,/^[bz]/,/^[ct]/];
+  // called on every frame while a tap waits; after 3 seconds it goes on without the animation
+  function waited(now){
+    const late=now-waiting>3000; if(!late&&!hasAll(NEED[taps]))return;
+    if(late&&taps===2&&!hasAll(NEED[2]))calm=true;
+    start();
+  }
   function start(){
-    taps++; const k='abc'[taps-1];
+    waiting=0; taps++; const k='abc'[taps-1];
     stars[taps-1].classList.remove('on'); void stars[taps-1].getBoundingClientRect(); stars[taps-1].classList.add('on');
     if(taps<3){ sky(taps); $('hint').textContent=hints[taps]; }
     if(navigator.vibrate)navigator.vibrate(taps<3?25:[20,60,20,60,90]);
@@ -288,7 +312,7 @@ function open(opts){
   let prev=performance.now(), raf=0;
   function frame(now){
     raf=requestAnimationFrame(frame); const dt=Math.min(.05,(now-prev)/1000); prev=now; if(document.hidden)return;
-    const time=now/1000; let bright=1;
+    const time=now/1000; let bright=1; if(waiting&&!clip)waited(now);
     // chest frame
     if(clip){
       const f=Math.max(0,Math.floor((now-t0)/1000*FPS)), n=LEN[clip];
@@ -302,7 +326,7 @@ function open(opts){
     }
     if(!clip){
       const b=(now%3100)/1000, pose=taps===0?F.a[0]:taps===1?F.a[15]:taps===2?F.b[18]:F.c[43];
-      draw(taps<3&&!calm&&b<.17?BL[taps][b>.045&&b<.125?1:0]:pose);
+      const bl=BL[taps]&&BL[taps][b>.045&&b<.125?1:0]; draw(taps<3&&!calm&&b<.17&&bl.bmp?bl:pose);
     }
     if(opened)drawNum(now);
     // idle: breathe, and wiggle now and then to ask for a tap
@@ -394,5 +418,5 @@ function open(opts){
   $('scene').focus({preventScroll:true});
   track('popup_shown',{version:lite?'simple':'full'});
 }
-window.BombovoPriserka={load,simple,again(){gone=done=false;load()},ready:()=>done,open(o){open({onClose(){gone=true;o.onClose()},onCode:o.onCode})}};
+window.BombovoPriserka={load,simple,again(){if(ctl)ctl.abort();gone=done=false;load()},ready:()=>done,open(o){open({onClose(){gone=true;o.onClose()},onCode:o.onCode})}};
 })();
