@@ -4,16 +4,15 @@ import { motion } from 'framer-motion'
 import Link from 'next/link'
 
 function BannerText() {
+  // The whole sentence is one link to the summer camps.
   return (
-    <>
-      Školy v prírode na školský rok 2026/27 v predaji.{' '}
-      <Link
-        href="/skoly-v-prirode"
-        className="underline hover:text-bombovo-yellow transition-colors"
-      >
-        Využite zľavu 30 € do 31.10 →
-      </Link>
-    </>
+    <Link
+      href="/letne-tabory"
+      className="group rounded-sm outline-none transition-colors hover:text-bombovo-yellow focus-visible:text-bombovo-yellow focus-visible:ring-2 focus-visible:ring-white active:opacity-80"
+    >
+      Tábory na leto 2027 v predaji.{" "}
+      <span className="underline">Využite zľavu 70 € →</span>
+    </Link>
   )
 }
 
