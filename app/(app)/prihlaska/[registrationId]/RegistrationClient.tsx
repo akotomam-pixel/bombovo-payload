@@ -13,6 +13,7 @@ declare global {
 import TopBar from "@/components/TopBar";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import { BOOKED_STORAGE_KEY, CODE_STORAGE_KEY, CODE_USED_MESSAGE, isPersonalCode, normalizeCode } from "@/lib/popup/config";
 
 interface Props {
   campName: string;
@@ -214,6 +215,8 @@ export default function RegistrationClient({
 
   const [discountStatus, setDiscountStatus] = useState<'idle' | 'applying' | 'applied' | 'error'>('idle');
   const [discountMessage, setDiscountMessage] = useState<string | null>(null);
+  // Personal code from the pop-up (BOMBO-XXXXXX); sent with the order so it is used up
+  const personalCode = isPersonalCode(formData.discountCode) ? normalizeCode(formData.discountCode) : null;
   const [appliedDiscountParamId, setAppliedDiscountParamId] = useState<number | null>(null);
   const [discountedPriceFromCode, setDiscountedPriceFromCode] = useState<string | null>(null);
   // € taken off per child by the applied code (from Profis's "Sleva" line)
@@ -411,8 +414,8 @@ export default function RegistrationClient({
     return true;
   };
 
-  const handleApplyDiscount = async () => {
-    const kod = formData.discountCode.trim();
+  const handleApplyDiscount = async (auto?: { kod: string }) => {
+    const kod = (auto?.kod ?? formData.discountCode).trim();
     if (!kod || !profisTerminId) return;
     setDiscountStatus('applying');
     setDiscountMessage(null);
@@ -420,9 +423,21 @@ export default function RegistrationClient({
       const discRes = await fetch('/api/profitour/discount', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ kod, id_Termin: profisTerminId }),
+        body: JSON.stringify({ kod, id_Termin: profisTerminId, ...(isPersonalCode(kod) ? { email: formData.email } : {}) }),
       });
       const discData = await discRes.json();
+      // The pop-up filled the code in by itself and it was already used once: wait
+      // quietly for the e-mail, the same parent can use it again.
+      if (auto && discData.needsEmail) {
+        setDiscountStatus('idle');
+        return;
+      }
+      // Not a summer 2027 camp (400) or an unknown code (404): take it out again without a word.
+      if (auto && (discRes.status === 400 || discRes.status === 404)) {
+        setDiscountStatus('idle');
+        setFormData((f) => (f.discountCode === kod ? { ...f, discountCode: '' } : f));
+        return;
+      }
       if (!discRes.ok || discData.error) {
         setDiscountStatus('error');
         setDiscountMessage(discData.error ?? 'Neplatný zľavový kód.');
@@ -447,8 +462,8 @@ export default function RegistrationClient({
         }),
       });
       const kalData = await kalRes.json();
-      const persons = Math.max(1, birthDates.length);
-      const off = Math.abs(Number(kalData.kalkulace?.sleva) || 0) / persons;
+      // Profis gives the discount for one child (with two children it counts it twice)
+      const off = Math.abs(Number(kalData.kalkulace?.sleva) || 0);
       setCodeOff(off);
       setDiscountedPriceFromCode(off > 0 ? fmt(euro(discountedPrice) - off) : null);
 
@@ -459,6 +474,33 @@ export default function RegistrationClient({
       setDiscountMessage('Neplatný zľavový kód.');
     }
   };
+
+  // Code won in the pop-up: fill it in and apply it by itself. Saved in the browser
+  // by the pop-up or by the button in the e-mail (?kod=), see lib/popup/loader.ts.
+  useEffect(() => {
+    let kod = '';
+    try {
+      kod = new URLSearchParams(window.location.search).get('kod') || localStorage.getItem(CODE_STORAGE_KEY) || '';
+    } catch {}
+    if (!isPersonalCode(kod)) return;
+    kod = normalizeCode(kod);
+    try { localStorage.setItem(CODE_STORAGE_KEY, kod); } catch {}
+    setFormData((f) => (f.discountCode ? f : { ...f, discountCode: kod }));
+    handleApplyDiscount({ kod });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // A code this parent already used once applies as soon as their e-mail is filled in.
+  useEffect(() => {
+    if (!personalCode || discountStatus === 'applied' || discountStatus === 'applying') return;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) return;
+    let saved = '';
+    try { saved = localStorage.getItem(CODE_STORAGE_KEY) || ''; } catch {}
+    if (saved !== personalCode) return;
+    const t = setTimeout(() => handleApplyDiscount(), 900);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [formData.email]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -492,7 +534,7 @@ export default function RegistrationClient({
         const discRes = await fetch('/api/profitour/discount', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ kod: formData.discountCode.trim(), id_Termin: profisTerminId }),
+          body: JSON.stringify({ kod: formData.discountCode.trim(), id_Termin: profisTerminId, ...(personalCode ? { email: formData.email } : {}) }),
         });
         const discData = await discRes.json();
         if (!discRes.ok || discData.error) {
@@ -590,6 +632,7 @@ export default function RegistrationClient({
             id_TypStrava,
             id_SkupinaSlevaKombinace,
             ...(effectiveDiscountParamId ? { id_SkupinaSlevaParametr: effectiveDiscountParamId } : {}),
+            ...(effectiveDiscountParamId && personalCode ? { osobnyKod: personalCode } : {}),
             svozTamId,
             svozZpetId,
             jmeno: formData.parentFirstName,
@@ -624,6 +667,15 @@ export default function RegistrationClient({
             document.getElementById('field-childZip2')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
             return;
           }
+          if (orderData.error === 'CODE_USED') {
+            setAppliedDiscountParamId(null);
+            setDiscountedPriceFromCode(null);
+            setCodeOff(0);
+            setDiscountStatus('error');
+            setDiscountMessage(CODE_USED_MESSAGE);
+            document.getElementById('field-discountCode')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return;
+          }
           if (orderData.error === 'TERM_FULL') {
             alertFailed('vypredany', orderData.error);
             setSubmitError(`Ľutujeme, tento termín na tábore ${campName} je práve vypredaný. Skúste prosím iný termín, alebo nás kontaktujte na bombovo@bombovo.sk.`);
@@ -640,6 +692,7 @@ export default function RegistrationClient({
         // customer think the booking didn't happen and resubmit, which would create a
         // second real reservation for the same term.
         orderCreatedRef.current = true;
+        try { localStorage.setItem(BOOKED_STORAGE_KEY, String(Date.now())); } catch {}
 
         // ── Step 3: Extras (t-shirt + intolerances + consents) and finalize ──
         // One request. The server replies right away and does the slow part in the
@@ -1045,7 +1098,7 @@ export default function RegistrationClient({
                       }}
                       placeholder="Zadajte zľavový kód"
                     />
-                    <button type="button" className="zk-btn" onClick={handleApplyDiscount} disabled={discountStatus === 'applying' || !formData.discountCode.trim()}>
+                    <button type="button" className="zk-btn" onClick={() => handleApplyDiscount()} disabled={discountStatus === 'applying' || !formData.discountCode.trim()}>
                       {discountStatus === 'applying' ? 'Overujem...' : 'Uplatniť'}
                     </button>
                   </div>

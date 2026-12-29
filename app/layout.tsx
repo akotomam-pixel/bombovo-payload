@@ -5,6 +5,7 @@ import Script from 'next/script'
 import React from 'react'
 import NextTopLoader from 'nextjs-toploader'
 import { Analytics } from '@vercel/analytics/next'
+import { POPUP_LOADER_JS } from '@/lib/popup/loader'
 import { PostHogProvider } from '@/components/PostHogProvider'
 
 const theGirlNextDoor = The_Girl_Next_Door({
@@ -115,6 +116,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         <NextTopLoader color="#F5A623" showSpinner={false} />
         <PostHogProvider>{children}</PostHogProvider>
         <Analytics />
+        {/* Príšerka pop-up: tiny starter, runs only after the page has fully loaded */}
+        <Script id="bv-popup" strategy="lazyOnload">{POPUP_LOADER_JS}</Script>
       </body>
     </html>
   )

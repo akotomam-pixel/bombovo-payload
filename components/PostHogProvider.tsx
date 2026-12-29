@@ -12,6 +12,9 @@ if (typeof window !== 'undefined') {
     capture_pageleave: true,
   })
 
+  // The pop-up (public/popup/priserka.js) is plain JavaScript and reports through this
+  ;(window as unknown as { __bvCapture?: unknown }).__bvCapture = (name: string, props: Record<string, unknown>) => posthog.capture(name, props)
+
   // ?internal=1 marks this browser as our own traffic; register() persists it
   // so every later event carries is_internal. ?internal=0 clears it.
   const internal = new URLSearchParams(window.location.search).get('internal')

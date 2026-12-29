@@ -1,4 +1,6 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { NextRequest, NextResponse, after } from 'next/server'
+import { startCodeUse, type CodeUse } from '@/lib/popup/codes'
+import { isPersonalCode } from '@/lib/popup/config'
 import { soapCall, extractTag, escapeXml } from '@/lib/profis'
 import { claimCampSlot, releaseCampSlot, markTermSoldOut } from '@/lib/campCapacity'
 import { lookupDiscountParamId } from '@/lib/profisDiscount'
@@ -44,6 +46,7 @@ export async function POST(req: NextRequest) {
     id_TypStrava?: number
     id_SkupinaSlevaKombinace?: number
     id_SkupinaSlevaParametr?: number
+    osobnyKod?: string // personal code from the pop-up, when one is applied
     svozTamId?: number | null
     svozZpetId?: number | null
     insurance?: boolean
@@ -107,16 +110,45 @@ export async function POST(req: NextRequest) {
 
   // Local capacity gate — independent of Profis. Only active for terms that have a
   // capacityLimit configured in Payload; everything else is unaffected ('no-limit').
-  const claim = await claimCampSlot(input.id_Termin!)
+  //
+  // A personal code from the pop-up is taken at the same time (not one after the
+  // other) and never holds the order back for more than half a second. Orders
+  // without a personal code skip it completely.
+  const codeUse: CodeUse | null =
+    input.id_SkupinaSlevaParametr && typeof input.osobnyKod === 'string' && isPersonalCode(input.osobnyKod)
+      ? startCodeUse(input.osobnyKod, String(input.email))
+      : null
+  const giveCodeBack = () => {
+    if (codeUse) after(() => codeUse.release().catch((e) => console.error('[order] code release failed:', e)))
+  }
+  let claim: Awaited<ReturnType<typeof claimCampSlot>>
+  try {
+    claim = await claimCampSlot(input.id_Termin!)
+  } catch (e) {
+    giveCodeBack()
+    throw e
+  }
   if (claim === 'full') {
+    giveCodeBack()
     return NextResponse.json({ error: 'TERM_FULL' }, { status: 409 })
   }
   let slotClaimed = claim === 'claimed' || claim === 'claimed-fills-term'
+  let codeTaken = !!codeUse
   const releaseIfClaimed = async () => {
+    if (codeTaken) {
+      codeTaken = false
+      giveCodeBack()
+    }
     if (slotClaimed) {
       slotClaimed = false
       await releaseCampSlot(input.id_Termin!)
     }
+  }
+
+  if (codeUse && (await codeUse.result) === 'used') {
+    codeTaken = false
+    await releaseIfClaimed()
+    return NextResponse.json({ error: 'CODE_USED' }, { status: 409 })
   }
 
   const ex = escapeXml
@@ -364,6 +396,9 @@ export async function POST(req: NextRequest) {
     }
 
     const id_Objednavka = Number(id)
+    // the order exists: the code stays used, whatever happens below
+    codeTaken = false
+    if (codeUse) after(() => codeUse.finish(id_Objednavka).catch((e) => console.error('[order] code finish failed:', e)))
 
     // ── Fetch ObjednavkaDetail to get id_Klient and real cestujici IDs ──────────
     // These are needed for CestujiciExtraUpd (t-shirt) and KlientExtraUpd (intolerances)

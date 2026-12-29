@@ -10,6 +10,7 @@ import { camp2027BySlug } from '@/lib/tabory2027/data'
 import { T27_COOKIE, isT27Unlocked, t27Launched } from '@/lib/tabory2027/gate'
 import { pageTerms } from '@/lib/tabory2027/counts'
 import cards from '@/lib/tabory2027/cards.json'
+import { POPUP_LOADER_JS } from '@/lib/popup/loader'
 
 const esc = (x: string) => x.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
 
@@ -37,6 +38,8 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
     const ph = JSON.stringify({ key: phKey, camp: camp.slug }).replace(/</g, '\\u003c')
     html = html.replace('</body>', () => `<script>window.__T27PH=${ph};</script><script>${trackingJs}</script></body>`)
   }
+  // Príšerka pop-up: starts only after the page has fully loaded
+  html = html.replace('</body>', () => `<script>addEventListener('load',function(){setTimeout(function(){${POPUP_LOADER_JS}},1)})</script></body>`)
   // description, address and share preview (Google, Facebook, WhatsApp) from the camp card
   const card = (cards as { slug: string; intro: string; image: string }[]).find((c) => c.slug === camp.slug)
   if (card && !html.includes('name="description"')) {
