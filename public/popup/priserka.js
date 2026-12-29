@@ -52,7 +52,14 @@ button,input{font:inherit}
 .side{position:absolute;right:0;top:0;bottom:0;width:44vw;display:flex;align-items:center;justify-content:center;padding:40px 5vw 40px 0;pointer-events:none}
 .step{width:100%;max-width:520px;text-align:center;display:flex;flex-direction:column;align-items:center;pointer-events:auto}
 #s1{pointer-events:none}
-.tag{margin:0 0 20px;padding:12px 24px;border-radius:6px;background:var(--sun);color:var(--ink);font-size:22px;font-weight:700;line-height:1.2;letter-spacing:1.5px;text-transform:uppercase;white-space:nowrap}
+.tag{position:relative;z-index:0;margin:0 0 .95em;padding:0 1.1em;color:#fff;font-size:clamp(17px,1.85vw,29px);font-weight:800;line-height:1.2;white-space:nowrap}   /* red ribbon with folded ends */
+.tag span{position:relative;display:block;padding:.45em 1em;background:var(--red)}
+.tag::before,.tag::after{content:"";position:absolute;z-index:-1;top:.36em;bottom:-.36em;width:2em;background:#A81520}
+.tag::before{left:0;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,.55em 50%)}
+.tag::after{right:0;clip-path:polygon(0 0,100% 0,calc(100% - .55em) 50%,100% 100%,0 100%)}
+.tag span::before,.tag span::after{content:"";position:absolute;top:100%;border:solid transparent}
+.tag span::before{left:0;border-width:0 .9em .36em 0;border-right-color:#6E0A12}
+.tag span::after{right:0;border-width:0 0 .36em .9em;border-left-color:#6E0A12}
 #s1 .lead,#s2 .lead{max-width:none}
 .step[hidden]{display:none}
 .in{animation:in .45s ease-out}
@@ -87,7 +94,7 @@ input[type=email]:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
   .side{left:0;width:auto;padding:0 20px;align-items:flex-start;top:calc(var(--vh,1vh)*5);bottom:auto}
   .stars{top:calc(var(--vh,1vh)*27);gap:10px}.star{width:36px;height:36px}
   h1{margin-bottom:8px}
-  .tag{font-size:17px;padding:9px 16px;margin-bottom:12px}
+  .tag{margin-bottom:18px}
   .lead{font-size:16px;margin-bottom:16px}
   #s3 .lead{min-height:4.65em}
   .hint{top:calc(var(--cy) + calc(var(--vh,1vh)*6));font-size:19px}
@@ -116,12 +123,12 @@ const HTML=`<div class="pop" id="pop"role="dialog" aria-modal="true" aria-labell
 
   <div class="side">
     <div class="step" id="s1">
-      <p class="tag">Novoročná zľava</p>
+      <p class="tag"><span>Novoročná zľava</span></p>
       <h1 id="t1">Dnes máte šťastie!</h1>
       <p class="lead">Otvorte truhlicu a zistite, čo ste vyhrali. 👀</p>
     </div>
     <div class="step" id="s2" hidden>
-      <p class="tag">Novoročná zľava</p>
+      <p class="tag"><span>Novoročná zľava</span></p>
       <h1>Vyhrali ste 30 €!</h1>
       <p class="lead">Zadajte e-mail a zľavu na letný tábor vám pošleme. 🎉</p>
       <form id="f" novalidate>
@@ -132,7 +139,7 @@ const HTML=`<div class="pop" id="pop"role="dialog" aria-modal="true" aria-labell
       </form>
     </div>
     <div class="step" id="s3" hidden>
-      <p class="tag">Novoročná zľava</p>
+      <p class="tag"><span>Novoročná zľava</span></p>
       <h1>Váš kód na 30 € zľavu</h1>
       <div class="code" id="box"><b id="code" aria-live="polite"></b><button class="copy" id="copy" type="button">Kopírovať</button></div>
       <p class="lead" id="cl"></p>
