@@ -3,6 +3,9 @@
 /** false = nobody sees the pop-up, except browsers that opened the secret preview link. */
 export const POPUP_LIVE: boolean = false
 
+/** The secret preview link. Off on Matej's word (29. 12. 2026); browsers that opened it forget it on their next visit. */
+export const PREVIEW_ON: boolean = false
+
 /** The e-mail with the code. Off on Matej's word (29. 12. 2026) until he approves its design and text. */
 export const CODE_EMAIL_ON: boolean = false
 

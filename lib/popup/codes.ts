@@ -7,7 +7,7 @@
 import { createHash, randomInt } from 'node:crypto'
 import { Pool } from 'pg'
 import { lookupDiscountParamId } from '@/lib/profisDiscount'
-import { CODE_ABC, MAX_USES, PREVIEW_KEY_SHA256, SHARED_PROFIS_CODE, normalizeCode } from './config'
+import { CODE_ABC, MAX_USES, PREVIEW_KEY_SHA256, PREVIEW_ON, SHARED_PROFIS_CODE, normalizeCode } from './config'
 
 let pool: Pool | null = null
 function db(): Pool {
@@ -22,7 +22,7 @@ function db(): Pool {
 const cleanEmail = (email: string) => email.trim().toLowerCase()
 
 export function previewKeyOk(key: string | undefined | null): boolean {
-  return !!key && createHash('sha256').update(key).digest('hex') === PREVIEW_KEY_SHA256
+  return PREVIEW_ON && !!key && createHash('sha256').update(key).digest('hex') === PREVIEW_KEY_SHA256
 }
 
 function newCode(): string {

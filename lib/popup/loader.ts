@@ -5,11 +5,11 @@
 // after closing, and a small button replays it. Visitors never get that.
 // Used by app/layout.tsx and by app/t27/[slug]/route.ts (plain HTML camp pages).
 import {
-  BOOKED_STORAGE_KEY, CLOSED_STORAGE_KEY, CODE_STORAGE_KEY, POPUP_ENDS_AT, POPUP_LIVE, PREVIEW_STORAGE_KEY,
+  BOOKED_STORAGE_KEY, CLOSED_STORAGE_KEY, CODE_STORAGE_KEY, POPUP_ENDS_AT, POPUP_LIVE, PREVIEW_ON, PREVIEW_STORAGE_KEY,
 } from './config'
 
 const cfg = JSON.stringify({
-  live: POPUP_LIVE, end: POPUP_ENDS_AT, kod: CODE_STORAGE_KEY, closed: CLOSED_STORAGE_KEY, booked: BOOKED_STORAGE_KEY, prev: PREVIEW_STORAGE_KEY,
+  live: POPUP_LIVE, pv: PREVIEW_ON, end: POPUP_ENDS_AT, kod: CODE_STORAGE_KEY, closed: CLOSED_STORAGE_KEY, booked: BOOKED_STORAGE_KEY, prev: PREVIEW_STORAGE_KEY,
 })
 
 export const POPUP_LOADER_JS = `(function(C){
@@ -18,8 +18,8 @@ var L,S;try{L=localStorage;S=sessionStorage}catch(e){return}
 var q=new URLSearchParams(location.search),kod=(q.get('kod')||'').trim().toUpperCase(),key=q.get('ukazka');
 if(/^BOMBO-[A-HJKMNP-Z2-9]{6}$/.test(kod))L.setItem(C.kod,kod);
 function forget(){[C.kod,C.closed,C.booked].forEach(function(k){L.removeItem(k)});S.removeItem('bombovo_popup_s')}
-if(key==='0'){L.removeItem(C.prev);forget()}
-else if(key){fetch('/api/popup/ukazka',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:key})}).then(function(r){if(r.ok){L.setItem(C.prev,'1');forget();start()}})}
+if(key==='0'||(!C.pv&&L.getItem(C.prev))){L.removeItem(C.prev);forget()}
+else if(key&&C.pv){fetch('/api/popup/ukazka',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:key})}).then(function(r){if(r.ok){L.setItem(C.prev,'1');forget();start()}})}
 if(key!=='0')start();
 function start(){
 if(window.__bvPopT)return;
