@@ -52,7 +52,7 @@ button,input{font:inherit}
 .side{position:absolute;right:0;top:0;bottom:0;width:44vw;display:flex;align-items:center;justify-content:center;padding:40px 5vw 40px 0;pointer-events:none}
 .step{width:100%;max-width:520px;text-align:center;display:flex;flex-direction:column;align-items:center;pointer-events:auto}
 #s1{pointer-events:none}
-.tag{margin:0 0 20px;padding:10px 20px;border-radius:4px;background:var(--ink);color:#fff;font-size:18px;font-weight:500;line-height:1.2;letter-spacing:1.5px;text-transform:uppercase;white-space:nowrap}
+.tag{margin:0 0 20px;padding:12px 24px;border-radius:6px;background:var(--sun);color:var(--ink);font-size:22px;font-weight:700;line-height:1.2;letter-spacing:1.5px;text-transform:uppercase;white-space:nowrap}
 #s1 .lead,#s2 .lead{max-width:none}
 .step[hidden]{display:none}
 .in{animation:in .45s ease-out}
@@ -87,7 +87,7 @@ input[type=email]:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
   .side{left:0;width:auto;padding:0 20px;align-items:flex-start;top:calc(var(--vh,1vh)*5);bottom:auto}
   .stars{top:calc(var(--vh,1vh)*27);gap:10px}.star{width:36px;height:36px}
   h1{margin-bottom:8px}
-  .tag{font-size:14px;padding:8px 14px;margin-bottom:12px}
+  .tag{font-size:17px;padding:9px 16px;margin-bottom:12px}
   .lead{font-size:16px;margin-bottom:16px}
   #s3 .lead{min-height:4.65em}
   .hint{top:calc(var(--cy) + calc(var(--vh,1vh)*6));font-size:19px}
