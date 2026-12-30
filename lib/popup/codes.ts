@@ -7,7 +7,7 @@
 import { createHash, randomInt } from 'node:crypto'
 import { Pool } from 'pg'
 import { lookupDiscountParamId } from '@/lib/profisDiscount'
-import { CODE_ABC, MAX_USES, PREVIEW_KEY_SHA256, PREVIEW_ON, SHARED_PROFIS_CODE, normalizeCode } from './config'
+import { CODE_ABC, CODE_DAYS, MAX_USES, PREVIEW_KEY_SHA256, PREVIEW_ON, SHARED_PROFIS_CODE, normalizeCode } from './config'
 
 let pool: Pool | null = null
 function db(): Pool {
@@ -31,18 +31,22 @@ function newCode(): string {
   return c
 }
 
-/** The code of this e-mail: the one it already has, or a new one. */
-export async function codeForEmail(email: string, preview: boolean): Promise<string> {
+// Midnight in Bratislava at the end of the 7th day after today
+const VALID_UNTIL = `(date_trunc('day', now() AT TIME ZONE 'Europe/Bratislava') + interval '${CODE_DAYS + 1} days') AT TIME ZONE 'Europe/Bratislava'`
+
+/** The code of this e-mail: the one it already has, or a new one. An expired code gets new 7 days. */
+export async function codeForEmail(email: string, preview: boolean): Promise<{ kod: string; lastDay: Date }> {
   const mail = cleanEmail(email)
   for (let attempt = 0; attempt < 5; attempt++) {
     try {
       const { rows } = await db().query(
-        `INSERT INTO popup_codes (code, email, preview) VALUES ($1, $2, $3)
-         ON CONFLICT (email) DO UPDATE SET email = EXCLUDED.email
-         RETURNING code`,
+        `INSERT INTO popup_codes (code, email, preview, valid_until) VALUES ($1, $2, $3, ${VALID_UNTIL})
+         ON CONFLICT (email) DO UPDATE SET valid_until =
+           CASE WHEN popup_codes.valid_until < now() THEN EXCLUDED.valid_until ELSE popup_codes.valid_until END
+         RETURNING code, valid_until`,
         [newCode(), mail, preview],
       )
-      return rows[0].code
+      return { kod: rows[0].code, lastDay: new Date(rows[0].valid_until.getTime() - 1000) }
     } catch (e) {
       // 23505 = this random code already belongs to somebody: draw another one
       if ((e as { code?: string }).code !== '23505') throw e
@@ -51,23 +55,23 @@ export async function codeForEmail(email: string, preview: boolean): Promise<str
   throw new Error('no free code')
 }
 
-/** True when the e-mail with the code should go out now (at most once in 10 minutes per address). */
-export async function takeEmailSlot(code: string): Promise<boolean> {
-  const { rowCount } = await db().query(
-    `UPDATE popup_codes SET emailed_at = now()
-     WHERE code = $1 AND (emailed_at IS NULL OR emailed_at < now() - interval '10 minutes')`,
-    [code],
-  )
-  return !!rowCount
+/** Who got the code used in this order, and the order's own e-mail if it has a code too. */
+export async function codeOwners(orderId: number, orderEmail: string | undefined): Promise<string[]> {
+  const { rows } = await db().query('SELECT email FROM popup_codes WHERE $1::int = ANY(order_ids) OR email = $2', [
+    orderId,
+    cleanEmail(orderEmail ?? ''),
+  ])
+  return rows.map((r) => r.email)
 }
 
-export type CodeState = 'ok' | 'unknown' | 'used' | 'needs-email'
+export type CodeState = 'ok' | 'unknown' | 'expired' | 'used' | 'needs-email'
 
 /** Can this e-mail use the code? Only looks, uses nothing up. */
 export async function codeState(kod: string, email?: string): Promise<CodeState> {
-  const { rows } = await db().query('SELECT used_count, used_email FROM popup_codes WHERE code = $1', [normalizeCode(kod)])
+  const { rows } = await db().query('SELECT used_count, used_email, valid_until < now() AS expired FROM popup_codes WHERE code = $1', [normalizeCode(kod)])
   if (!rows.length) return 'unknown'
-  const { used_count, used_email } = rows[0]
+  const { used_count, used_email, expired } = rows[0]
+  if (expired) return 'expired'
   if (used_count === 0) return 'ok'
   if (used_count >= MAX_USES) return 'used'
   if (!email?.trim()) return 'needs-email'
@@ -85,7 +89,7 @@ export async function sharedDiscountParamId(): Promise<number> {
 
 export type CodeUse = {
   /** 'slow' = the database didn't answer in time; the order goes on with the discount. */
-  result: Promise<'ok' | 'used' | 'slow'>
+  result: Promise<'ok' | 'used' | 'expired' | 'slow'>
   /** The order failed: give the code back. */
   release: () => Promise<void>
   /** The order went through: note which one. */
@@ -93,7 +97,8 @@ export type CodeUse = {
 }
 
 /**
- * Takes one use of the code for an order. Never holds an order back for longer
+ * Takes one use of the code for an order (an hour of grace after midnight, for a
+ * form that was already open). Never holds an order back for longer
  * than limitMs. release() and finish() are slow-safe: run them in after().
  */
 export function startCodeUse(kod: string, email: string, limitMs = 500): CodeUse {
@@ -105,11 +110,16 @@ export function startCodeUse(kod: string, email: string, limitMs = 500): CodeUse
         `UPDATE popup_codes
          SET used_count = used_count + 1, used_email = $2,
              first_used_at = COALESCE(first_used_at, now()), last_used_at = now()
-         WHERE code = $1 AND (used_count = 0 OR (used_email = $2 AND used_count < $3))
+         WHERE code = $1 AND valid_until > now() - interval '1 hour'
+           AND (used_count = 0 OR (used_email = $2 AND used_count < $3))
          RETURNING used_count`,
         [code, mail, MAX_USES],
       )
-      .then((r) => (r.rowCount ? ('ok' as const) : ('used' as const)))
+      .then(async (r) => {
+        if (r.rowCount) return 'ok' as const
+        const { rows } = await db().query('SELECT valid_until < now() AS expired FROM popup_codes WHERE code = $1', [code])
+        return rows[0]?.expired ? ('expired' as const) : ('used' as const)
+      })
 
   const taken = take().catch((e) => {
     console.error('[popup-codes] take failed:', e instanceof Error ? e.message : e)

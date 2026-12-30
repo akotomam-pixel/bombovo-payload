@@ -6,14 +6,14 @@ export const POPUP_LIVE: boolean = false
 /** The secret preview link. Off on Matej's word (29. 12. 2026); browsers that opened it forget it on their next visit. */
 export const PREVIEW_ON: boolean = false
 
-/** The e-mail with the code. Off on Matej's word (29. 12. 2026) until he approves its design and text. */
-export const CODE_EMAIL_ON: boolean = false
-
 /** The pop-up stops showing after this moment (codes already given out keep working). */
 export const POPUP_ENDS_AT = Date.parse('2027-02-01T00:00:00+01:00')
 
 /** The real Profis code behind every personal code. Parents never see it. */
 export const SHARED_PROFIS_CODE = 'LETO2027'
+
+/** A code works until midnight at the end of the 7th day (Matej, 30. 12. 2026). */
+export const CODE_DAYS = 7
 
 /** How many prihlášky one parent (same e-mail) can send with their code. */
 export const MAX_USES = 3

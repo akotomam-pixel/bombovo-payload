@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse, after } from 'next/server'
 import { soapCall } from '@/lib/profis'
 import { sendMetaCapiEvent } from '@/lib/metaCapi'
+import { stopWelcomeEmails } from '@/lib/popup/ecomail'
 import { runOrderExtras, type OrderExtrasInput } from '@/lib/profisOrderExtras'
 
 // Background work (extras + 4 Profis finalize steps + Ecomail + Meta) runs after the
@@ -158,6 +159,11 @@ export async function POST(req: NextRequest) {
       } catch (emailErr) {
         console.error('[order/complete] ObjednavkaEmailOdeslat error (non-blocking):', emailErr)
       }
+
+      // No more welcome e-mails from the pop-up (list 90 "welcome27") after a prihláška.
+      await stopWelcomeEmails(Number(id_Objednavka), email).catch((err) =>
+        console.error('[order/complete] stopping the welcome e-mails failed (non-blocking):', err),
+      )
 
       // They finished, so take them off "Nedokončené prihlášky" (list 89, filled by
       // /api/prihlaska-unfinished while they were typing). DELETE /lists/{id}/subscriber/{email}

@@ -145,10 +145,11 @@ export async function POST(req: NextRequest) {
     }
   }
 
-  if (codeUse && (await codeUse.result) === 'used') {
+  const codeResult = codeUse ? await codeUse.result : 'ok'
+  if (codeResult === 'used' || codeResult === 'expired') {
     codeTaken = false
     await releaseIfClaimed()
-    return NextResponse.json({ error: 'CODE_USED' }, { status: 409 })
+    return NextResponse.json({ error: codeResult === 'used' ? 'CODE_USED' : 'CODE_EXPIRED' }, { status: 409 })
   }
 
   const ex = escapeXml

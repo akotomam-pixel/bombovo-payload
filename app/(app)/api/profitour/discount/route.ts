@@ -32,6 +32,7 @@ export async function POST(req: NextRequest) {
         codeState(normalizedKod, typeof body.email === 'string' ? body.email : undefined),
         sharedDiscountParamId(),
       ])
+      if (state === 'expired') return NextResponse.json({ error: CODE_EXPIRED_MESSAGE }, { status: 410 })
       if (state === 'used') return NextResponse.json({ error: CODE_USED_MESSAGE }, { status: 409 })
       if (state === 'needs-email') {
         return NextResponse.json({ needsEmail: true, error: 'Tento kód už bol použitý. Ak ste ho použili vy, vyplňte najprv svoj e-mail.' }, { status: 409 })

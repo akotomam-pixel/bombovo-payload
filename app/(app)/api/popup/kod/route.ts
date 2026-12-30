@@ -1,11 +1,10 @@
 import { NextRequest, NextResponse, after } from 'next/server'
-import { Resend } from 'resend'
-import { codeForEmail, previewKeyOk, takeEmailSlot } from '@/lib/popup/codes'
-import { CODE_EMAIL_ON, POPUP_ENDS_AT, POPUP_LIVE, PREVIEW_COOKIE } from '@/lib/popup/config'
-import { codeEmailHtml, codeEmailText, CODE_EMAIL_SUBJECT } from '@/lib/popup/email'
+import { codeForEmail, previewKeyOk } from '@/lib/popup/codes'
+import { POPUP_ENDS_AT, POPUP_LIVE, PREVIEW_COOKIE } from '@/lib/popup/config'
+import { sendCodeToEcomail } from '@/lib/popup/ecomail'
 
-// Pop-up: e-mail in, personal code out. The code is on screen right away; the
-// e-mail with it is sent in the background.
+// Pop-up: e-mail in, personal code out. The code is on screen right away; Ecomail
+// gets it in the background and sends the e-mail.
 
 const EMAIL_RE = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]{2,}$/
 
@@ -31,22 +30,8 @@ export async function POST(req: NextRequest) {
   if (tooMany(ip)) return NextResponse.json({ error: 'limit' }, { status: 429 })
 
   try {
-    const kod = await codeForEmail(email, preview && !POPUP_LIVE)
-    if (CODE_EMAIL_ON) after(async () => {
-      try {
-        if (!(await takeEmailSlot(kod))) return
-        const { error } = await new Resend(process.env.RESEND_API_KEY).emails.send({
-          from: 'Bombovo <info@bombovo.sk>',
-          to: [email],
-          subject: CODE_EMAIL_SUBJECT,
-          html: codeEmailHtml(kod),
-          text: codeEmailText(kod),
-        })
-        if (error) console.error('[popup/kod] Resend error:', error)
-      } catch (e) {
-        console.error('[popup/kod] e-mail failed:', e instanceof Error ? e.message : e)
-      }
-    })
+    const { kod, lastDay } = await codeForEmail(email, preview && !POPUP_LIVE)
+    after(() => sendCodeToEcomail(email, kod, lastDay))
     return NextResponse.json({ kod })
   } catch (e) {
     console.error('[popup/kod] failed:', e instanceof Error ? e.message : e)

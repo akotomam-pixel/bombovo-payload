@@ -441,6 +441,12 @@ export default function RegistrationClient({
       if (!discRes.ok || discData.error) {
         setDiscountStatus('error');
         setDiscountMessage(discData.error ?? 'Neplatný zľavový kód.');
+        // Expired personal code: say so, but don't leave it in the field, where it would
+        // stop the prihláška from being sent.
+        if (auto && discRes.status === 410) {
+          try { localStorage.removeItem(CODE_STORAGE_KEY); } catch {}
+          setFormData((f) => (f.discountCode === kod ? { ...f, discountCode: '' } : f));
+        }
         return;
       }
       const paramId: number = discData.id_SkupinaSlevaParametr;
@@ -667,12 +673,12 @@ export default function RegistrationClient({
             document.getElementById('field-childZip2')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
             return;
           }
-          if (orderData.error === 'CODE_USED') {
+          if (orderData.error === 'CODE_USED' || orderData.error === 'CODE_EXPIRED') {
             setAppliedDiscountParamId(null);
             setDiscountedPriceFromCode(null);
             setCodeOff(0);
             setDiscountStatus('error');
-            setDiscountMessage(CODE_USED_MESSAGE);
+            setDiscountMessage(orderData.error === 'CODE_USED' ? CODE_USED_MESSAGE : 'Platnosť tohto kódu vypršala.');
             document.getElementById('field-discountCode')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
             return;
           }

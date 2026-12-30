@@ -17,6 +17,8 @@ await pool.query(`
     order_ids     integer[] NOT NULL DEFAULT '{}',
     preview       boolean NOT NULL DEFAULT false
   )`)
+// how long the code works; the website sets it for new codes (lib/popup/codes.ts)
+await pool.query(`ALTER TABLE popup_codes ADD COLUMN IF NOT EXISTS valid_until timestamptz NOT NULL DEFAULT now() + interval '8 days'`)
 const { rows } = await pool.query('SELECT count(*)::int AS n FROM popup_codes')
 console.log('popup_codes ready, rows:', rows[0].n)
 await pool.end()
